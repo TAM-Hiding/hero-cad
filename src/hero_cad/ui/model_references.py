@@ -5,7 +5,7 @@ import numpy as np
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve
 from OCP.GeomAbs import GeomAbs_Line, GeomAbs_Circle
-from hero_cad.sketch import Line, Rectangle, Circle, Slot
+from hero_cad.sketch import Arc, Line, Rectangle, Circle, Slot
 
 
 PLANE_TOLERANCE = 1e-7
@@ -154,6 +154,11 @@ def sketch_references(entities):
                 line(a,b,identifier,index)
             center = tuple(sum(p[i] for p in entity.points[:4])/4 for i in range(2))
             points.append(ReferencePoint(center,'CENTER',entity_id=identifier))
+        elif isinstance(entity,Arc):
+            points.extend(ReferencePoint(p,'ENDPOINT',entity_id=identifier,segment=0) for p in entity.endpoints)
+            points.append(ReferencePoint((entity.x,entity.y),'CENTER',entity_id=identifier))
+            arcs.append(ReferenceArc((entity.x,entity.y),entity.radius,radians(entity.start),radians(entity.sweep),
+                                     entity_id=identifier,segment=0))
         elif isinstance(entity,Circle):
             center = (entity.x,entity.y)
             points.append(ReferencePoint(center,'CENTER',entity_id=identifier))

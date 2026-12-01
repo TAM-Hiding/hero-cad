@@ -15,7 +15,7 @@ from OCP.gp import gp_Pnt, gp_Vec
 from hero_cad.geometry import make_sketch, volume
 from hero_cad.arrangement import arrangement
 from hero_cad.features import ProfileReference
-from hero_cad.sketch import SketchParameters, Line
+from hero_cad.sketch import Arc, SketchParameters, Line
 from hero_cad.line_profiles import line_boundaries
 
 TOLERANCE = 1e-7
@@ -57,7 +57,7 @@ def legacy_regions(sketch):
     loops, faces, sample, members = {}, {}, {}, {}
     boundaries, open_edges = line_boundaries(sketch)
     for entity in sketch.entities:
-        if isinstance(entity, Line):
+        if isinstance(entity, (Line, Arc)):
             continue
         shape = make_sketch(replace(sketch, entities=(entity,)))
         ex = TopExp_Explorer(shape, TopAbs_WIRE)

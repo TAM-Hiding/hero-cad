@@ -1,6 +1,6 @@
 """Screen-error-bounded display sampling; never used to build CAD geometry."""
 from math import asin, ceil, cos, log2, pi, radians, sin, sqrt
-from hero_cad.sketch import Circle, Slot
+from hero_cad.sketch import Arc, Circle, Slot
 
 PIXEL_ERROR = 0.25
 MAX_SEGMENTS = 32768
@@ -14,7 +14,7 @@ def segment_count(entity, pixels_per_mm):
     so pan/orbit do not invalidate tessellation. A safety cap bounds work for
     enormous mostly-offscreen curves under extreme magnification.
     """
-    if not isinstance(entity, (Circle, Slot)):
+    if not isinstance(entity, (Arc, Circle, Slot)):
         return 0
     radius_pixels = entity.radius*pixels_per_mm
     # Stable sagitta relation: error/r = 2 sin(step/4)^2.
@@ -33,6 +33,9 @@ def display_points(entity, count):
     if isinstance(entity, Circle):
         points = arc((entity.x, entity.y), 0, 2*pi, count)
         return points[:-1] + (points[0],)
+    if isinstance(entity, Arc):
+        return arc((entity.x, entity.y), radians(entity.start), radians(entity.sweep),
+                   max(2,ceil(count*abs(entity.sweep)/360)))
     angle = radians(entity.angle)
     right = arc(entity.second_center, angle-pi/2, pi, count//2)
     left = arc((entity.x, entity.y), angle+pi/2, pi, count//2)

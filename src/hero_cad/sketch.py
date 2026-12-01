@@ -152,6 +152,40 @@ class Circle:
 
 
 @dataclass(frozen=True)
+class Arc:
+    """Open analytic circular arc; local start and signed sweep are degrees."""
+    x: float
+    y: float
+    radius: float
+    start: float = 0.0
+    sweep: float = 180.0
+    id: str = field(default_factory=new_id)
+    construction: bool = False
+
+    def __post_init__(self):
+        valid_id(self.id)
+        if type(self.construction) is not bool:
+            raise ValueError('Construction designation must be boolean')
+        numbers(self.x, self.y, self.radius, self.start, self.sweep)
+        if self.radius < 1e-6:
+            raise ValueError('Arc radius must be at least 0.000001 mm')
+        if not 1e-6 <= abs(self.sweep) < 360:
+            raise ValueError('Arc sweep must be nonzero and less than 360 degrees; use Circle for a full circle')
+        numbers(self.x-self.radius, self.x+self.radius, self.y-self.radius, self.y+self.radius)
+        if hypot(*(a-b for a,b in zip(*self.endpoints))) < 1e-7:
+            raise ValueError('Arc endpoints must be separated by at least the 0.0000001 mm kernel tolerance')
+
+    @property
+    def endpoints(self):
+        return tuple((self.x+self.radius*cos(radians(angle)), self.y+self.radius*sin(radians(angle)))
+                     for angle in (self.start, self.start+self.sweep))
+
+    @property
+    def points(self):
+        return arc_points(self.x, self.y, self.radius, radians(self.start), radians(self.sweep))
+
+
+@dataclass(frozen=True)
 class Slot:
     x: float
     y: float
@@ -319,7 +353,7 @@ class SketchParameters:
                 raise ValueError('Sketch reference must be XY, XZ or YZ')
         elif type(self.attachment) is not FaceReference or self.plane != 'FACE' or type(self.attached_frame) is not PlaneFrame:
             raise ValueError('Face sketch requires a semantic reference and frame')
-        if not isinstance(self.entities, tuple) or any(type(e) not in (Line, Rectangle, Circle, Slot) for e in self.entities):
+        if not isinstance(self.entities, tuple) or any(type(e) not in (Line, Rectangle, Circle, Arc, Slot) for e in self.entities):
             raise ValueError('Unsupported sketch entities')
         if len(self.entities) > 10000:
             raise ValueError('A sketch supports at most 10000 entities')
