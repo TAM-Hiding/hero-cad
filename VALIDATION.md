@@ -2529,3 +2529,158 @@ Operator checks remain for unusual display scaling/window managers, dense snaps,
 sloped-face interaction, pan/zoom/resize combinations and hardware compositing.
 The updated operator checklist is in
 [GEOMETRY_REFERENCES.md](docs/GEOMETRY_REFERENCES.md). PR #51 remains draft.
+
+## Accelerated mobile housing sprint
+
+### Baseline, scope and artifact
+
+The sprint branch is feature/mobile-housing-sprint, based on draft PR #51 head
+41dc9a69d76ed5805a5d1787aa2b771b69164cc9. PR #51 was verified open/draft/unmerged;
+its Actions run 281 completed successfully. Its previously documented source
+verification has 1,126 Ubuntu passes and one unchanged local Debian face-view
+failure. The local baseline document command passed 23 tests in 1.14 s.
+Neither PR #51 nor main was changed. The new draft PR #52 is stacked on the
+PR #51 branch to isolate its changes for review.
+
+Existing offset-plane functionality was reused. New source adds exact Arc,
+Revolve, Shell, To Face and paired Split outputs without a replacement document
+architecture. The sun generator and artifacts are in artifacts/mobile-housing.
+The native file contains exactly two current housing bodies, after consuming
+the mandatory 1 mm seed box inside the Revolve Join.
+
+Exterior diameter is 101.6 mm, shell thickness 2.4 mm, equatorial split Z=0,
+mounting plane Z=-12 mm, two pillars at X=±15/Y=0 with radius 3 mm, terminating
+toward -Z at the interior sphere, and shaft diameter 4.7625 mm. Sphere volume is
+549135.7853472613 mm³ and shell volume is 74211.15405244014 mm³; both match their
+analytic values. Split volume is conserved. Final lower/upper parts measure
+38983.49764332272 and 37105.57702622007 mm³. Exact Boolean checks find no material
+outside the original sphere; point classification verifies cavity, post material
+and open shaft. A +1 mm mounting-plane edit adds 2π·3² mm³ to the two posts.
+
+### Focused verification
+
+The environment is locked Python 3.12.16 on Debian 13, OCP/OCCT 7.9.3.1.1,
+PySide6 6.8.3, VTK 9.6.2, Qt xcb/Xvfb and software OpenGL. The existing Python
+runtime was restored without changing dependencies. Xvfb 21.1.16 was extracted
+from Debian's official package; system package installation was not needed.
+Distinct displays isolate concurrent Qt tests.
+
+- Existing Arc-related document/sketch/arrangement/line-profile/reference tests:
+  131 passed in 3.20 s.
+- New Arc coverage: 23 passed, including signed sweeps, three origin frames,
+  exact radii/areas, semicircle and annular-semicircle solids, construction,
+  endpoints/trimmed acquisition, native roundtrip and Undo/Redo.
+- Housing kernels: 20 passed in 2.23 s. They cover cylinders/cones/spheres/hollow
+  revolutions, signed partial angles, invalid axes, box/cylinder/sphere shells,
+  openings, exact spherical/cylindrical To Face, exact-contact Join, coverage and
+  direction failure, volume-conserving splits and bounded near-side panels.
+- Document integration: 19 passed in 2.33 s, including native roundtrip, Boolean
+  operations, atomic invalid-edit rejection, unresolved upstream recovery,
+  paired split outputs, individual exports and new indirect-cap plane references.
+- New real-widget UI tests: 6 passed in 9.42 s. Numerical Arc creation is atomic;
+  forms create/edit sphere Revolve and Shell; To Face New/Join from separated
+  planes previews and commits; two Split outputs appear in the browser; negative
+  angles survive reopen and editing. Existing extrusion/Boolean/dimension-focus
+  plus the first five new widget tests: 31 passed, 7 warnings in 42.41 s.
+- Independent correction verification with console pytest: 39 focused tests
+  passed in 6.40 s; negative-angle Qt case passed independently as well.
+- Native acceptance model tests verify validity, analytic volumes, cavity,
+  connectivity, split conservation, envelope, reopen, regeneration and exports.
+  Individual Fine STL files and individual/combined STEP files are regenerated
+  by tools/build_sun_housing.py; STEP exports are reopened by the normal validator.
+- Dependency consistency (23 installed packages), compilation and whitespace
+  checks passed. No dependency was added or upgraded.
+
+### Bounded investigations and independent review
+
+Native BRepFeat until-face was tested and rejected because its sphere result
+was unbounded/incorrect for this workflow. The second approach, an exact source-
+side analytic half-space intersection, passed full-coverage and trim checks.
+Curved To Face deliberately supports inside-source unique exits only; unsupported
+or ambiguous cases are refused. Pillars fuse at exact face contact with no
+arbitrary penetration distance.
+
+The sphere STL investigation used three approaches: existing quality settings,
+raw facet inspection, and removing only the exact degenerate pole facets before
+strict validation. OCCT emitted two zero-normal, duplicate-vertex triangles at
+sphere poles. Standard/Fine quality alone did not remove them. The final filter
+omits only finite duplicate-vertex facets whose stored normal is exactly zero.
+Strict closed-edge, winding, positive-volume and precision checks still run.
+
+One independent integrated review found and corrected:
+
+1. The initial normal correction altered historical indirect-chamfer frames.
+   Legacy defaults are retained; U×V correction is scoped to new housing frames.
+   Both original compatibility tests and new revolved-cap offset tests pass.
+2. A broad duplicate-vertex filter could hide a real thin boss collapsed by
+   float32. The zero-normal restriction preserves rejection of such loss; a
+   partial-feature regression checks rejection and atomic destination preservation.
+3. Positive-only Revolve UI limits clamped saved negative angles. Signed limits
+   now preserve -90° reopen and -180° edit with analytic volume checks.
+4. Arc deserialization could mutate the declared version. Only serialization
+   selects schema 18; records declaring older versions are rejected strictly.
+5. A tools namespace import failed through console pytest. The test loads the
+   generator by explicit repository path, so both supported pytest entry points
+   work without a package restructure.
+
+The review's initial independent kernel subset passed 68 tests. Its single
+requested targeted follow-up confirmed all corrections, with 39 focused passes,
+the negative-angle widget case and whitespace checks. No further review findings
+remained. Investigations stayed within the work-order bounds.
+
+### Actual desktop verification
+
+These checks used actual Linux application windows and pointer/keyboard input,
+separate from automated Qt widgets:
+
+- Opened the delivered sun-housing.hcad through the normal Open dialog. The
+  viewport rendered the spherical enclosure and equatorial seam; the browser
+  showed complete history and the two current housing bodies. Displayed total
+  material volume was 76089.075 mm³.
+- Opened the saved two-profile To Face Join. Controls retained To Face, negative
+  sketch-normal direction and the saved spherical support. Preview completed,
+  reporting two current bodies and 76089.0747 mm³. Cancel preserved the model.
+- Opened the historical Shell form, changed 2.4 to 2.5 mm and applied. Dependent
+  geometry regenerated with total volume 79019.006 mm³. Undo restored 2.4 mm,
+  76089.075 mm³ and a clean saved-document title. The artifact was not overwritten.
+
+These software-rendered desktop checks do not establish NVIDIA workstation
+acceptance or exhaustive interaction behavior. Creation of every supported
+combination, unusual geometry, display scaling and driver combinations remain
+operator checks, as authorized. The practical checklist and hollow-revolve/
+hemisphere fallbacks are in docs/MOBILE_HOUSING_SPRINT.md.
+
+### Consolidated regression results
+
+Consolidated full-suite runs and final source verification are recorded below.
+
+The initial local consolidated run began before the independent review
+corrections were applied to its already imported modules. It finished with
+1,202 passed, 3 failed and 234 warnings in 742.15 s. The failures were the
+previously documented Debian face-view assertion and two legacy-plane orientation
+regressions caused by the initial global normal correction. The latter were
+corrected by scoped opt-in handedness; the combined original/new orientation and
+review-correction run passed all 39 tests. A new partial-feature export regression
+was added after collection, making the final suite 1,206 tests. The final Ubuntu
+matrix verifies the corrected committed source rather than this earlier snapshot.
+
+[Actions run 283](https://github.com/TAM-Hiding/hero-cad/actions/runs/46714396813)
+verified final source/artifact commit fa462bff586483bce814e05953d9b77c44a82749:
+
+| Environment | Complete suite | Duration |
+| --- | --- | --- |
+| Ubuntu 22.04 | 1,206 passed, 234 warnings | 514.35 s |
+| Ubuntu 24.04 | 1,206 passed, 234 warnings | 552.58 s |
+
+Both jobs passed locked installation and dependency consistency. All 80 new tests
+and the 1,126-test baseline are included. Warnings are the existing VTK/NumPy
+shape-assignment deprecations and the test-only Qt active-window deprecation;
+Actions also reports its existing Node 20 action-runtime migration notice.
+There are no failed tests in either final Ubuntu run. The known Debian face-view
+assertion remains separately documented; no final corrected Debian full rerun is
+claimed. Review corrections received the targeted follow-up described above.
+
+The final follow-up commit records validation only. No schema, geometry, source
+or artifact changes follow the verified source commit. Operator acceptance on
+the physical Ubuntu/NVIDIA workstation remains outstanding. Keep PR #52 draft;
+PR #51 is still draft/unmerged at its original head.
