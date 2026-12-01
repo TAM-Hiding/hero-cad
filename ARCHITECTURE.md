@@ -606,3 +606,23 @@ resize. Readouts share locale-aware trailing-zero formatting at the existing
 nine-decimal sketch-editor precision without mutating stored values. Popup moves
 continue through the bounded old/new island invalidation, without continuous
 repaints or solid regeneration.
+
+## Mobile housing sprint
+
+Open Arc entities feed exact trimmed circles into the existing arrangement;
+source sketches remain immutable independent parameters. Housing kernels use
+OCCT Revol, ThickSolid/Boolean inward offset, analytic surface half-spaces and
+finite closed-profile prisms. Every candidate is validated before publication.
+The existing transaction/history machinery now evaluates Revolve, Shell and a
+paired Split/second-output feature. Each current body still has one feature UUID
+and one solid; no new body graph, kernel or serialized geometry cache is added.
+Split outputs are retained atomically, with deterministic inside/outside roles.
+
+To Face extends existing ExtrudeParameters with an explicit SurfaceReference and
+extent. Profile selection, prism generation and Boolean application remain separate.
+Conservative surface selectors match one analytic class/material orientation in an
+explicit body, rejecting ambiguity instead of storing face traversal indices.
+Unique new housing faces have semantic source tokens for existing planar sketch/
+offset-plane references. Correct parameter handedness is scoped to new housing
+frames; legacy attachment conventions remain unchanged. Native schema 18 is used
+only for the new capabilities. See docs/MOBILE_HOUSING_SPRINT.md.

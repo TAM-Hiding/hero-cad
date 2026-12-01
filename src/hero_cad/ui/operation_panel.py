@@ -58,6 +58,9 @@ class OperationPanel(QDockWidget):
         self.extent, self.direction = QComboBox(), QComboBox()
         self.extent.addItem('Specified distance','distance')
         self.extent.addItem('Through All (Cut)','through_all')
+        self.extent.addItem('To Face','to_face')
+        self.termination = QComboBox()
+        self.termination.setAccessibleName('Termination face')
         self.direction.addItem('Along sketch normal (+)',1)
         self.direction.addItem('Opposite sketch normal (−)',-1)
         self.distance = DimensionSpinBox()
@@ -83,7 +86,8 @@ class OperationPanel(QDockWidget):
         form.addRow('Tool bodies',self.tools_label)
         form.addRow('Extent',self.extent)
         form.addRow('Signed distance',self.distance)
-        form.addRow('Through All direction',self.direction)
+        form.addRow('Direction',self.direction)
+        form.addRow('Termination face',self.termination)
         self.preview_button = QPushButton('Preview result')
         self.apply_button = QPushButton('Apply')
         self.apply_button.setProperty('operationRole', 'primary')
@@ -100,7 +104,7 @@ class OperationPanel(QDockWidget):
         self.apply_button.clicked.connect(self.apply_input)
         self.cancel_button.clicked.connect(self.cancel)
         self.operation.currentIndexChanged.connect(self.changed)
-        for field in (self.target,self.extent,self.direction):
+        for field in (self.target,self.extent,self.direction,self.termination):
             field.currentIndexChanged.connect(self.invalidate)
         self.distance.valueChanged.connect(self.spin_distance_changed)
         self.mapper,self.actor = window.viewport.add_actor((1.,.65,.15))
@@ -141,6 +145,24 @@ class OperationPanel(QDockWidget):
         for f in d.features:
             if f.id in eligible:
                 self.target.addItem(self.window.body_label(f.id),f.id)
+        self.termination.clear()
+        if source:
+            for reference, face, label in d.surface_targets():
+                if reference.parent_id in eligible:
+                    self.termination.addItem(label,reference)
+            if feature and feature.parameters.termination is not None:
+                reference = feature.parameters.termination
+                if self.termination_index(reference) < 0:
+                    self.termination.addItem(self.window.body_label(reference.parent_id) + ' · saved ' + reference.surface + ' support',reference)
+                self.termination.setCurrentIndex(self.termination_index(reference))
+            elif self.window.viewport.selection is not None and self.window.viewport.selection.kind == 'face':
+                try:
+                    reference = d.surface_reference(self.window.viewport.selection.shape)
+                    index = self.termination_index(reference)
+                    if index >= 0:
+                        self.termination.setCurrentIndex(index)
+                except ValueError:
+                    pass
         self.feature_id = feature.id if feature else Feature('extrude',ExtrudeParameters(*source)).id if source else Feature('boolean',BooleanParameters('join',bodies[0],tuple(bodies[1:]))).id
         if feature:
             p = feature.parameters
@@ -173,6 +195,12 @@ class OperationPanel(QDockWidget):
         self.setWindowTitle('Extrude' if source else 'Combine')
         self.changed()
         self.present()
+
+    def termination_index(self, reference):
+        # QVariant's generic Python-object comparison can use identity; source
+        # references are immutable values rebuilt during evaluation.
+        return next((i for i in range(self.termination.count())
+                     if self.termination.itemData(i) == reference), -1)
 
     def open_chamfer(self, parameters, *, feature=None):
         """Use the existing candidate-document preview actor and commit path."""
@@ -228,9 +256,10 @@ class OperationPanel(QDockWidget):
             return
         op = self.operation.currentData()
         self.target.setEnabled(op != 'new')
-        self.extent.setEnabled(bool(self.source) and op == 'cut')
-        self.distance.setEnabled(bool(self.source) and self.extent.currentData() != 'through_all')
-        self.direction.setEnabled(bool(self.source) and op == 'cut' and self.extent.currentData() == 'through_all')
+        self.extent.setEnabled(bool(self.source))
+        self.distance.setEnabled(bool(self.source) and self.extent.currentData() == 'distance')
+        self.direction.setEnabled(bool(self.source) and (self.extent.currentData() == 'to_face' or op == 'cut' and self.extent.currentData() == 'through_all'))
+        self.termination.setEnabled(bool(self.source) and self.extent.currentData() == 'to_face')
         self.layout_controls()
         self.invalidate()
 
@@ -267,8 +296,9 @@ class OperationPanel(QDockWidget):
             self.window.body_label(i) for i in self.bodies if i != self.target.currentData()))
         self.apply_button.setEnabled(False)
         self.feedback_text('Preview updated values before Apply. Signed distance: + follows the sketch normal, − reverses it.')
-        self.distance.setEnabled(bool(self.source) and not (self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
-        self.direction.setEnabled(bool(self.source) and self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all')
+        self.distance.setEnabled(bool(self.source) and not (self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
+        self.direction.setEnabled(bool(self.source) and (self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
+        self.termination.setEnabled(bool(self.source) and self.extent.currentData() == 'to_face')
         self.actor.VisibilityOff()
         if not self.quick_mode or had_preview:
             self.restore_display()
@@ -298,7 +328,7 @@ class OperationPanel(QDockWidget):
         self.form.setRowVisible(self.operation, not chamfer)
         self.form.labelForField(self.tools_label).setText('Target body' if chamfer else 'Tool bodies')
         if chamfer:
-            for field in (self.distance, self.advanced, self.extent, self.direction, self.target):
+            for field in (self.distance, self.advanced, self.extent, self.direction, self.target, self.termination):
                 self.form.setRowVisible(field, False)
             self.form.setRowVisible(self.quick_distance, True)
             self.form.setRowVisible(self.tools_label, True)
@@ -316,13 +346,14 @@ class OperationPanel(QDockWidget):
         self.form.setRowVisible(self.advanced,quick)
         self.form.setRowVisible(self.extent,advanced)
         self.form.setRowVisible(self.direction,advanced)
+        self.form.setRowVisible(self.termination,advanced and self.extent.currentData() == 'to_face')
         self.form.setRowVisible(self.target,not quick or self.operation.currentData() != 'new')
         self.preview_button.setVisible(advanced)
         self.feedback.setMaximumWidth(320 if quick else 16777215)
         self.feedback.setMaximumHeight(80 if quick else 16777215)
         if hasattr(self,'source'):
             self.quick_distance.setEnabled(bool(self.source) and not (
-                self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
+                self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
         self.resize_visible_form()
 
     def focus_distance(self):
@@ -334,7 +365,7 @@ class OperationPanel(QDockWidget):
                 field.selectAll()
 
     def input_distance(self):
-        if not self.quick_mode or (self.chamfer_parameters is None and self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'):
+        if not self.quick_mode or (self.chamfer_parameters is None and (self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all')):
             return self.distance.value()
         text = self.quick_distance.text().strip()
         if not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?',text):
@@ -396,9 +427,10 @@ class OperationPanel(QDockWidget):
             first = references[0]
             p = ExtrudeParameters(self.source[0], first.outer_id, first.hole_ids, self.input_distance(), op,
                                   None if op == 'new' else target,
-                                  self.extent.currentData() if op == 'cut' else 'distance', self.direction.currentData(),
-                                  first.line_ids, references[1:], first.region_sources)
-            refs = (p.sketch_id,) + ((p.target_id,) if p.target_id else ())
+                                  self.extent.currentData() if op == 'cut' or self.extent.currentData() == 'to_face' else 'distance', self.direction.currentData(),
+                                  first.line_ids, references[1:], first.region_sources,
+                                  termination=self.termination.currentData() if self.extent.currentData() == 'to_face' else None)
+            refs = p.dependencies
             return Feature('extrude',p,refs,self.feature_id)
         tools = tuple(i for i in self.bodies if i != target)
         p = BooleanParameters(op,target,tools)

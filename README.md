@@ -465,3 +465,12 @@ profile fill stays separate. Text Contrast is Automatic by default, with visible
 substitution details, or Manual for exact supported RGB text. The header's original
 Finish Sketch action has a configurable orange highlight. Existing v1 palette
 exports remain importable. See [roles, inheritance, compatibility and screenshots](docs/SKETCH_APPEARANCE_045.md).
+
+### Mobile housing sprint (draft)
+
+The sprint adds numerical circular arcs/semicircles, Revolve, inward Shell,
+curved **Extrude → Advanced → To Face**, and finite **Split by Sketch** using
+exact OCCT geometry. Existing signed offset planes are reused. See the
+[workflow, supported cases, installation commands and operator checklist](docs/MOBILE_HOUSING_SPRINT.md).
+The [sun housing artifact](artifacts/mobile-housing/README.md) includes editable
+`.hcad` history, separate STL files and exact STEP exports.

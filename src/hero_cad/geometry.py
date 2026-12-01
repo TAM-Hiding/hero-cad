@@ -41,14 +41,21 @@ def make_sketch(parameters):
     from OCP.TopoDS import TopoDS_Compound
     from OCP.gp import gp_Ax2, gp_Circ, gp_Dir, gp_Pnt
     from math import cos, sin, radians
-    from hero_cad.sketch import Circle, Line, Slot
+    from hero_cad.sketch import Arc, Circle, Line, Slot
     builder = BRep_Builder()
     compound = TopoDS_Compound()
     builder.MakeCompound(compound)
     for entity in parameters.entities:
         def point(local):
             return gp_Pnt(*parameters.frame.to_world(local))
-        if type(entity) is Circle:
+        if type(entity) is Arc:
+            frame = parameters.frame
+            circle = gp_Circ(gp_Ax2(point((entity.x, entity.y)), gp_Dir(*frame.normal), gp_Dir(*frame.u)), entity.radius)
+            start, end = radians(entity.start), radians(entity.start+entity.sweep)
+            shape = BRepBuilderAPI_MakeEdge(circle, min(start,end), max(start,end)).Edge()
+            if entity.sweep < 0:
+                shape.Reverse()
+        elif type(entity) is Circle:
             frame = parameters.frame
             circle = gp_Circ(gp_Ax2(point((entity.x, entity.y)), gp_Dir(*frame.normal), gp_Dir(*frame.u)), entity.radius)
             shape = BRepBuilderAPI_MakeEdge(circle).Edge()
