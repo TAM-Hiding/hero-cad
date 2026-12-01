@@ -27,7 +27,7 @@ from hero_cad.geometry import compound, volume
 EXTENSIONS = {'stl': ('.stl',), 'step': ('.step', '.stp')}
 # Absolute chordal deflection in mm and angular deflection in radians.
 STL_QUALITY = {'Coarse': (0.25, 0.5), 'Standard': (0.08, 0.25), 'Fine': (0.02, 0.12)}
-_SOLID_FEATURES = {'box', 'extrude', 'boolean', 'chamfer'}
+_SOLID_FEATURES = {'box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part'}
 _STEP_LOCK = Lock()
 _STL_FACET = struct.Struct('<12fH')
 
@@ -119,7 +119,42 @@ def _write_stl(shapes, path, linear, angular):
     writer.ASCIIMode = False
     if not writer.Write(compound(meshes), str(path)):
         raise ValueError('OCCT could not write the STL file.')
+    facet_counts = _remove_collapsed_pole_facets(path, facet_counts)
     _validate_stl(path, facet_counts)
+
+
+def _remove_collapsed_pole_facets(path, facet_counts):
+    """Omit exact duplicate-vertex pole facets, then require a closed mesh.
+
+    OCCT can emit a zero-normal triangle with two identical float32 vertices at
+    a sphere pole. It carries no surface or volume. Finite-area triangles and
+    their winding/normals are untouched; the ordinary strict validator still
+    rejects open edges, inversions, precision loss and empty bodies.
+    """
+    data = path.read_bytes()
+    count = sum(facet_counts)
+    if (len(data) != 84+count*_STL_FACET.size
+            or data[80:84] != struct.pack('<I',count)):
+        raise ValueError('OCCT wrote an incomplete binary STL file.')
+    kept,counts,index = [],[],84
+    for facets in facet_counts:
+        body_count = 0
+        for _ in range(facets):
+            raw = data[index:index+_STL_FACET.size]
+            index += _STL_FACET.size
+            values = _STL_FACET.unpack(raw)
+            a,b,c = values[3:6],values[6:9],values[9:12]
+            if (all(map(math.isfinite,values[:12])) and values[:3] == (0.,0.,0.)
+                    and (a == b or b == c or c == a)):
+                continue
+            kept.append(raw)
+            body_count += 1
+        if not body_count:
+            raise ValueError('STL tessellation lost precision; try STEP or a finer STL quality.')
+        counts.append(body_count)
+    if counts != facet_counts:
+        path.write_bytes(data[:80]+struct.pack('<I',sum(counts))+b''.join(kept))
+    return counts
 
 
 def _validate_stl(path, facet_counts):
@@ -134,6 +169,8 @@ def _validate_stl(path, facet_counts):
                 or path.stat().st_size != 84 + _STL_FACET.size * count):
             raise ValueError('OCCT wrote an incomplete binary STL file.')
         for facets in facet_counts:
+            if not facets:
+                raise ValueError(error)
             edges = Counter()
             signed_volume = 0.0
             origin = None

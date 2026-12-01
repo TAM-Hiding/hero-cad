@@ -1,8 +1,8 @@
 """Strict versioned parameter serialization; no native shapes or transient selection."""
 from dataclasses import asdict
-from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, ProfileReference, Feature
+from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, ProfileReference, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, SurfaceReference, Feature
 from hero_cad.chamfers import EdgeReference
-from hero_cad.sketch import Circle, Line, Rectangle, SketchParameters, Slot, PlaneFrame, FaceReference, FaceSupport, FaceSnapshot
+from hero_cad.sketch import Arc, Circle, Line, Rectangle, SketchParameters, Slot, PlaneFrame, FaceReference, FaceSupport, FaceSnapshot
 
 
 DOCUMENT_EXTENSION = '.hcad'
@@ -22,7 +22,14 @@ def fields(data, expected):
 def serialize(features):
     result, version = [], 3
     for feature in features:
-        if feature.type in ('box', 'extrude', 'boolean', 'chamfer'):
+        if feature.type in ('revolve','shell','split','split_part'):
+            version = max(version,18)
+            parameters = asdict(feature.parameters)
+            if feature.type in ('revolve','split'):
+                parameters['profile'] = serialize_profile(feature.parameters.profile)
+            if feature.type == 'shell':
+                parameters['removed_faces'] = [serialize_surface(r) for r in feature.parameters.removed_faces]
+        elif feature.type in ('box', 'extrude', 'boolean', 'chamfer'):
             parameters = asdict(feature.parameters)
             if feature.type == 'chamfer':
                 version = max(version, 12)
@@ -36,6 +43,10 @@ def serialize(features):
                     version = max(version, 14)
                     parameters['edges'] = [serialize_edge(edge) for edge in edges]
             if feature.type == 'extrude':
+                termination = parameters.pop('termination')
+                if feature.parameters.termination:
+                    version = max(version,18)
+                    parameters['termination'] = serialize_surface(feature.parameters.termination)
                 additional = parameters.pop('additional_profiles')
                 if feature.parameters.region_sources:
                     version = max(version, 17)
@@ -56,7 +67,7 @@ def serialize(features):
                 else:
                     parameters.pop('line_ids')
                 parameters['hole_ids'] = list(parameters['hole_ids'])
-                if feature.parameters.operation == 'new':
+                if feature.parameters.operation == 'new' and feature.parameters.termination is None:
                     for key in ('operation', 'target_id', 'extent', 'direction'):
                         parameters.pop(key)
             if feature.type == 'boolean':
@@ -91,6 +102,8 @@ def serialize(features):
                 version = max(version, 16)
                 parameters['plane_id'] = sketch.plane_id
             for entity in parameters['entities']:
+                if entity['type'] == 'arc':
+                    version = max(version,18)
                 if entity['parameters'].pop('construction', False):
                     version = max(version, 16)
                     entity['parameters']['construction'] = True
@@ -109,7 +122,7 @@ def deserialize(data):
     if data.get('units') != 'mm':
         raise ValueError('Expected a HERO-CAD document in millimetres')
     version = data.get('version')
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18):
         raise ValueError('Unsupported document version')
     if version == 1:
         fields(data, ('format', 'version', 'units', 'box'))
@@ -135,6 +148,17 @@ def deserialize(data):
         if item['type'] == 'box':
             fields(parameters, ('width', 'depth', 'height'))
             value = BoxParameters(**parameters)
+        elif item['type'] in ('revolve','shell','split','split_part') and version >= 18:
+            cls = {'revolve':RevolveParameters,'shell':ShellParameters,'split':SplitParameters,'split_part':SplitPartParameters}[item['type']]
+            fields(parameters,tuple(cls.__dataclass_fields__))
+            values = dict(parameters)
+            if item['type'] in ('revolve','split'):
+                values['profile'] = deserialize_profile(values['profile'])
+            if item['type'] == 'shell':
+                if not isinstance(values['removed_faces'],list):
+                    raise ValueError('Shell opening references must be a list')
+                values['removed_faces'] = tuple(deserialize_surface(r) for r in values['removed_faces'])
+            value = cls(**values)
         elif item['type'] == 'offset_plane' and version >= 16:
             has_frame = isinstance(parameters, dict) and 'support_frame' in parameters
             outward = isinstance(parameters, dict) and 'outward' in parameters
@@ -158,11 +182,13 @@ def deserialize(data):
                 cls = {'line': Line, 'rectangle': Rectangle}.get(entity['type'])
                 if version >= 3:
                     cls = {'circle': Circle, 'slot': Slot}.get(entity['type'], cls)
+                if version >= 18 and entity['type'] == 'arc':
+                    cls = Arc
                 if cls is None:
                     raise ValueError('Unsupported sketch entity')
                 params = entity['parameters']
                 names = tuple(k for k in cls.__dataclass_fields__ if k != 'construction')
-                if version >= 16 and cls in (Line, Circle) and isinstance(params, dict) and 'construction' in params:
+                if version >= 16 and cls in (Line, Circle, Arc) and isinstance(params, dict) and 'construction' in params:
                     names += ('construction',)
                 fields(params, names)
                 entities.append(cls(**entity['parameters']))
@@ -190,6 +216,9 @@ def deserialize(data):
             cell = version >= 17 and isinstance(parameters, dict) and 'region_sources' in parameters
             if cell:
                 expected += ('region_sources',)
+            termination = version >= 18 and isinstance(parameters,dict) and 'termination' in parameters
+            if termination:
+                expected += ('termination',)
             fields(parameters, expected)
             if not isinstance(parameters['hole_ids'], list):
                 raise ValueError('Profile holes must be a list')
@@ -218,6 +247,8 @@ def deserialize(data):
                     additional.append(ProfileReference(record['outer_id'], tuple(record['hole_ids']),
                                                        tuple(record['line_ids']), tuple(sources)))
                 values['additional_profiles'] = tuple(additional)
+            if termination:
+                values['termination'] = deserialize_surface(values['termination'])
             value = ExtrudeParameters(**values)
         elif item['type'] == 'boolean' and version >= 6:
             fields(parameters, ('operation', 'target_id', 'tool_ids'))
@@ -330,3 +361,26 @@ def deserialize_edge(edge, version):
         raise ValueError('Invalid persisted chamfer edge')
     return EdgeReference(tuple(tuple(p) for p in edge['endpoints']),
                               tuple(tuple(t) for t in edge['neighbors']), **geometry)
+
+
+def serialize_profile(profile):
+    return {'outer_id':profile.outer_id,'hole_ids':list(profile.hole_ids),
+            'line_ids':list(profile.line_ids),'region_sources':list(profile.region_sources)}
+
+
+def deserialize_profile(data):
+    fields(data,('outer_id','hole_ids','line_ids','region_sources'))
+    if any(not isinstance(data[k],list) for k in ('hole_ids','line_ids','region_sources')):
+        raise ValueError('Profile references must contain boundary lists')
+    return ProfileReference(data['outer_id'],tuple(data['hole_ids']),tuple(data['line_ids']),tuple(data['region_sources']))
+
+
+def serialize_surface(reference):
+    return {**asdict(reference),'normal':list(reference.normal)}
+
+
+def deserialize_surface(data):
+    fields(data,('parent_id','surface','outward','normal'))
+    if not isinstance(data['normal'],list):
+        raise ValueError('Expected a surface-normal list')
+    return SurfaceReference(**{**data,'normal':tuple(data['normal'])})

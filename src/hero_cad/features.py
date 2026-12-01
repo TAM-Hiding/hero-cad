@@ -42,6 +42,109 @@ class ProfileReference:
 
 
 @dataclass(frozen=True)
+class SurfaceReference:
+    """Unique analytic surface class in an explicit body; no mesh/face index."""
+    parent_id: str
+    surface: str
+    outward: bool = True
+    normal: tuple = ()
+
+    def __post_init__(self):
+        valid_id(self.parent_id)
+        if self.surface not in ('plane', 'sphere', 'cylinder') or type(self.outward) is not bool:
+            raise ValueError('Unsupported termination surface')
+        if not isinstance(self.normal, tuple):
+            raise ValueError('Surface normal must be immutable')
+        if self.surface == 'plane':
+            if (len(self.normal) != 3 or any(type(x) not in (int,float) or not isfinite(x) for x in self.normal)
+                    or abs(sum(x*x for x in self.normal)-1) > 1e-9):
+                raise ValueError('Expected a unit outward planar normal')
+        elif self.normal:
+            raise ValueError('Curved references use solid-relative inward/outward sense')
+
+
+@dataclass(frozen=True)
+class RevolveParameters:
+    sketch_id: str
+    profile: ProfileReference
+    axis_id: str
+    angle: float = 360.0
+    operation: str = 'new'
+    target_id: str | None = None
+
+    def __post_init__(self):
+        valid_id(self.sketch_id)
+        valid_id(self.axis_id)
+        if type(self.profile) is not ProfileReference:
+            raise ValueError('Expected a selected region')
+        if type(self.angle) not in (int,float) or not isfinite(self.angle) or not 1e-6 <= abs(self.angle) <= 360:
+            raise ValueError('Revolution angle must be nonzero and within ±360 degrees')
+        if self.operation not in ('new','join','cut'):
+            raise ValueError('Revolve supports New Body, Join or Cut')
+        if self.operation == 'new':
+            if self.target_id is not None:
+                raise ValueError('New Body must not have a target')
+        else:
+            valid_id(self.target_id)
+
+    @property
+    def dependencies(self):
+        return (self.sketch_id,) + ((self.target_id,) if self.target_id else ())
+
+
+@dataclass(frozen=True)
+class ShellParameters:
+    target_id: str
+    thickness: float
+    removed_faces: tuple = ()
+
+    @property
+    def dependencies(self):
+        return (self.target_id,)
+
+    def __post_init__(self):
+        valid_id(self.target_id)
+        if type(self.thickness) not in (int,float) or not isfinite(self.thickness) or not 1e-6 <= self.thickness <= 100000:
+            raise ValueError('Wall thickness must be positive and finite')
+        if (not isinstance(self.removed_faces,tuple) or len(self.removed_faces)>64
+                or any(type(f) is not SurfaceReference or f.parent_id != self.target_id for f in self.removed_faces)
+                or len(set(self.removed_faces)) != len(self.removed_faces)):
+            raise ValueError('Opening faces must be unique references on the shell target')
+
+
+@dataclass(frozen=True)
+class SplitParameters:
+    target_id: str
+    sketch_id: str
+    profile: ProfileReference
+    distance: float
+    direction: int = 1
+    through: bool = False
+
+    def __post_init__(self):
+        valid_id(self.target_id)
+        valid_id(self.sketch_id)
+        if type(self.profile) is not ProfileReference:
+            raise ValueError('Expected a selected region')
+        if type(self.distance) not in (int,float) or not isfinite(self.distance) or not 1e-6 <= self.distance <= 100000:
+            raise ValueError('Split extent must be positive and finite')
+        if type(self.direction) is not int or self.direction not in (-1,1) or type(self.through) is not bool:
+            raise ValueError('Invalid split direction/extent')
+
+    @property
+    def dependencies(self):
+        return (self.target_id,self.sketch_id)
+
+
+@dataclass(frozen=True)
+class SplitPartParameters:
+    split_id: str
+
+    def __post_init__(self):
+        valid_id(self.split_id)
+
+
+@dataclass(frozen=True)
 class ExtrudeParameters:
     sketch_id: str
     outer_id: str
@@ -54,6 +157,12 @@ class ExtrudeParameters:
     line_ids: tuple = ()
     additional_profiles: tuple = ()
     region_sources: tuple = ()
+    termination: SurfaceReference | None = None
+
+    @property
+    def dependencies(self):
+        return tuple(dict.fromkeys((self.sketch_id,) + ((self.target_id,) if self.target_id else ())
+                                   + ((self.termination.parent_id,) if self.termination else ())))
 
     @property
     def profiles(self):
@@ -79,8 +188,12 @@ class ExtrudeParameters:
                 raise ValueError('New Body must not reference a target')
         else:
             valid_id(self.target_id)
-        if self.extent not in ('distance', 'through_all') or (self.extent == 'through_all' and self.operation != 'cut'):
+        if self.extent not in ('distance', 'through_all', 'to_face') or (self.extent == 'through_all' and self.operation != 'cut'):
             raise ValueError('Through All is supported only for Cut')
+        if (self.extent == 'to_face') != (type(self.termination) is SurfaceReference):
+            raise ValueError('To Face requires exactly one supported termination reference')
+        if self.termination is not None and type(self.termination) is not SurfaceReference:
+            raise ValueError('Invalid termination reference')
         if type(self.direction) is not int or self.direction not in (-1, 1):
             raise ValueError('Direction must be +1 or -1')
         if self.extent == 'distance':
@@ -200,7 +313,8 @@ class Feature:
             raise ValueError('Feature type must be a string')
         expected = {'box': BoxParameters, 'sketch': SketchParameters, 'extrude': ExtrudeParameters,
                     'boolean': BooleanParameters, 'chamfer': ChamferParameters,
-                    'offset_plane': OffsetPlaneParameters}.get(self.type)
+                    'offset_plane': OffsetPlaneParameters, 'revolve': RevolveParameters,
+                    'shell': ShellParameters, 'split': SplitParameters, 'split_part': SplitPartParameters}.get(self.type)
         if expected is None or type(self.parameters) is not expected:
             raise ValueError('Unsupported feature or parameter type')
         if not isinstance(self.references, tuple) or any(not isinstance(r, str) for r in self.references):

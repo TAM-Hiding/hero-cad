@@ -3,7 +3,7 @@ from collections import Counter
 from hero_cad.chamfers import edge_description
 
 
-TYPE_LABELS = {'box': 'Box', 'sketch': 'Sketch', 'extrude': 'Extrusion', 'boolean': 'Combine', 'chamfer': 'Chamfer', 'offset_plane': 'Construction Plane'}
+TYPE_LABELS = {'box': 'Box', 'sketch': 'Sketch', 'extrude': 'Extrusion', 'boolean': 'Combine', 'chamfer': 'Chamfer', 'offset_plane': 'Construction Plane', 'revolve':'Revolve', 'shell':'Shell', 'split':'Split first part', 'split_part':'Split second part'}
 
 
 def first_failure(document):
@@ -125,8 +125,10 @@ def feature_history_text(document, identifier):
     elif feature.type == 'extrude':
         lines.extend([f'Source sketch: {reference_label(p.sketch_id)}',
                       f'Operation: {"New Body" if p.operation == "new" else p.operation.title()}',
-                      f'Extent: {"Through All" if p.extent == "through_all" else "Distance"}'])
-        if p.extent == 'through_all':
+                      f'Extent: {"Through All" if p.extent == "through_all" else "To Face" if p.extent == "to_face" else "Distance"}'])
+        if p.extent == 'to_face':
+            lines.extend([f'Termination: {reference_label(p.termination.parent_id)} · {p.termination.surface}', f'Direction: {p.direction:+d} along sketch normal'])
+        elif p.extent == 'through_all':
             lines.extend([f'Direction: {p.direction:+d} along sketch normal',
                           f'Stored distance: {number(p.distance)} mm (not the evaluated Through All depth)'])
         else:
@@ -153,6 +155,14 @@ def feature_history_text(document, identifier):
                 identifiers.extend(profile.hole_ids or ('None',))
                 identifiers.append(f'Line member IDs ({len(profile.line_ids)}):')
                 identifiers.extend(profile.line_ids or ('None',))
+    elif feature.type == 'revolve':
+        lines.extend([f'Angle: {number(p.angle)} degrees', f'Axis entity: {p.axis_id}', f'Operation: {p.operation}',f'Source sketch: {reference_label(p.sketch_id)}'])
+    elif feature.type == 'shell':
+        lines.extend([f'Inward wall thickness: {number(p.thickness)} mm',f'Target: {reference_label(p.target_id)}',f'Removed faces: {len(p.removed_faces)}'])
+    elif feature.type == 'split':
+        lines.extend([f'Split extent: {"Through body (both directions)" if p.through else number(p.distance)+" mm"}',f'Direction: {p.direction:+d} along sketch normal',f'Target: {reference_label(p.target_id)}','Material: both parts retained without intentional clearance'])
+    elif feature.type == 'split_part':
+        lines.append(f'Second retained part of {reference_label(p.split_id)}')
     elif feature.type == 'boolean':
         lines.extend([f'Operation: {p.operation.title()}', f'Target: {reference_label(p.target_id)}', 'Tools:'])
         lines.extend(reference_label(ref) for ref in p.tool_ids)

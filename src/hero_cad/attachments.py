@@ -41,12 +41,16 @@ def cross(a, b):
     return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
 
 
-def planar_frame(face, *, anchor=None, up=None):
+def planar_frame(face, *, anchor=None, up=None, surface_handedness=False):
     surface = BRepAdaptor_Surface(face)
     if surface.GetType() != GeomAbs_Plane:
         raise AttachmentError('New Sketch requires an analytic planar face')
     plane = surface.Plane()
-    normal = tuple(plane.Axis().Direction().Coord(i) for i in (1, 2, 3))
+    # Historical .hcad attachments intentionally retain their saved convention.
+    # New housing surfaces opt into the actual U×V geometric normal.
+    axis = (plane.Position().XDirection().Crossed(plane.Position().YDirection())
+            if surface_handedness else plane.Axis().Direction())
+    normal = tuple(axis.Coord(i) for i in (1, 2, 3))
     if face.Orientation() == TopAbs_REVERSED:
         normal = tuple(-x for x in normal)
     origin = tuple(plane.Location().Coord(i) for i in (1, 2, 3))
@@ -135,10 +139,14 @@ def reference_key(reference):
 
 def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame=None, previous_source_frame=None,
                        lineages=None, source_faces=None, bodies=None):
+    housing = definitions.get(reference.parent_id)
+    housing = housing is not None and housing.type in ('revolve','shell','split','split_part')
     if reference.snapshot is not None:
         resolution = resolve_snapshot(reference, bodies or {}, lineages or {})
         if resolution.state != ResolutionState.RESOLVED:
             raise AttachmentError(resolution.reason, resolution.state)
+        if housing:
+            resolution = replace(resolution,frame=planar_frame(resolution.face,anchor=resolution.frame.origin,surface_handedness=True))
         return resolution
     if reference.support is not None:
         resolution = resolve_supported_face(reference, face_maps, definitions, lineages or {}, source_faces or {})
@@ -146,7 +154,7 @@ def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame
             raise AttachmentError(resolution.reason, resolution.state)
         return resolution
     parent = definitions.get(reference.parent_id)
-    if parent is None or parent.type not in ('box', 'extrude', 'boolean', 'chamfer'):
+    if parent is None or parent.type not in ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part'):
         raise AttachmentError('Attachment parent must be a solid feature')
     key = reference.face if parent.type == 'box' else reference_key(reference)
     face = face_maps.get(parent.id, {}).get(key)
@@ -155,7 +163,7 @@ def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame
     if reference.face == 'evaluated' or (parent.type == 'chamfer' and reference.face == 'bevel'):
         # OCCT's source plane provides a deterministic model-space anchor.
         # No pick point, camera state, or nearest-face fallback is used.
-        return FaceResolution(ResolutionState.RESOLVED, face, frame=planar_frame(face))
+        return FaceResolution(ResolutionState.RESOLVED, face, frame=planar_frame(face,surface_handedness=housing))
     if parent.type == 'box':
         return FaceResolution(ResolutionState.RESOLVED, face, frame=planar_frame(face))
     source = definitions[parent.parameters.sketch_id].parameters
@@ -290,7 +298,8 @@ def interior_point(face, point=None):
 def supported_reference(reference, face, lineages, source_faces, definitions, *, point=None):
     rows = lineages.get(reference.parent_id, ())
     tokens = next((tokens for candidate,tokens in rows if candidate.IsSame(face)), frozenset())
-    actual = planar_frame(face)
+    parent = definitions[reference.parent_id]
+    actual = planar_frame(face,surface_handedness=parent.type in ('revolve','shell','split','split_part'))
     for token in sorted(tokens):
         try:
             root = source_frame(token, source_faces, definitions)
