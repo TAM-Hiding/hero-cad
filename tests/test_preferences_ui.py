@@ -1,3 +1,5 @@
+from hero_cad.features import BoxParameters
+from hero_cad.document import Document
 """Isolated preference storage and real bidirectional Qt/viewport integration."""
 import json
 import os
@@ -100,13 +102,13 @@ def test_actual_window_restart_preserves_new_and_legacy_preferences(qtbot,tmp_pa
     for key,value in {'grid/v1/color':'Purple','grid/v1/scale_visible':True,
                       'grid/v1/fade_xray':True,'viewport/v1/contrast':'Always',
                       'tool_island/v1/size':'Compact'}.items():settings.setValue(key,value)
-    w=MainWindow(settings=settings);qtbot.addWidget(w);w.show();qtbot.waitExposed(w);qtbot.waitUntil(lambda:w.tool_island._ready)
+    w=MainWindow(document=Document(BoxParameters()),settings=settings);qtbot.addWidget(w);w.show();qtbot.waitExposed(w);qtbot.waitUntil(lambda:w.tool_island._ready)
     assert w.grid_color.currentText()=='Purple' and w.grid_scale_action.isChecked() and w.grid_fade_action.isChecked()
     assert w.viewport.contrast_mode=='Always' and w.tool_island.preset=='Compact'
     w.pick_radius.setValue(8);w.xray_choice.setCurrentText('Orange');w.grid_action.setChecked(False)
     w.snap_center_action.setChecked(False);w.dimension_opacity.setValue(44)
     w.tool_island.set_collapsed(True);w.tool_island.place(QPoint(25,35));w.tool_island.save_layout();w.close()
-    other=MainWindow(settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(other);other.show();qtbot.waitExposed(other);qtbot.waitUntil(lambda:other.tool_island._ready)
+    other=MainWindow(document=Document(BoxParameters()),settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(other);other.show();qtbot.waitExposed(other);qtbot.waitUntil(lambda:other.tool_island._ready)
     assert other.pick_radius.value()==8 and other.viewport.edge_tolerance_px==8
     assert other.viewport.xray_mode=='Orange' and not other.grid_action.isChecked()
     assert not other.snap_center_action.isChecked() and other.dimension_opacity.value()==44

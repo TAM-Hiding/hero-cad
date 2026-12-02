@@ -190,7 +190,7 @@ def test_profile_picking_in_model_view_and_open_recreates_new_body(qtbot, monkey
     path = tmp_path/'reopen.hcad'
     w.document.save(path)
     w.new_document()
-    assert w.show_base_box.isChecked() and w.show_base_box.isEnabled()
+    assert not w.document.features and not w.show_base_box.isEnabled()
     monkeypatch.setattr(w, 'select_document_open_path', lambda *args: str(path))
     w.open_document()
     assert not w.show_base_box.isChecked() and w.show_base_box.isEnabled()

@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 import pytest
 from PySide6.QtCore import Qt
 from hero_cad.geometry import volume
@@ -7,13 +8,13 @@ from hero_cad.document import Document
 
 
 def test_tessellation_matches_solid_bounds():
-    mesh = tessellate(Document().shape)
+    mesh = tessellate(Document(BoxParameters()).shape)
     assert mesh.GetNumberOfCells() == 12
     assert mesh.GetBounds() == pytest.approx((0, 40, 0, 30, 0, 20))
 
 
 def test_window_edit_and_fit(qtbot):
-    window = MainWindow()
+    window = MainWindow(document=Document(BoxParameters()))
     qtbot.addWidget(window)
     window.show()
     qtbot.waitExposed(window)
@@ -34,7 +35,7 @@ def test_camera_controls_and_render(qtbot):
     from vtkmodules.util.numpy_support import vtk_to_numpy
     import numpy as np
 
-    window = MainWindow()
+    window = MainWindow(document=Document(BoxParameters()))
     qtbot.addWidget(window)
     window.show()
     qtbot.waitExposed(window)

@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from math import hypot
 import pytest
 from PySide6.QtCore import QPoint, QPointF, QEvent, Qt
@@ -7,8 +8,8 @@ from hero_cad.document import Document
 from hero_cad.ui.main_window import MainWindow
 
 
-def window(qtbot):
-    w = MainWindow()
+def window(qtbot, *, empty=False):
+    w = MainWindow(document=Document() if empty else Document(BoxParameters()))
     qtbot.addWidget(w)
     w.show()
     qtbot.waitExposed(w)

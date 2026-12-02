@@ -19,6 +19,8 @@ SURFACE_DEFLECTION = .02  # millimetres, display only
 ANGULAR_DEFLECTION = .08  # radians
 
 
+from hero_cad.perf import timed
+
 class DisplayMeshError(ValueError):
     """Display-only failure; does not assert that the underlying B-rep is invalid."""
     stage = 'tessellation'
@@ -39,6 +41,7 @@ def subshapes(shape, kind):
     return [cast(mapping.FindKey(i)) for i in range(1, mapping.Extent() + 1)]
 
 
+@timed('display.tessellate')
 def tessellate(shape):
     """Triangles carry zero-based face indices into subshapes(shape, FACE)."""
     mesher = BRepMesh_IncrementalMesh(shape, SURFACE_DEFLECTION, False, ANGULAR_DEFLECTION, True)
@@ -91,6 +94,7 @@ def tessellate(shape):
     return result
 
 
+@timed('display.edge_mesh')
 def edge_mesh(shape):
     """One polyline per nondegenerate topological edge; no triangle diagonals."""
     points, cells, ids = vtkPoints(), vtkCellArray(), vtkIntArray()

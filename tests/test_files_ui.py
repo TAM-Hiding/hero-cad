@@ -1,3 +1,5 @@
+from hero_cad.features import BoxParameters
+from hero_cad.document import Document
 import pytest
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from hero_cad.document import BoxParameters, Document
@@ -5,7 +7,7 @@ from hero_cad.ui.main_window import MainWindow
 
 
 def window(qtbot):
-    result = MainWindow()
+    result = MainWindow(document=Document(BoxParameters()))
     qtbot.addWidget(result)
     result.show()
     qtbot.waitExposed(result)
@@ -411,7 +413,7 @@ def test_multi_profile_save_reopens_after_restart(qtbot, tmp_path, monkeypatch):
     assert w.save_document()
     assert w.preferences.value(LAST_DOCUMENT_DIRECTORY) == str(project)
     saved = json.loads(path.read_text())
-    assert saved['format'] == 'hero-cad' and saved['version'] == 15
+    assert saved['format'] == 'hero-cad' and saved['version'] == 19
 
     script = """
 import json
@@ -426,7 +428,9 @@ from hero_cad.persistence import serialize
 from hero_cad.ui.main_window import MainWindow
 
 app = QApplication([])
-window = MainWindow(settings=QSettings(sys.argv[1], QSettings.IniFormat))
+from hero_cad.document import Document
+from hero_cad.features import BoxParameters
+window = MainWindow(document=Document(BoxParameters()),settings=QSettings(sys.argv[1], QSettings.IniFormat))
 project_file, extrusion = Path(sys.argv[2]), sys.argv[3]
 
 def choose_file(directory):

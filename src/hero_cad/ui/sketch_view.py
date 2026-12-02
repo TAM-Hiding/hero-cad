@@ -3,7 +3,6 @@ from math import dist, frexp
 from vtkmodules.vtkRenderingCore import vtkCamera
 from vtkmodules.vtkCommonCore import vtkPoints
 from vtkmodules.vtkCommonDataModel import vtkPolyData, vtkCellArray
-from hero_cad.sketch import Circle, Line
 from hero_cad.tools import ToolController, ToolEvent
 from hero_cad.ui.camera_alignment import deterministic_up
 from hero_cad.ui.display_geometry import paths_mesh, selected_mesh
@@ -19,10 +18,10 @@ class SketchView:
         self.viewport = viewport
         self.features = ()
         self.active_id = None
+        self.controller = ToolController()
         self.construction_mode = False
         self.entity_id = None
         self.entity_ids = set()
-        self.controller = ToolController()
         self.saved_camera = None
         self.snap_result = None
         self.indicators = SnapIndicators(viewport)
@@ -85,6 +84,14 @@ class SketchView:
         self.guides = ViewGuides(viewport)
         self.axes_mapper, self.axes_actor = self.guides.axes[0]
         viewport.GetRenderWindow().AddObserver('StartEvent', lambda *_: self.prepare_display())
+
+    @property
+    def construction_mode(self):
+        return self.controller.construction
+
+    @construction_mode.setter
+    def construction_mode(self, value):
+        self.controller.construction = bool(value)
 
     @property
     def feature(self):
@@ -186,8 +193,7 @@ class SketchView:
         preview_entity = tool.preview_entity if tool and not reset_preview else None
         preview = self.controller.preview if not reset_preview else ()
         count = segment_count(preview_entity, ppm)
-        dashed_preview = self.construction_mode and (
-            isinstance(preview_entity, (Line, Circle)) or preview_entity is None and self.controller.name == 'line')
+        dashed_preview = self.construction_mode and bool(preview or preview_entity)
         preview_key = (feature.parameters.frame if feature else None, active_id, preview_entity, count,
                        preview if preview_entity is None else (), dash_scale if dashed_preview and (preview or preview_entity) else None)
         if preview_key != self._preview_key:

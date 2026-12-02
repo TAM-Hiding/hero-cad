@@ -52,6 +52,9 @@ class Viewport(QVTKRenderWindowInteractor):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._render_timing_spans=[]
+        self.GetRenderWindow().AddObserver('StartEvent',self._timing_render_start)
+        self.GetRenderWindow().AddObserver('EndEvent',self._timing_render_end)
         self.palette_colors = {}
         self.selection = None
         self.selections = []
@@ -129,6 +132,17 @@ class Viewport(QVTKRenderWindowInteractor):
         # Repair clipping after display preparation, immediately before drawing.
         self.renderer.AddObserver('StartEvent', lambda *_: self.update_clipping() if self.sketch.feature else None)
         self.renderer.AddObserver('StartEvent', lambda *_: self.apply_solid_style())
+
+    def _timing_render_start(self,*_):
+        from hero_cad.perf import profiling_enabled,timing
+        span=timing('ui.render') if profiling_enabled() else None
+        self._render_timing_spans.append(span)
+        if span is not None:span.__enter__()
+
+    def _timing_render_end(self,*_):
+        if self._render_timing_spans:
+            span=self._render_timing_spans.pop()
+            if span is not None:span.__exit__(None,None,None)
 
     def add_actor(self, color):
         mapper, actor = vtkPolyDataMapper(), vtkActor()
