@@ -2736,3 +2736,48 @@ rotation. The 50-feature sketch-first acceptance model has 33 sketches, two
 named solids, no seed, tested current planar attachment/construction conversion,
 native reopen, 2.4→2.5 mm upstream shell regeneration and validated STEP/STL.
 Its geometry is illustrative, not a qualified physical design.
+
+### Consolidated run and corrections
+
+The local Debian consolidated run collected 1,287 tests and finished with
+1,269 passed, 18 failed and 236 warnings in 727.26 s. It had imported the initial
+source/tests before the targeted corrections described here were committed.
+Seventeen failures were investigated and corrected: explicit legacy fixture
+imports; context actions selected by label after adding the face chooser;
+Bodies/Model History and empty-document expectations; preserving the unchanged
+legacy v15 multi-profile save fixture; expected native mapping reuse for unused
+sketch Undo/Redo; intentional deletion of an unused seed; and preserving the
+explicit legacy visibility preference while its action is disabled. The latter
+was a product regression and received a source correction. The eighteenth is
+the documented baseline Debian test_face_view.py:231 gesture assertion, with
+the same “No visible face” versus “View aligned perpendicular” discrepancy.
+
+Correction runs passed 35 focused boundary cases plus the separately repeated
+unchanged-display case, three persistent-reference UI cases, and all 21 final
+visibility/body/deletion cases. Popup/body-preview close cleanup also passed its
+final actual-widget regression. The final Ubuntu matrix verifies the complete
+corrected candidate; a second corrected Debian full rerun is not claimed.
+
+After the independent follow-up, full regression testing prompted the popup
+lifecycle and legacy visibility corrections. Body feedback is cleared before
+native Finalize so later child-dialog cleanup cannot render a stale highlight.
+These corrections received targeted tests, not an additional independent review.
+
+### Final corrected Ubuntu matrix
+
+[Actions run 294](https://github.com/TAM-Hiding/hero-cad/actions/runs/46841053000)
+verified source/artifact candidate `453a7e8ca87c571fed7a487b4e0a652bd848219d`:
+
+| Environment | Complete suite | Duration |
+| --- | --- | --- |
+| Ubuntu 22.04 | 1,287 passed, 236 warnings | 458.25 s |
+| Ubuntu 24.04 | 1,287 passed, 236 warnings | 552.59 s |
+
+Both jobs passed the locked clean editable installation and `pip check`. This
+includes the 1,206-test PR #52 baseline and 81 additional cases. No failed tests
+remain in either final Ubuntu job. Warnings are the existing upstream VTK/NumPy
+shape-assignment and test-only Qt active-window deprecations; Actions separately
+reports its action-runtime migration notice. Compilation and whitespace checks
+passed. Later commits record validation only; no source or artifact changes
+follow the verified candidate. The new PR remains draft, stacked on PR #52;
+neither PR #51 nor #52 was changed or merged.

@@ -212,3 +212,10 @@ constraints and assembly tools remain deferred. Hidden bodies are not candidates
 for the viewport face list. Face naming is intentionally conservative; ambiguous
 surfaces remain unresolved. A reusable per-body tessellation cache and fewer
 renders may improve visibility changes further, but are not implemented here.
+
+Final automated validation: **1,287 passed on Ubuntu 22.04 and 24.04**, 236
+upstream/test-only warnings each, in Actions run 294 against source candidate
+`453a7e8`. One independent review and one targeted follow-up were completed;
+findings and later focused corrections are recorded in VALIDATION.md. The initial
+Debian full run's known baseline face-view failure remains separately documented;
+no corrected Debian full rerun or native workstation interaction is claimed.
