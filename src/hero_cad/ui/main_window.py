@@ -1823,6 +1823,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.tool_island.save_layout()
+        self.clear_body_highlight(render=False)
         menu = getattr(self, 'face_candidate_menu', None)
         if menu is not None:
             from shiboken6 import isValid
