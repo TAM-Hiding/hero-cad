@@ -1,3 +1,5 @@
+from hero_cad.document import Document
+from hero_cad.features import BoxParameters
 from math import isfinite
 import pytest
 from PySide6.QtCore import QPoint, Qt
@@ -15,7 +17,7 @@ def project(viewport, point):
 
 
 def make_window(qtbot):
-    w = MainWindow()
+    w = MainWindow(document=Document(BoxParameters()))
     qtbot.addWidget(w)
     w.show()
     qtbot.waitExposed(w)
@@ -23,7 +25,7 @@ def make_window(qtbot):
 
 
 def test_edges_are_unique_cad_boundaries_not_triangle_diagonals():
-    shape = Document().shape
+    shape = Document(BoxParameters()).shape
     wire = edge_mesh(shape)
     assert len(subshapes(shape, TopAbs_EDGE)) == wire.GetNumberOfCells() == 12
     assert wire.GetNumberOfPolys() == 0

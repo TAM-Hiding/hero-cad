@@ -14,7 +14,7 @@ from hero_cad.sketch import Slot, Circle
 
 
 def acceptance_model():
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     sid = doc.add_face_sketch(doc.face_reference(doc.source_faces[box]['+Z']))
     slot = Slot(10, 10, 3, 12, 0)
@@ -64,7 +64,7 @@ def test_primary_slot_rims_and_twelve_exterior_edges(dimension, value, tmp_path)
 
 @pytest.mark.parametrize('count', [1,4,12])
 def test_moved_and_unchanged_box_edges_and_orientation(count):
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     refs = tuple(doc.edge_reference(e)[1] for e in subshapes(doc.shape, TopAbs_EDGE))
     cid = doc.add_chamfer(box, refs[:count], .5)
     doc.set_box(BoxParameters(width=41))
@@ -78,7 +78,7 @@ def test_moved_and_unchanged_box_edges_and_orientation(count):
 
 
 def test_split_pair_is_ambiguous_and_does_not_pick_one_fragment():
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     ref = next(doc.edge_reference(e)[1] for e in subshapes(doc.shape, TopAbs_EDGE)
                if doc.edge_reference(e)[1].endpoints == ((40.,0.,20.),(40.,30.,20.)))
     sid = doc.add_sketch('XY'); circle = Circle(40,15,3); doc.add_entity(sid,circle)
@@ -92,10 +92,10 @@ def test_split_pair_is_ambiguous_and_does_not_pick_one_fragment():
 
 
 def test_missing_disappearing_foreign_and_ineligible_ancestry():
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     refs = tuple(doc.edge_reference(e)[1] for e in subshapes(doc.shape,TopAbs_EDGE))
     doc.set_box(BoxParameters(width=41,depth=31,height=21))
-    other = Document(); foreign = other.features[0].id
+    other = Document(BoxParameters()); foreign = other.features[0].id
     for ref in refs:
         with pytest.raises(OperationError,match='missing or changed'):
             resolve_edge(ref, other.solid_shapes[foreign], other.face_lineages[foreign])
@@ -112,7 +112,7 @@ def test_missing_disappearing_foreign_and_ineligible_ancestry():
 
 @pytest.mark.parametrize('height', [19,21])
 def test_all_exterior_edges_follow_height_change(height):
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     refs = tuple(doc.edge_reference(e)[1] for e in subshapes(doc.shape,TopAbs_EDGE))
     cid = doc.add_chamfer(box,refs,.5)
     doc.set_box(BoxParameters(height=height))
@@ -131,14 +131,14 @@ def test_slot_rim_motion_remains_outside_semantic_box_scope():
 
 @pytest.mark.parametrize('change', ['one_face','different_context','wrong_direction','curve_type'])
 def test_contradictory_or_insufficient_identity_cannot_transport(change):
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     ref = next(doc.edge_reference(e)[1] for e in subshapes(doc.shape,TopAbs_EDGE)
                if doc.edge_reference(e)[1].endpoints == ((40.,0.,0.),(40.,0.,20.)))
     if change == 'one_face':
         bad = replace(ref,neighbors=(ref.neighbors[0],ref.neighbors[0]))
     elif change == 'different_context':
         import json
-        token = json.loads(ref.neighbors[1][0]); token[0] = Document().features[0].id
+        token = json.loads(ref.neighbors[1][0]); token[0] = Document(BoxParameters()).features[0].id
         bad = replace(ref,neighbors=tuple(sorted((ref.neighbors[0],(json.dumps(token,separators=(',',':')),)))))
     elif change == 'wrong_direction':
         bad = replace(ref,endpoints=((40.,0.,0.),(41.,0.,20.)))
@@ -152,7 +152,7 @@ def test_contradictory_or_insufficient_identity_cannot_transport(change):
 
 def test_changed_candidate_curve_class_is_not_an_eligible_semantic_match(monkeypatch):
     import hero_cad.chamfers as module
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     ref = next(doc.edge_reference(e)[1] for e in subshapes(doc.shape,TopAbs_EDGE)
                if doc.edge_reference(e)[1].endpoints == ((40.,0.,0.),(40.,0.,20.)))
     doc.set_box(BoxParameters(width=41))
@@ -168,7 +168,7 @@ def test_changed_candidate_curve_class_is_not_an_eligible_semantic_match(monkeyp
 
 
 def test_ambiguous_cut_keeps_multi_feature_definitions_and_blocks_dependents():
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     sid = doc.add_sketch('XY'); circle = Circle(20,15,3); doc.add_entity(sid,circle)
     cut = doc.add_extrusion(sid,circle.id,distance=20,operation='cut',target_id=box)
     refs = []

@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 from math import cos, sin, radians, hypot
 import pytest
@@ -8,7 +9,7 @@ from hero_cad.tools import ToolController, ToolEvent
 
 
 def test_atomic_delete_history_dependencies_and_persistence(tmp_path):
-    d = Document()
+    d = Document(BoxParameters())
     a, b = d.add_sketch('XY'), d.add_sketch('XZ')
     circle, line = Circle(1, 2, 3), Line(0, 0, 4, 5)
     d.add_entity(a, circle)

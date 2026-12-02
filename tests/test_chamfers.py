@@ -44,7 +44,7 @@ def state(doc):
 
 
 def test_box_chamfer_geometry_edit_history_and_persistence(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     target, ref = bottom_edge(doc)
     cid = doc.add_chamfer(target, ref, 2)
     assert doc.features[-1].type == 'chamfer'
@@ -86,7 +86,7 @@ def test_box_chamfer_geometry_edit_history_and_persistence(tmp_path):
 
 @pytest.mark.parametrize('value', [0, -1, float('nan'), float('inf'), True, 100001, '2'])
 def test_invalid_distances_rejected(value):
-    doc = Document()
+    doc = Document(BoxParameters())
     target, ref = bottom_edge(doc)
     original = state(doc)
     with pytest.raises(ValueError, match='positive'):
@@ -95,7 +95,7 @@ def test_invalid_distances_rejected(value):
 
 
 def test_failed_creation_and_distance_edit_are_atomic():
-    doc = Document()
+    doc = Document(BoxParameters())
     target, ref = bottom_edge(doc)
     original = state(doc)
     with pytest.raises(FeatureError):
@@ -115,7 +115,7 @@ def test_failed_creation_and_distance_edit_are_atomic():
 
 
 def test_edge_matching_survives_regeneration_and_conservative_upstream_edits(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     target, ref = bottom_edge(doc)
     cid = doc.add_chamfer(target, ref, 2)
     doc.set_box(BoxParameters(width=50))  # Selected bottom edge stays identical.
@@ -138,7 +138,7 @@ def test_edge_matching_survives_regeneration_and_conservative_upstream_edits(tmp
 
 
 def test_seams_stale_edges_and_ambiguous_ownership_rejected():
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_sketch('XY')
     circle = Circle(10,10,5)
     doc.add_entity(sid, circle)
@@ -169,7 +169,7 @@ def test_seams_stale_edges_and_ambiguous_ownership_rejected():
 
 @pytest.mark.parametrize('operation', ['new', 'join', 'cut', 'boolean_join', 'boolean_cut'])
 def test_chamfer_after_extrusion_and_boolean(operation):
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     sid = doc.add_sketch('XY')
     rect = Rectangle(30,5,20,10) if 'join' in operation else Rectangle(5,5,10,10)
@@ -188,7 +188,7 @@ def test_chamfer_after_extrusion_and_boolean(operation):
 
 
 def test_complex_bored_solid_and_downstream_face_sketch(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     target = doc.features[0].id
     for x in (7,16,25,34):
         for y in (7,23):
@@ -224,7 +224,7 @@ def test_complex_bored_solid_and_downstream_face_sketch(tmp_path):
 
 
 def test_native_tangent_chain_is_rejected_without_partial_history():
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     sid = doc.add_sketch('XY')
     rectangle = Rectangle(40,0,10,30)
@@ -240,7 +240,7 @@ def test_native_tangent_chain_is_rejected_without_partial_history():
 
 
 def test_chamfer_can_feed_downstream_cut_and_recover():
-    doc = Document()
+    doc = Document(BoxParameters())
     target, ref = bottom_edge(doc)
     cid = doc.add_chamfer(target,ref,1)
     sid = doc.add_sketch('XY')
@@ -259,7 +259,7 @@ def test_chamfer_can_feed_downstream_cut_and_recover():
 
 def test_kernel_failure_preserves_document(monkeypatch):
     import hero_cad.chamfers as module
-    doc = Document()
+    doc = Document(BoxParameters())
     target, ref = bottom_edge(doc)
     original = state(doc)
     def fail(*args):
@@ -271,7 +271,7 @@ def test_kernel_failure_preserves_document(monkeypatch):
 
 
 def test_schema_rejects_malformed_or_legacy_chamfer():
-    doc = Document()
+    doc = Document(BoxParameters())
     target, ref = bottom_edge(doc)
     doc.add_chamfer(target,ref,1)
     payload = serialize(doc.features)
@@ -282,5 +282,5 @@ def test_schema_rejects_malformed_or_legacy_chamfer():
     payload['features'][-1]['parameters']['edge']['endpoints'] = [[0,0,0]]
     with pytest.raises(ValueError):
         deserialize(payload)
-    assert serialize(Document().features)['version'] == 3  # Existing format unchanged.
+    assert serialize(Document(BoxParameters()).features)['version'] == 3  # Existing format unchanged.
 

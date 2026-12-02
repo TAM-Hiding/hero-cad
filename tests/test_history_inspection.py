@@ -10,7 +10,7 @@ from test_history_foundation import failed_boolean
 
 
 def chain():
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     sketch = doc.add_face_sketch(FaceReference(box, '+Z'))
     circle = Circle(10, 10, 2)
@@ -83,7 +83,7 @@ def test_inspection_is_read_only_and_never_regenerates(monkeypatch, tmp_path):
 
 
 def test_large_history_reports_all_direct_dependents_without_entity_dump():
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     template = doc.add_face_sketch(FaceReference(box, '+Z'))
     parameters = doc.feature(template).parameters
@@ -98,7 +98,7 @@ def test_large_history_reports_all_direct_dependents_without_entity_dump():
 
 
 def test_signed_distance_precision_and_history_reopen(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     sketch = doc.add_sketch('XZ')
     circle = Circle(0, 0, 1)
     doc.add_entity(sketch, circle)
@@ -117,7 +117,7 @@ def test_signed_distance_precision_and_history_reopen(tmp_path):
 
 def test_missing_semantic_face_reports_reference_error_and_last_frame():
     from hero_cad.sketch import Rectangle
-    doc = Document()
+    doc = Document(BoxParameters())
     sketch = doc.add_sketch('XY')
     rectangle = Rectangle(0, 0, 10, 10)
     doc.add_entity(sketch, rectangle)

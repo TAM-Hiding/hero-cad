@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 from math import sqrt
 import pytest
@@ -19,7 +20,7 @@ def acquire(refs, point, *, scale=10, previous=None, **options):
 
 @pytest.mark.parametrize('name', ['+X','-X','+Y','-Y','+Z','-Z'])
 def test_box_boundaries_exact_and_only_coplanar(name):
-    doc = Document()
+    doc = Document(BoxParameters())
     face = doc.face_maps[doc.features[0].id][name]
     frame = planar_frame(face)
     refs = model_references(subshapes(doc.shape, TopAbs_EDGE), frame)
@@ -67,7 +68,7 @@ def test_off_plane_crossing_and_tilted_circle_are_excluded():
 
 
 def test_hole_center_and_inner_straight_boundaries():
-    d = Document()
+    d = Document(BoxParameters())
     sid = d.add_sketch('XY')
     outer, hole, rect = Rectangle(0,0,40,30),Circle(11,12,3),Rectangle(21,13,6,4)
     for e in (outer,hole,rect):

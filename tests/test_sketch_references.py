@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from math import cos, sin, radians, hypot
 import pytest
 from OCP.TopAbs import TopAbs_EDGE
@@ -94,7 +95,7 @@ def test_oblique_analytic_circle_nearest_uses_projected_metric():
 def test_slot_center_classification_is_origin_priority(solid,at_origin,origin):
     slot = Slot(0 if at_origin else 7,0 if at_origin else 11,3,15,17)
     if solid:
-        d = Document()
+        d = Document(BoxParameters())
         sid = d.add_sketch('XY')
         d.add_entity(sid,slot)
         body = d.add_extrusion(sid,slot.id,distance=5)

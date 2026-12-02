@@ -87,9 +87,12 @@ class Rectangle:
     height: float
     angle: float = 0.0
     id: str = field(default_factory=new_id)
+    construction: bool = False
 
     def __post_init__(self):
         valid_id(self.id)
+        if type(self.construction) is not bool:
+            raise ValueError('Construction designation must be boolean')
         numbers(self.x, self.y, self.width, self.height, self.angle)
         if min(self.width, self.height) < 1e-6:
             raise ValueError('Rectangle width and height must be positive (at least 0.000001 mm)')
@@ -105,11 +108,11 @@ class Rectangle:
         return (a, b, (b[0]+d[0]-a[0], b[1]+d[1]-a[1]), d, a)
 
 
-def diagonal_rectangle(a, b):
-    return Rectangle(min(a[0], b[0]), min(a[1], b[1]), abs(b[0]-a[0]), abs(b[1]-a[1]))
+def diagonal_rectangle(a, b, *, construction=False):
+    return Rectangle(min(a[0], b[0]), min(a[1], b[1]), abs(b[0]-a[0]), abs(b[1]-a[1]), construction=construction)
 
 
-def edge_rectangle(a, b, cursor):
+def edge_rectangle(a, b, cursor, *, construction=False):
     dx, dy = b[0]-a[0], b[1]-a[1]
     width = hypot(dx, dy)
     if width < 1e-6:
@@ -117,7 +120,7 @@ def edge_rectangle(a, b, cursor):
     nx, ny = -dy/width, dx/width
     depth = (cursor[0]-a[0])*nx + (cursor[1]-a[1])*ny
     origin = a if depth >= 0 else (a[0]+depth*nx, a[1]+depth*ny)
-    return Rectangle(*origin, width, abs(depth), degrees(atan2(dy, dx)))
+    return Rectangle(*origin, width, abs(depth), degrees(atan2(dy, dx)), construction=construction)
 
 
 def arc_points(x, y, radius, start, sweep):
@@ -193,9 +196,12 @@ class Slot:
     distance: float
     angle: float = 0.0
     id: str = field(default_factory=new_id)
+    construction: bool = False
 
     def __post_init__(self):
         valid_id(self.id)
+        if type(self.construction) is not bool:
+            raise ValueError('Construction designation must be boolean')
         numbers(self.x, self.y, self.radius, self.distance, self.angle)
         if min(self.radius, self.distance) < 1e-6:
             raise ValueError('Slot radius and center distance must be at least 0.000001 mm')
@@ -217,9 +223,9 @@ class Slot:
         return (left[-1],) + right + left[:-1] + (left[-1],)
 
 
-def slot_from_centers(a, b, radius):
+def slot_from_centers(a, b, radius, *, construction=False):
     return Slot(*a, radius, hypot(b[0]-a[0], b[1]-a[1]),
-                degrees(atan2(b[1]-a[1], b[0]-a[0])))
+                degrees(atan2(b[1]-a[1], b[0]-a[0])), construction=construction)
 
 
 def decode_face_origin(token):
@@ -240,7 +246,7 @@ def decode_face_origin(token):
                     raise ValueError('Invalid curve ancestry')
             else:
                 ref = FaceReference(identifier, face, boundary, segment)
-                if ref.face not in ('start', 'end', 'side', 'bevel'):
+                if ref.face not in ('start', 'end', 'side', 'bevel', 'evaluated'):
                     raise ValueError('Ancestry must identify construction geometry')
             key = tuple(key)
         else:

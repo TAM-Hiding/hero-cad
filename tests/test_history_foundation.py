@@ -45,7 +45,7 @@ def test_delete_failed_operation_undo_redo_and_reopen(tmp_path):
 def test_delete_unresolved_line_extrusion_restores_downstream_chain():
     from hero_cad.profiles import regions
     from hero_cad.sketch import Line
-    doc = Document()
+    doc = Document(BoxParameters())
     sketch = doc.add_sketch('XY')
     lines = (Line(0, 0, 10, 0), Line(10, 0, 0, 10), Line(0, 10, 0, 0))
     for line in lines:
@@ -76,7 +76,7 @@ def test_delete_unresolved_line_extrusion_restores_downstream_chain():
 @pytest.mark.parametrize('action', ['edit', 'undo', 'redo'])
 def test_final_shape_failure_preserves_all_published_state(monkeypatch, action):
     import hero_cad.document as module
-    doc = Document()
+    doc = Document(BoxParameters())
     sketch = doc.add_sketch('XY')
     circle = Circle(0, 0, 2)
     doc.add_entity(sketch, circle)

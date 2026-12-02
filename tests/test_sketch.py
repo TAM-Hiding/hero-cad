@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 import json
 from math import hypot
@@ -15,7 +16,7 @@ def test_plane_local_world_round_trip_and_regeneration(plane):
     point = (12.3456789123, -9.8765432123)
     assert frame.to_local(frame.to_world(point)) == pytest.approx(point, abs=1e-12)
     assert sum(n*n for n in frame.normal) == 1
-    doc = Document()
+    doc = Document(BoxParameters())
     identifier = doc.add_sketch(plane)
     doc.add_entity(identifier, Line(0, 0, *point))
     doc.add_entity(identifier, Rectangle(3, 4, 12.25, 2.75, 31.123))
@@ -24,7 +25,7 @@ def test_plane_local_world_round_trip_and_regeneration(plane):
 
 
 def test_order_ids_dependencies_and_failed_edit_are_transactional():
-    doc = Document()
+    doc = Document(BoxParameters())
     a, b = doc.add_sketch('XY'), doc.add_sketch('XZ')
     first, second, third = doc.features
     assert len({f.id for f in doc.features}) == 3
@@ -42,7 +43,7 @@ def test_order_ids_dependencies_and_failed_edit_are_transactional():
 
 
 def test_sketch_edit_undo_precision_and_persistence(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     identifier = doc.add_sketch('YZ')
     line = Line(-1.123456789123, 2.987654321987, 22.012345678912, -31.987654321987)
     rectangle = Rectangle(3, 7, 12.3456789, 23.456789, 32.3456789)
@@ -152,7 +153,7 @@ def test_kernel_sketch_lengths_and_bounds(plane):
     from OCP.GProp import GProp_GProps
     from OCP.Bnd import Bnd_Box
     from OCP.BRepBndLib import BRepBndLib
-    doc = Document()
+    doc = Document(BoxParameters())
     identifier = doc.add_sketch(plane)
     doc.add_entity(identifier, Line(0, 0, 3, 4))
     rectangle = Rectangle(1, 2, 12, 7, 37)
@@ -170,7 +171,7 @@ def test_kernel_sketch_lengths_and_bounds(plane):
 
 def test_save_size_limit_preserves_previous_file_and_savepoint(tmp_path, monkeypatch):
     import hero_cad.document as module
-    doc = Document()
+    doc = Document(BoxParameters())
     path = tmp_path/'keep.hcad'
     doc.save(path)
     before = path.read_bytes()

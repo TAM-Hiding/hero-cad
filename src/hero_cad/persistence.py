@@ -1,5 +1,6 @@
 """Strict versioned parameter serialization; no native shapes or transient selection."""
 from dataclasses import asdict
+from hero_cad.perf import timed
 from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, ProfileReference, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, SurfaceReference, Feature
 from hero_cad.chamfers import EdgeReference
 from hero_cad.sketch import Arc, Circle, Line, Rectangle, SketchParameters, Slot, PlaneFrame, FaceReference, FaceSupport, FaceSnapshot
@@ -19,8 +20,9 @@ def fields(data, expected):
         raise ValueError('Invalid document fields: expected ' + ', '.join(expected))
 
 
+@timed('document.serialize')
 def serialize(features):
-    result, version = [], 3
+    result, version = [], 3 if sum(f.type == 'box' for f in features) == 1 else 19
     for feature in features:
         if feature.type in ('revolve','shell','split','split_part'):
             version = max(version,18)
@@ -107,12 +109,18 @@ def serialize(features):
                 if entity['parameters'].pop('construction', False):
                     version = max(version, 16)
                     entity['parameters']['construction'] = True
+        if feature.body_name is not None or not feature.body_visible:
+            version = max(version,19)
+        if any(isinstance(e,(Rectangle,Slot)) and e.construction for e in getattr(feature.parameters,'entities',())):
+            version = max(version,19)
         if not feature.sketch_visible:
             version = max(version, 11)
         result.append({'id': feature.id, 'type': feature.type, 'parameters': parameters,
                        'references': list(feature.references),
                        **({'sketch_visible': False} if not feature.sketch_visible else {}),
-                       **({'plane_visible': False} if not feature.plane_visible else {})})
+                       **({'plane_visible': False} if not feature.plane_visible else {}),
+                       **({'body_name':feature.body_name} if feature.body_name is not None else {}),
+                       **({'body_visible':False} if not feature.body_visible else {})})
     return {'format': DOCUMENT_FORMAT, 'version': version, 'units': 'mm', 'features': result}
 
 
@@ -122,22 +130,24 @@ def deserialize(data):
     if data.get('units') != 'mm':
         raise ValueError('Expected a HERO-CAD document in millimetres')
     version = data.get('version')
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19):
         raise ValueError('Unsupported document version')
     if version == 1:
         fields(data, ('format', 'version', 'units', 'box'))
         fields(data['box'], ('width', 'depth', 'height'))
         return (Feature('box', BoxParameters(**data['box'])),)
     fields(data, ('format', 'version', 'units', 'features'))
-    if not isinstance(data['features'], list) or not 1 <= len(data['features']) <= 1000:
+    if not isinstance(data['features'], list) or not (0 if version >= 19 else 1) <= len(data['features']) <= 1000:
         raise ValueError('Expected 1–1000 ordered features')
     result = []
     for item in data['features']:
+        body_fields = tuple(k for k in ('body_name','body_visible') if isinstance(item,dict) and k in item)
         visibility = isinstance(item, dict) and 'sketch_visible' in item
         plane_visibility = isinstance(item, dict) and 'plane_visible' in item
         fields(item, ('id', 'type', 'parameters', 'references')
                + (('sketch_visible',) if visibility and version >= 11 else ())
-               + (('plane_visible',) if plane_visibility and version >= 16 else ()))
+               + (('plane_visible',) if plane_visibility and version >= 16 else ())
+               + (body_fields if version >= 19 else ()))
         if visibility and (item['type'] != 'sketch' or type(item['sketch_visible']) is not bool):
             raise ValueError('Invalid sketch visibility')
         if plane_visibility and (item['type'] != 'offset_plane' or type(item['plane_visible']) is not bool):
@@ -188,7 +198,7 @@ def deserialize(data):
                     raise ValueError('Unsupported sketch entity')
                 params = entity['parameters']
                 names = tuple(k for k in cls.__dataclass_fields__ if k != 'construction')
-                if version >= 16 and cls in (Line, Circle, Arc) and isinstance(params, dict) and 'construction' in params:
+                if version >= (19 if cls in (Rectangle,Slot) else 16) and cls in (Line, Circle, Arc, Rectangle, Slot) and isinstance(params, dict) and 'construction' in params:
                     names += ('construction',)
                 fields(params, names)
                 entities.append(cls(**entity['parameters']))
@@ -270,7 +280,9 @@ def deserialize(data):
         else:
             raise ValueError('Unsupported feature type')
         result.append(Feature(item['type'], value, tuple(item['references']), item['id'], item.get('sketch_visible', True),
-                              item.get('plane_visible', True)))
+                              item.get('plane_visible', True),item.get('body_name'),item.get('body_visible',True)))
+    if version < 19 and sum(f.type == 'box' for f in result) != 1:
+        raise ValueError('Legacy document versions require exactly one box')
     return tuple(result)
 
 

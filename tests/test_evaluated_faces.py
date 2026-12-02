@@ -25,7 +25,7 @@ def center(face):
 
 
 def screwdriver(*, plane='XY', separate_tool=False, slot=False):
-    d = Document()
+    d = Document(BoxParameters())
     source = d.add_sketch(plane)
     circle = Circle(0, 0, 10)
     d.add_entity(source, circle)
@@ -85,7 +85,7 @@ def test_split_cylinder_regions_independent_repeated_sketches_history_and_reload
     assert d.features == before
     d.save(tmp_path / 'split.hcad')
     payload = json.loads(d.path.read_text())
-    assert payload['version'] == 9 and payload['format'] == 'hero-cad'
+    assert payload['version'] == 19 and payload['format'] == 'hero-cad'
     loaded = Document.load(d.path)
     assert loaded.features == d.features and all(s.valid for s in loaded.statuses.values())
     assert volume(loaded.shape) == pytest.approx(volume(d.shape))
@@ -194,6 +194,10 @@ def test_identity_does_not_use_face_order_or_geometric_nearest_match(monkeypatch
     ref = d.face_reference(slot_regions(d, result, source)[0])
     sid = d.add_face_sketch(ref)
     payload = serialize(d.features)
+    # Exercise the original face-reference schema gates without v19 body names.
+    for feature in payload['features']:
+        feature.pop('body_name', None)
+        feature.pop('body_visible', None)
     payload['version'] = 8
     with pytest.raises(ValueError, match='version 9'):
         deserialize(payload)

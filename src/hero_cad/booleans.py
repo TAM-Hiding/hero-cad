@@ -10,6 +10,8 @@ from OCP.TopoDS import TopoDS
 from hero_cad.geometry import volume
 
 
+from hero_cad.perf import timed
+
 class OperationError(ValueError):
     def __init__(self, message, *, stage=None):
         self.stage = stage  # Transient evaluation diagnostic, never serialized.
@@ -23,6 +25,7 @@ def bounds(shape):
     return b[0],b[3],b[1],b[4],b[2],b[5]
 
 
+@timed('kernel.boolean.run')
 def run(operator, a, b, *, with_history=False):
     builder = operator()
     from OCP.TopTools import TopTools_ListOfShape
@@ -49,6 +52,7 @@ def one_solid(shape):
     return solids[0]
 
 
+@timed('kernel.boolean.combine')
 def combine(operation, target, tools, *, lineages=None):
     result, pending = target,list(tools)
     # Optional face ancestry travels through the very same OCCT builders that

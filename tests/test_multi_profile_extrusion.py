@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """One feature over exact, reusable material-region references."""
 from copy import deepcopy
 from dataclasses import replace
@@ -15,7 +16,7 @@ from hero_cad.booleans import bounds
 
 
 def setup(entities=None, face=False):
-    d = Document()
+    d = Document(BoxParameters())
     target = d.features[0].id
     sid = d.add_face_sketch(FaceReference(target, '+Z')) if face else d.add_sketch('XY')
     entities = entities or tuple(Circle(x, y, 2) for y in (8, 20) for x in (6, 18, 30))

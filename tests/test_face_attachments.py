@@ -17,7 +17,7 @@ from hero_cad.persistence import serialize, deserialize
 
 
 def prism(plane='XY', entity=None, distance=10):
-    d = Document()
+    d = Document(BoxParameters())
     sid = d.add_sketch(plane)
     entity = entity or Rectangle(0, 0, 50, 25, 17)
     d.add_entity(sid, entity)
@@ -38,7 +38,7 @@ def coincident(frame, face):
 
 @pytest.mark.parametrize('name', ['+X','-X','+Y','-Y','+Z','-Z'])
 def test_box_faces_attach_move_and_keep_local_geometry(name):
-    d = Document()
+    d = Document(BoxParameters())
     box = d.features[0]
     ref = d.face_reference(d.face_maps[box.id][name])
     assert ref == FaceReference(box.id, name)
@@ -147,7 +147,7 @@ def test_v5_roundtrip_chain_and_reference_validation(tmp_path):
     d.add_entity(sid,circle)
     downstream = d.add_extrusion(sid,circle.id,distance=2)
     d.save(tmp_path/'attached.hcad')
-    assert json.loads(d.path.read_text())['version'] == 5
+    assert json.loads(d.path.read_text())['version'] == 19
     other = Document.load(d.path)
     assert other.features == d.features and not other.dirty
     assert volume(other.solid_shapes[downstream]) == pytest.approx(volume(d.solid_shapes[downstream]))
@@ -172,7 +172,7 @@ def test_nonplanar_and_unknown_faces_rejected_without_history():
     curved = next(f for f in faces if BRepAdaptor_Surface(f).GetType().name != 'GeomAbs_Plane')
     with pytest.raises(AttachmentError,match='planar'):
         d.face_reference(curved)
-    other = Document()
+    other = Document(BoxParameters())
     with pytest.raises(AttachmentError,match='current evaluated'):
         d.face_reference(other.face_maps[other.features[0].id]['+Z'])
     with pytest.raises(AttachmentError,match='Unresolved'):
@@ -194,7 +194,7 @@ def compound_fixture(monkeypatch):
         shape,mapping = original(*args,**kwargs)
         return shape.Moved(location), {k:TopoDS.Face_s(f.Moved(location)) for k,f in mapping.items()}
     monkeypatch.setattr(module,'make_box',make)
-    return Document()
+    return Document(BoxParameters())
 
 
 def test_compound_angle_attachment_exact_plane_and_downstream(monkeypatch,tmp_path):

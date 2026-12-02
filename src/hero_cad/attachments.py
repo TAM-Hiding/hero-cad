@@ -17,6 +17,8 @@ from OCP.TopoDS import TopoDS
 from hero_cad.sketch import PlaneFrame, FaceReference, FaceSupport, FaceSnapshot, decode_face_origin, Rectangle, Circle, Slot, Line
 
 
+from hero_cad.perf import timed
+
 class ResolutionState(str, Enum):
     RESOLVED = 'resolved'
     AMBIGUOUS = 'ambiguous'
@@ -137,6 +139,7 @@ def reference_key(reference):
     return reference.face, reference.boundary_id, reference.segment
 
 
+@timed('attachment.resolve')
 def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame=None, previous_source_frame=None,
                        lineages=None, source_faces=None, bodies=None):
     housing = definitions.get(reference.parent_id)
@@ -193,6 +196,7 @@ def resolve_attachment(reference, face_maps, definitions, **options):
     return resolve_face_attachment(reference, face_maps, definitions, **options).frame
 
 
+@timed('attachment.offset_support')
 def resolve_offset_support(reference, face_maps, definitions, *, outward, bodies, **options):
     """Resolve the exact trimmed solid face, its support frame, and its centroid."""
     resolved = resolve_face_attachment(reference, face_maps, definitions, bodies=bodies, **options)
@@ -216,6 +220,7 @@ def resolve_offset_support(reference, face_maps, definitions, *, outward, bodies
     return frame, properties.CentreOfMass().Coord()
 
 
+@timed('attachment.identify')
 def identify_face(face, face_maps, definitions, *, active_ids=None, lineages=None, source_faces=None, point=None, bodies=None):
     # Read the analytic plane first to distinguish unsupported curved faces.
     planar_frame(face)
@@ -322,6 +327,7 @@ def supported_reference(reference, face, lineages, source_faces, definitions, *,
     return reference
 
 
+@timed('attachment.supported')
 def resolve_supported_face(reference, face_maps, definitions, lineages, source_faces):
     support = reference.support
     missing = lambda reason: FaceResolution(ResolutionState.MISSING, reason=f'Unresolved face on {reference.parent_id}: {reason}')
@@ -374,6 +380,7 @@ def new_current_reference(owner, face, definitions, lineages, source_faces, bodi
     return supported
 
 
+@timed('attachment.snapshot')
 def resolve_snapshot(reference, bodies, lineages):
     """Exact geometry only: no plane/point fallback when a stored face changes."""
     from hero_cad.face_geometry import face_digest

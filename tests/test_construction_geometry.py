@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 import json
 from math import pi
@@ -14,7 +15,7 @@ from hero_cad.sketch import Circle, FaceReference, Line, PLANES, Rectangle
 
 @pytest.mark.parametrize(('axis', 'offset'), [('XY', 25), ('XZ', -12), ('YZ', 0)])
 def test_origin_plane_sketch_frame_and_history(axis, offset):
-    doc = Document()
+    doc = Document(BoxParameters())
     plane = doc.add_offset_plane('plane:' + axis, offset)
     origin = PLANES[axis]
     frame = doc.plane_frames[plane]
@@ -32,7 +33,7 @@ def test_origin_plane_sketch_frame_and_history(axis, offset):
 
 
 def test_plane_chain_regenerates_solid_and_round_trips(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     parent = doc.add_offset_plane('plane:XY', 25)
     child = doc.add_offset_plane(parent, -2)
     sketch = doc.add_plane_sketch(child)
@@ -51,7 +52,7 @@ def test_plane_chain_regenerates_solid_and_round_trips(tmp_path):
     doc.set_plane_visibility(child, False)
     path = tmp_path / 'planes.hcad'
     doc.save(path)
-    assert json.loads(path.read_text())['version'] == 16
+    assert json.loads(path.read_text())['version'] == 19
     loaded = Document.load(path)
     assert loaded.features == doc.features and loaded.plane_frames == doc.plane_frames
     assert loaded.feature(sketch).parameters.plane_id == child
@@ -66,7 +67,7 @@ def test_plane_chain_regenerates_solid_and_round_trips(tmp_path):
 
 
 def test_face_plane_moves_and_lost_face_blocks_dependents(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     plane = doc.add_offset_plane(FaceReference(box, '+Z'), -5)
     assert doc.plane_frames[plane].origin[2] == 15
@@ -100,7 +101,7 @@ def test_face_plane_moves_and_lost_face_blocks_dependents(tmp_path):
 
 
 def test_plane_cycles_and_invalid_supports_are_rejected():
-    doc = Document()
+    doc = Document(BoxParameters())
     a = doc.add_offset_plane('plane:XY', 1)
     b = doc.add_offset_plane(a, 2)
     before = doc.features
@@ -116,7 +117,7 @@ def test_plane_cycles_and_invalid_supports_are_rejected():
 
 
 def test_construction_profile_exclusion_conversion_and_persistence(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     sketch = doc.add_sketch('XY')
     rectangle = Rectangle(0, 0, 10, 10)
     line = Line(5, 0, 5, 10, construction=True)
@@ -162,7 +163,7 @@ def test_construction_profile_exclusion_conversion_and_persistence(tmp_path):
 def test_ordinary_schema_stays_compact_and_rejects_early_construction_flag():
     from hero_cad.persistence import deserialize, serialize
 
-    doc = Document()
+    doc = Document(BoxParameters())
     sketch = doc.add_sketch('XY')
     circle = Circle(0, 0, 2)
     doc.add_entity(sketch, circle)

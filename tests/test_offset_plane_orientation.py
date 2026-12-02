@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 import json
 from math import sqrt
@@ -66,7 +67,7 @@ def chamfer(doc, endpoints):
 
 
 def test_equivalent_sloped_faces_and_generated_handle_orientation():
-    doc = Document()
+    doc = Document(BoxParameters())
     chamfer_id, generated = chamfer(doc, ((0., 0., 0.), (0., 0., 20.)))
     actual = solid_face(doc, chamfer_id, generated)
     assert generated.Orientation() != actual.Orientation()
@@ -101,7 +102,7 @@ def test_equivalent_sloped_faces_and_generated_handle_orientation():
     ((0., 30., 20.), (40., 30., 20.)),
 ])
 def test_rotated_chamfers_follow_the_finished_solid(endpoints):
-    doc = Document()
+    doc = Document(BoxParameters())
     feature, generated = chamfer(doc, endpoints)
     actual = solid_face(doc, feature, generated)
     reference = doc.face_reference(actual)
@@ -111,7 +112,7 @@ def test_rotated_chamfers_follow_the_finished_solid(endpoints):
 
 
 def test_box_caps_and_boolean_cavity():
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     for key, face in doc.face_maps[box].items():
         assert_outward(doc, doc.face_reference(face), face)
@@ -139,7 +140,7 @@ def test_box_caps_and_boolean_cavity():
 
 
 def test_centers_follow_upstream_edits_without_moving_local_geometry(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     origin = doc.add_offset_plane('plane:XY', 4)
     assert doc.plane_centers[origin] == doc.plane_frames[origin].origin
@@ -172,7 +173,7 @@ def test_centers_follow_upstream_edits_without_moving_local_geometry(tmp_path):
 
 @pytest.mark.parametrize('picked', [False, True])
 def test_legacy_bevel_plane_and_sketch_keep_sign_and_positions(tmp_path, picked):
-    doc = Document()
+    doc = Document(BoxParameters())
     endpoints = ((0., 30., 0.), (0., 30., 20.)) if picked else ((0., 0., 20.), (0., 30., 20.))
     owner, generated = chamfer(doc, endpoints)
     ref = doc.face_reference(solid_face(doc, owner, generated)) if picked else FaceReference(owner, 'bevel')

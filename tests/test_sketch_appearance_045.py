@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Existing palette roles, mode inheritance, real text rendering and QAction styling."""
 from pathlib import Path
 from collections import Counter
@@ -203,7 +204,7 @@ def test_import_rejections_are_atomic(qtbot,tmp_path,mutate):
 
 
 def test_restart_preserves_contrast_inheritance_finish_and_opacities(qtbot,tmp_path):
-    path=str(tmp_path/'prefs.ini');w=MainWindow(settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(w)
+    path=str(tmp_path/'prefs.ini');w=MainWindow(document=Document(BoxParameters()),settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(w)
     c=w.palette_controller;c.set_color('sketch.normal','#119944');c.set_color('sketch.orange.active','#000000')
     c.set_color('sketch.finish','#BB7744');c.set_contrast('Manual')
     w.preference_store.set('viewport/v1/sketch_opacity',10);w.preference_store.set('viewport/v1/xray_opacity',90)
@@ -214,7 +215,7 @@ from hero_cad.preferences import Preferences
 print(json.dumps(Preferences(QSettings(sys.argv[1],QSettings.IniFormat)).values))'''
     saved=json.loads(subprocess.run([sys.executable,'-c',code,path],check=True,text=True,capture_output=True).stdout)
     assert saved[CONTRAST]=='Manual' and saved[PREFIX+'sketch.orange.normal'] is None
-    other=MainWindow(settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(other)
+    other=MainWindow(document=Document(BoxParameters()),settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(other)
     assert other.viewport.sketch.actor.GetProperty().GetColor()==rgb('#119944')
     assert other.viewport.sketch.foreground_actor.GetProperty().GetColor()==rgb('#000000')
     assert other.palette_controller.colors()['sketch.finish']=='#BB7744'

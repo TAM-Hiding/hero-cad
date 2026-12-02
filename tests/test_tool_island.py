@@ -107,7 +107,7 @@ def test_collapse_preserves_position_dimensions_and_survives_context_changes(qtb
 
 def test_real_settings_restore_layout_and_view_menu_hide_show(qtbot, tmp_path):
     path = str(tmp_path/'layout.ini')
-    w = MainWindow(settings=QSettings(path, QSettings.IniFormat))
+    w = MainWindow(document=Document(BoxParameters()),settings=QSettings(path, QSettings.IniFormat))
     qtbot.addWidget(w); w.show(); qtbot.waitExposed(w)
     island = ready(qtbot, w)
     island.set_preset('Compact'); island.place(QPoint(30, 60)); island.set_collapsed(True)
@@ -124,7 +124,7 @@ print(json.dumps({k:s.value('tool_island/v1/'+k) for k in ('size','x','y','colla
 '''
     persisted = json.loads(subprocess.check_output([sys.executable, '-c', script, path], text=True))
     assert persisted == {'size': 'Compact', 'x': '30', 'y': '60', 'collapsed': 'true', 'visible': 'false'}
-    other = MainWindow(settings=QSettings(path, QSettings.IniFormat))
+    other = MainWindow(document=Document(BoxParameters()),settings=QSettings(path, QSettings.IniFormat))
     qtbot.addWidget(other); other.show(); qtbot.waitExposed(other)
     restored = ready(qtbot, other)
     assert restored.preset == 'Compact' and restored.collapsed and restored.pos() == QPoint(30, 60)
@@ -160,7 +160,7 @@ def test_corrupt_preferences_fall_back_and_out_of_bounds_positions_stay_accessib
     settings = QSettings(str(tmp_path/'bad.ini'), QSettings.IniFormat)
     for key, value in {'size': 'Giant', 'x': 999999, 'y': -999, 'collapsed': 'bad', 'visible': 'bad'}.items():
         settings.setValue(ToolIsland.PREFIX+key, value)
-    w = MainWindow(settings=settings); qtbot.addWidget(w); w.show(); qtbot.waitExposed(w)
+    w = MainWindow(document=Document(BoxParameters()),settings=settings); qtbot.addWidget(w); w.show(); qtbot.waitExposed(w)
     island = ready(qtbot, w)
     assert island.preset == 'Medium' and not island.collapsed and island.isVisible()
     assert island.y() == 0 and island.geometry().right() < w.viewport.width()
