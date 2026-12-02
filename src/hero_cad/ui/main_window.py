@@ -14,7 +14,7 @@ from hero_cad.chamfers import edge_description
 from hero_cad.document import BoxParameters, Document
 from hero_cad.features import ExtrudeParameters, ChamferParameters, FeatureError
 from hero_cad.geometry import volume, compound
-from hero_cad.sketch import Arc, Circle, Line, PLANES
+from hero_cad.sketch import Arc, Circle, Line, Rectangle, Slot, PLANES
 from hero_cad.ui.viewport import Viewport
 from hero_cad.ui.operation_panel import OperationPanel
 from hero_cad.ui.commands import CommandRegistry
@@ -28,6 +28,7 @@ from hero_cad.ui.export_dialog import ExportDialog
 from hero_cad.ui.dimension_spinbox import DimensionSpinBox
 from hero_cad.ui.construction_planes import ConstructionPlanes, request_offset
 from hero_cad.ui.mobile_housing import SOLID_TYPES, HOUSING_TYPES
+from hero_cad.perf import timed
 
 
 LAST_DOCUMENT_DIRECTORY = 'documents/last_directory'
@@ -36,7 +37,7 @@ UNTITLED_FILENAME = f'Untitled{DOCUMENT_EXTENSION}'
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, *, settings=None):
+    def __init__(self, *, settings=None, document=None):
         super().__init__()
         from hero_cad.ui.tool_island import application_settings
         self.preferences = settings if settings is not None else application_settings()
@@ -45,10 +46,12 @@ class MainWindow(QMainWindow):
         self.preferences_dialog = None
         self.commands = CommandRegistry(self)
         self.resize(1200, 780)
-        self.document = Document()
+        self.document = Document() if document is None else document
         self.entity_context = None
         self.browser_key = None
         self.viewport = Viewport(self)
+        from hero_cad.ui.body_highlight import BodyHighlight
+        self.body_highlight = BodyHighlight(self)
         self.construction_planes = ConstructionPlanes(self.viewport)
         self.viewport.update_support_face = self.update_sketch_face
         self.setCentralWidget(self.viewport)
@@ -66,8 +69,7 @@ class MainWindow(QMainWindow):
         self.browser.installEventFilter(self)
         self.browser.setContextMenuPolicy(Qt.CustomContextMenu)
         self.browser.customContextMenuRequested.connect(self.browser_context_menu)
-        self.box_item = QTreeWidgetItem(self.browser, ["Box"])
-        self.browser.setCurrentItem(self.box_item)
+        self.box_item = None
         self.add_panel("Model browser", self.browser, Qt.LeftDockWidgetArea)
         panel = QWidget()
         form = QFormLayout(panel)
@@ -113,6 +115,7 @@ class MainWindow(QMainWindow):
         self.add_panel("Properties", self.property_tabs, Qt.RightDockWidgetArea)
         self.browser.currentItemChanged.connect(self.browser_selection)
         self.browser.itemSelectionChanged.connect(self.browser_multi_selection)
+        self.browser.itemClicked.connect(self.body_item_clicked)
         self.browser.itemDoubleClicked.connect(lambda *_: self.edit_sketch())
         toolbar = self.addToolBar("View")
         fit = self.fit_action = QAction("Fit all", self)
@@ -152,6 +155,7 @@ class MainWindow(QMainWindow):
         self.axes_action.toggled.connect(self.viewport.sketch.guides.set_axes_visible)
         toolbar.addAction(self.axes_action)
         self.viewport.selectionChanged.connect(lambda _: self.update_status())
+        self.viewport.selectionChanged.connect(lambda selection:self.clear_body_highlight() if selection is not None else None)
         self.new_sketch_action = QAction("New Sketch", self)
         self.new_sketch_action.triggered.connect(self.create_sketch)
         toolbar.addAction(self.new_sketch_action)
@@ -178,7 +182,7 @@ class MainWindow(QMainWindow):
         self.sketch_toolbar.addWidget(self.tool_choice)
         self.construction_action = QAction('Construction', self)
         self.construction_action.setCheckable(True)
-        self.construction_action.setToolTip('Draw dashed construction lines and circles. X converts selected curves in Select mode or toggles drawing mode.')
+        self.construction_action.setToolTip('Draw construction geometry. X converts selected sketch entities in Select mode or toggles drawing mode.')
         self.construction_action.toggled.connect(self.set_construction_mode)
         self.sketch_toolbar.addAction(self.construction_action)
         self.construction_shortcut = QShortcut(QKeySequence('X'), self)
@@ -388,6 +392,8 @@ class MainWindow(QMainWindow):
         self.palette_action.triggered.connect(self.open_palette)
         from hero_cad.ui.mobile_housing import install
         install(self)
+        from hero_cad.ui.body_management import install as install_bodies
+        install_bodies(self)
 
     def open_palette(self):
         from hero_cad.ui.palette_editor import PaletteEditor
@@ -518,6 +524,9 @@ class MainWindow(QMainWindow):
             action = self.commands.commands[identifier].action
             self.commands.enable(identifier, action.isEnabled(),
                                  'No previous face-aligned view.' if identifier == 'view.previous' else 'No history step available.')
+        if hasattr(self, 'create_box_action'):
+            from hero_cad.ui.body_management import update_actions
+            update_actions(self)
         if hasattr(self, 'arc_action'):
             from hero_cad.ui.mobile_housing import update_actions
             update_actions(self)
@@ -538,6 +547,11 @@ class MainWindow(QMainWindow):
             pos = event.position().toPoint()
             item = self.browser.itemAt(pos)
             key = item.data(0, Qt.UserRole) if item else None
+            if self.browser.columnAt(pos.x()) == 1 and key and key[0] == 'body':
+                if event.type() == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton:
+                    from hero_cad.ui.body_management import toggle_visibility
+                    toggle_visibility(self,(key[1],))
+                return True
             if self.browser.columnAt(pos.x()) == 1 and key and key[0] == 'offset_plane':
                 if event.type() == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton:
                     feature = self.document.feature(key[1])
@@ -588,7 +602,7 @@ class MainWindow(QMainWindow):
             field.interpretText()
         return BoxParameters(**{
             n: (f.value() if f.value() != self._shown_values[n]
-                else getattr(self.document.parameters, n))
+                else getattr(self.document.feature(self.browser_key[1]).parameters if self.browser_key and self.browser_key[0] == 'box' else self.document.parameters, n))
             for n, f in self.fields.items()
         })
 
@@ -614,6 +628,10 @@ class MainWindow(QMainWindow):
         name = self.document.path.name if self.document.path else "Untitled"
         marker = " *" if self.document.dirty or pending else ""
         self.setWindowTitle(f"HERO-CAD {__version__} — {name}{marker}")
+        if hasattr(self, 'show_base_box'):
+            from hero_cad.ui.body_management import legacy_box
+            self.show_base_box.setEnabled(any(f.id in self.document.active_body_ids and legacy_box(self.document,f.id) for f in self.document.features if f.type == 'box'))
+            self.show_base_box.setToolTip('Legacy unnamed Box visibility. Named intentional bodies use their visibility control in Bodies.')
         if 'sketch.new' in self.commands.commands:
             self.update_commands()
 
@@ -637,16 +655,24 @@ class MainWindow(QMainWindow):
         from hero_cad.ui.support_face import update_support_face
         update_support_face(self)
 
+    @timed('ui.prepare_display')
     def prepare_document_display(self, document, *, fit=False, reuse_unchanged_solids=False, preview_surface=None, finish_sketch=False):
         """Fallible display work happens before any document/history publication."""
         checked = self.show_base_box.isChecked()
         has_extrusions = any(f.type in SOLID_TYPES and f.type != 'box' and document.statuses[f.id].valid for f in document.features)
-        if not self._base_box_visibility_explicit and (not has_extrusions or not getattr(self, '_had_extrusions', False)):
+        from hero_cad.ui.body_management import legacy_box
+        has_legacy_box = any(legacy_box(document,f.id) for f in document.features if f.type == 'box')
+        if has_legacy_box and not self._base_box_visibility_explicit and (not has_extrusions or not getattr(self, '_had_extrusions', False)):
             checked = not has_extrusions
+        # Empty or named-body documents do not use this legacy filter. Retain
+        # the explicit session preference for a later legacy document instead
+        # of resetting it while the action is disabled.
+        bodies = self.current_visible_body_ids(document=document,checked=checked)
         previous = getattr(self, '_displayed_solid_state', None)
         owner = getattr(document, '_candidate_owner', document)
         unchanged = (previous is not None and previous[0] is owner
-                     and previous[1] is document.shape and previous[2] == checked)
+                     and previous[1] is document.shape and previous[2] == checked
+                     and len(previous) > 3 and previous[3] == bodies)
         solid, visible_volume, label = None, getattr(self, 'visible_volume', 0.), getattr(self, 'volume_label', 'Volume')
         # Preview temporarily blanks live solid mappings. An unchanged native
         # document can reuse its retained baseline, never that empty viewport.
@@ -654,9 +680,7 @@ class MainWindow(QMainWindow):
         saved = getattr(panel, '_base_display', None)
         if unchanged and saved is not None and saved[0] is owner and saved[2] == checked:
             solid = saved[3]
-        if fit or not reuse_unchanged_solids or not unchanged:
-            bodies = tuple(i for i in document.solid_shapes if i in document.active_body_ids
-                           and (checked or document.feature(i).type != 'box'))
+        if not unchanged:
             shapes = [document.solid_shapes[i] for i in bodies]
             visible = compound(shapes)
             visible_volume = volume(visible)
@@ -683,8 +707,9 @@ class MainWindow(QMainWindow):
                     support=support, support_mapper=support_mapper,
                     planes=self.construction_planes.prepare(document, self.browser_key),
                     checked=checked, has_extrusions=has_extrusions,
-                    volume=visible_volume, label=label)
+                    volume=visible_volume, label=label, body_ids=bodies)
 
+    @timed('ui.publish_display')
     def publish_document_display(self, candidate, prepared, *, replacement=False):
         """One synchronous reference swap; no regeneration, conversion or render."""
         old_document = self.document
@@ -723,11 +748,15 @@ class MainWindow(QMainWindow):
             v.support_actor.SetVisibility(visible)
             raise FeatureError('display', str(error), stage=stage) from error
         self._prepared_refresh = (self.document, self.document.features, self.document.shape, prepared)
+        if replacement and old_document is not self.document:
+            self._isolated_body_ids = None
+            self._isolation_document = None
+            self.clear_body_highlight(render=False)
         self.visible_volume, self.volume_label = prepared['volume'], prepared['label']
         with QSignalBlocker(self.show_base_box):
             self.show_base_box.setChecked(prepared['checked'])
         if prepared['solid'] is not None:
-            self._displayed_solid_state = (self.document, self.document.shape, prepared['checked'])
+            self._displayed_solid_state = (self.document, self.document.shape, prepared['checked'], prepared['body_ids'])
             self.viewport.clear_selection(render=False)
 
     def edit_document(self, edit, *, fit=False, reuse_unchanged_solids=False):
@@ -755,9 +784,8 @@ class MainWindow(QMainWindow):
 
     def display_solids(self, fit=False, *, prepared=None):
         if prepared is None:
-            shapes = [shape for identifier,shape in self.document.solid_shapes.items()
-                      if identifier in self.document.active_body_ids
-                      and (self.show_base_box.isChecked() or self.document.feature(identifier).type != 'box')]
+            shown = set(self.current_visible_body_ids())
+            shapes = [shape for identifier,shape in self.document.solid_shapes.items() if identifier in shown]
             visible = compound(shapes)
             visible_volume = volume(visible)
             solid = self.viewport.prepare_shape(visible)
@@ -772,9 +800,11 @@ class MainWindow(QMainWindow):
         else:
             self.visible_volume, self.volume_label = prepared['volume'], prepared['label']
         self.viewport.present_shape(fit=fit)
-        self._displayed_solid_state = (self.document, self.document.shape, self.show_base_box.isChecked())
+        self._displayed_solid_state = (self.document, self.document.shape, self.show_base_box.isChecked(),self.current_visible_body_ids())
 
+    @timed('ui.refresh')
     def refresh(self, fit=False, *, reuse_unchanged_solids=False):
+        self.clear_body_highlight(render=False)
         pending = getattr(self, '_prepared_refresh', None)
         if (pending is not None and pending[0] is self.document and pending[1] is self.document.features
                 and pending[2] is self.document.shape):
@@ -839,7 +869,11 @@ class MainWindow(QMainWindow):
                     self.edit_document(lambda d: d.update_entity(self.entity_context[0], replace(entity, **values)), reuse_unchanged_solids=True)
             else:
                 parameters = self.field_parameters()
-                self.edit_document(lambda d: d.set_box(parameters), reuse_unchanged_solids=True)
+                key = self.browser_key
+                if key and key[0] == 'box':
+                    self.edit_document(lambda d:d.replace_feature(replace(d.feature(key[1]),parameters=parameters)),reuse_unchanged_solids=True)
+                else:
+                    self.edit_document(lambda d: d.set_box(parameters), reuse_unchanged_solids=True)
         except Exception as error:
             QMessageBox.warning(self, "Cannot update parameters", str(error))
             return False
@@ -848,6 +882,7 @@ class MainWindow(QMainWindow):
 
     def cancel_interaction(self, *, history=False, restore=True):
         """End temporary input routing without changing camera or preferences."""
+        self.clear_body_highlight()
         self.profile_action.setChecked(False)
         self.viewport.profiles.set_mode(False)
         self.viewport.dimensions.reset()
@@ -937,34 +972,8 @@ class MainWindow(QMainWindow):
         return True
 
     def export_manufacturing(self, format_name):
-        title = f'Cannot export {format_name.upper()}'
-        if not self.document.active_body_ids:
-            QMessageBox.warning(self, title, 'Create or resolve a solid body before exporting.')
-            return False
-        if self.has_pending_edits():
-            QMessageBox.warning(self, title, 'Apply or revert the pending property edits before exporting.')
-            return False
-        selected = self.selected_body_ids(unambiguous=True)
-        last = self.preferences.value(LAST_EXPORT_DIRECTORY, '', type=str)
-        document_path = self.document.path
-        directory = (Path(last) if last and Path(last).is_dir() else
-                     document_path.parent if document_path else self.document_directory())
-        basename = document_path.stem if document_path else 'Untitled'
-        options = ExportDialog(self, directory, basename, format_name,
-                               len(selected), len(self.document.active_body_ids)).export_options()
-        if options is None:
-            return False
-        destination, use_selected, quality = options
-        try:
-            path = export_document(self.document, destination, format_name,
-                                   body_ids=selected if use_selected else None, quality=quality)
-        except Exception as error:
-            QMessageBox.warning(self, title, str(error))
-            return False
-        self.preferences.setValue(LAST_EXPORT_DIRECTORY, str(path.parent))
-        self.preferences.sync()
-        self.statusBar().showMessage(f'Exported {format_name.upper()} to {path}', 6000)
-        return True
+        from hero_cad.ui.export_controller import export_manufacturing
+        return export_manufacturing(self,format_name)
 
     def confirm_replace(self):
         # Commit text to spinbox values before checking staged edits.
@@ -1035,9 +1044,10 @@ class MainWindow(QMainWindow):
         return {n: (f.value() if f.value() != self.entity_shown[n] else getattr(entity, n))
                 for n, f in self.entity_fields.items()}
 
+    @timed('ui.properties')
     def show_properties(self):
         self.update_history_inspector()
-        self.edit_operation_button.setVisible(bool(self.browser_key and self.browser_key[0] in ('extrude','boolean','chamfer',*HOUSING_TYPES)))
+        self.edit_operation_button.setVisible(bool(self.browser_key and (self.browser_key[0] in ('extrude','boolean','chamfer',*HOUSING_TYPES) or self.browser_key[0] == 'body' and self.document.feature(self.browser_key[1]).type != 'box')))
         if self.entity_context:
             while self.entity_form.rowCount():
                 self.entity_form.removeRow(0)
@@ -1084,7 +1094,10 @@ class MainWindow(QMainWindow):
             self.viewport.sketch.select_entity(None if solid_operation else entity.id)
         elif self.browser_key and self.browser_key[0] != 'box':
             self.property_stack.setCurrentIndex(2)
-            if self.browser_key[0] == 'offset_plane':
+            if self.browser_key[0] == 'body':
+                identifier = self.browser_key[1]
+                self.property_info.setText(self.document.body_name(identifier) + '\nCurrent ' + self.document.feature(identifier).type.replace('_',' ') + f' body · {volume(self.document.solid_shapes[identifier]):.9g} mm³\n' + ('Visible' if self.document.body_visible(identifier) else 'Hidden'))
+            elif self.browser_key[0] == 'offset_plane':
                 feature = self.document.feature(self.browser_key[1])
                 status = self.document.statuses[feature.id]
                 self.property_info.setText(f'Offset plane · {feature.parameters.offset:g} mm\n' +
@@ -1105,11 +1118,20 @@ class MainWindow(QMainWindow):
             else:
                 self.property_info.setText("Select an Origin plane or right-click a supported solid face for New Sketch.")
         else:
-            self.property_stack.setCurrentIndex(0)
+            if any(f.type == 'box' for f in self.document.features):
+                parameters = self.document.feature(self.browser_key[1]).parameters if self.browser_key and self.browser_key[0] == 'box' else self.document.parameters
+                for name,field in self.fields.items():
+                    with QSignalBlocker(field):
+                        field.setValue(getattr(parameters,name))
+                self._shown_values = {name:field.value() for name,field in self.fields.items()}
+                self.property_stack.setCurrentIndex(0)
+            else:
+                self.property_info.setText('Empty model. Select an Origin plane for New Sketch, or choose Model → Create Box.')
+                self.property_stack.setCurrentIndex(2)
 
     def update_history_inspector(self):
         key = self.browser_key
-        identifier = key[1] if key and key[0] in ('box', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', 'entity', *HOUSING_TYPES) else None
+        identifier = key[1] if key and key[0] in ('box', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', 'entity', 'body', *HOUSING_TYPES) else None
         if identifier and any(f.id == identifier for f in self.document.features):
             text = feature_history_text(self.document, identifier)
         else:
@@ -1119,6 +1141,7 @@ class MainWindow(QMainWindow):
         if text != self.history_inspector.toPlainText():
             self.history_inspector.setPlainText(text)
 
+    @timed('ui.browser')
     def rebuild_browser(self):
         expanded = {key: item.isExpanded() for key, item in getattr(self, 'browser_items', {}).items()}
         roots = {self.browser.topLevelItem(i).text(0): self.browser.topLevelItem(i).isExpanded()
@@ -1139,11 +1162,25 @@ class MainWindow(QMainWindow):
                             if any(f.type == 'offset_plane' for f in self.document.features) else None)
             if construction is not None:
                 construction.setExpanded(True)
-            body = QTreeWidgetItem(self.browser, ["Body 1"])
+            body = QTreeWidgetItem(self.browser, ["Bodies"])
+            history = QTreeWidgetItem(self.browser, ["Model History"])
+            self.box_item = None
+            for feature in self.document.features:
+                if feature.id not in self.document.active_body_ids:
+                    continue
+                item = QTreeWidgetItem(body,[self.document.body_name(feature.id)])
+                key = ('body',feature.id)
+                item.setData(0,Qt.UserRole,key)
+                enabled = self.document.body_visible(feature.id)
+                shown = feature.id in self.current_visible_body_ids()
+                item.setText(1,'●' if shown else '○')
+                item.setToolTip(1,'Click to hide body' if shown else 'Temporarily filtered; click to show body' if enabled else 'Click to show body')
+                item.setToolTip(0,f'Current body · {feature.type.replace("_"," ").title()}\nSelect to highlight; right-click to rename, hide or isolate.')
+                self.browser_items[key] = item
             for feature in self.document.features:
                 status = self.document.statuses[feature.id]
                 if feature.type == 'box':
-                    item = QTreeWidgetItem(body, ["Box"])
+                    item = QTreeWidgetItem(history, ["Box"])
                     self.box_item = item
                     key = ('box', feature.id)
                 elif feature.type == 'offset_plane':
@@ -1153,17 +1190,17 @@ class MainWindow(QMainWindow):
                     item.setText(1, '●' if feature.plane_visible else '○')
                     item.setToolTip(1, 'Click to hide plane' if feature.plane_visible else 'Click to show plane')
                 elif feature.type == 'extrude':
-                    item = QTreeWidgetItem(self.browser, [f"Extrusion · {feature.parameters.distance:g} mm · {feature.parameters.operation} · {feature.parameters.extent}"])
+                    item = QTreeWidgetItem(history, [f"Extrusion · {feature.parameters.distance:g} mm · {feature.parameters.operation} · {feature.parameters.extent}"])
                     key = ('extrude', feature.id)
                 elif feature.type == 'boolean':
-                    item = QTreeWidgetItem(self.browser, [f"Combine · {feature.parameters.operation}"])
+                    item = QTreeWidgetItem(history, [f"Combine · {feature.parameters.operation}"])
                     key = ('boolean', feature.id)
                 elif feature.type == 'chamfer':
                     number = len([k for k in self.browser_items if k[0] == 'chamfer']) + 1
-                    item = QTreeWidgetItem(self.browser, [f'Chamfer {number} · {feature.parameters.distance:g} mm'])
+                    item = QTreeWidgetItem(history, [f'Chamfer {number} · {feature.parameters.distance:g} mm'])
                     key = ('chamfer', feature.id)
                 elif feature.type in HOUSING_TYPES:
-                    item = QTreeWidgetItem(self.browser, [feature.type.replace('_', ' ').title()])
+                    item = QTreeWidgetItem(history, [feature.type.replace('_', ' ').title()])
                     key = (feature.type, feature.id)
                 else:
                     number = len([k for k in self.browser_items if k[0] == 'sketch']) + 1
@@ -1198,6 +1235,7 @@ class MainWindow(QMainWindow):
                 item.setData(0, Qt.UserRole, key)
                 self.browser_items[key] = item
             body.setExpanded(True)
+            history.setExpanded(True)
             for key, item in self.browser_items.items():
                 if key in expanded:
                     item.setExpanded(expanded[key])
@@ -1206,8 +1244,9 @@ class MainWindow(QMainWindow):
                 if item.text(0) in roots:
                     item.setExpanded(roots[item.text(0)])
             if self.browser_key not in self.browser_items:
-                self.browser_key = next(k for k in self.browser_items if k[0] == 'box')
-            self.browser.setCurrentItem(self.browser_items[self.browser_key])
+                legacy = next((('box',f.id) for f in self.document.features if f.type == 'box' and getattr(f,'body_name',None) is None),None)
+                self.browser_key = legacy or next((k for k in self.browser_items if k[0] == 'body'),None)
+            self.browser.setCurrentItem(self.browser_items.get(self.browser_key))
 
     def go_to_first_failure(self):
         identifier = first_failure(self.document)
@@ -1236,7 +1275,7 @@ class MainWindow(QMainWindow):
         key = tuple(key) if key else None
         if key == self.browser_key:
             return
-        if key and key[0] in (*SOLID_TYPES,'plane','offset_plane'):
+        if key and key[0] in (*SOLID_TYPES,'body','plane','offset_plane'):
             self.viewport.clear_selection(render=False)
         if self.has_pending_edits() and not self.apply_dimensions():
             with QSignalBlocker(self.browser):
@@ -1251,6 +1290,7 @@ class MainWindow(QMainWindow):
             self.entity_context = (key[0], key[1])
         self.viewport.sketch.select_entity(self.entity_context[1] if self.entity_context and self.entity_context[0] not in ('extrude', 'chamfer') else None)
         self.show_properties()
+        self.highlight_bodies(self.selected_body_ids())
         if self.profile_action.isChecked() and not self.viewport.sketch.active_id:
             self.profile_mode_changed(True)
         self.update_actions()
@@ -1272,6 +1312,7 @@ class MainWindow(QMainWindow):
             return
         self.viewport.select_face(hit[0], hit[1])
         menu = QMenu(self)
+        menu.addAction('Choose overlapping face…',lambda:self.choose_face_candidates(position))
         if len(self.selected_body_ids()) >= 2:
             menu.addAction(self.combine_action)
         try:
@@ -1284,6 +1325,10 @@ class MainWindow(QMainWindow):
                 return
         menu.popup(position)
         self._context_menu = menu
+
+    def choose_face_candidates(self, position):
+        from hero_cad.ui.face_candidates import open_face_candidates
+        return open_face_candidates(self,position)
 
     def create_face_sketch(self, reference):
         if self.has_pending_edits() and not self.apply_dimensions():
@@ -1400,7 +1445,7 @@ class MainWindow(QMainWindow):
         if not sketch.feature:
             return set()
         return {e.id for e in sketch.feature.parameters.entities
-                if isinstance(e, (Line, Circle, Arc)) and e.id in sketch.entity_ids}
+                if isinstance(e, (Line, Circle, Arc, Rectangle, Slot)) and e.id in sketch.entity_ids}
 
     def construction_key(self):
         sketch = self.viewport.sketch
@@ -1427,7 +1472,7 @@ class MainWindow(QMainWindow):
             return
         if self.has_pending_edits() and not self.apply_dimensions():
             return
-        if self.viewport.sketch.construction_mode and isinstance(entity, (Line, Circle, Arc)):
+        if self.viewport.sketch.construction_mode and isinstance(entity, (Line, Circle, Arc, Rectangle, Slot)):
             entity = replace(entity, construction=True)
         try:
             self.edit_document(lambda d: d.add_entity(identifier, entity), reuse_unchanged_solids=True)
@@ -1465,11 +1510,21 @@ class MainWindow(QMainWindow):
 
     def browser_multi_selection(self):
         self.update_actions()
+        self.highlight_bodies(self.selected_body_ids())
         ids = {tuple(i.data(0, Qt.UserRole))[2] for i in self.browser.selectedItems()
                if i.data(0, Qt.UserRole) and i.data(0, Qt.UserRole)[0] == 'entity'}
         self.viewport.sketch.entity_ids = ids
         self.viewport.sketch.prepare_display()
         self.viewport.GetRenderWindow().Render()
+
+    def body_item_clicked(self, item, column):
+        key = item.data(0,Qt.UserRole) if item is not None else None
+        if column == 0 and key and key[0] in (*SOLID_TYPES,'body'):
+            # Clicking an already-current row does not emit currentItemChanged.
+            # The explicit browser choice must still override a stale face pick.
+            self.viewport.clear_selection(render=False)
+            self.highlight_bodies(self.selected_body_ids())
+            self.update_actions()
 
     def selected_keys(self):
         return {tuple(i.data(0, Qt.UserRole)) for i in self.browser.selectedItems() if i.data(0, Qt.UserRole)}
@@ -1483,11 +1538,12 @@ class MainWindow(QMainWindow):
         keys = self.selected_keys()
         if not keys:
             return
-        if any(k[0] not in ('entity', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', *HOUSING_TYPES) for k in keys):
+        keys = {(self.document.feature(k[1]).type,k[1]) if k[0] == 'body' else k for k in keys}
+        if any(k[0] not in ('entity', 'box', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', *HOUSING_TYPES) for k in keys):
             self.statusBar().showMessage('Select sketch entities or unreferenced model features to delete', 4000)
             return
         try:
-            self.edit_document(lambda d: d.delete(features=[k[1] for k in keys if k[0] in ('sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', *HOUSING_TYPES)],
+            self.edit_document(lambda d: d.delete(features=[k[1] for k in keys if k[0] in ('box', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', *HOUSING_TYPES)],
                                                  entities=[k[1:] for k in keys if k[0] == 'entity']))
         except Exception as error:
             self.statusBar().showMessage(str(error), 5000)
@@ -1500,6 +1556,19 @@ class MainWindow(QMainWindow):
     def context_menu(self, key):
         """Only implemented actions are exposed; future actions can append here."""
         menu = QMenu(self)
+        if self.selected_body_ids() and hasattr(self,'rename_body_action'):
+            menu.addAction(self.rename_body_action)
+            menu.addAction(self.body_visibility_action)
+            menu.addAction(self.isolate_bodies_action)
+            menu.addAction(self.restore_bodies_action)
+            menu.addSeparator()
+        if key and key[0] == 'body':
+            feature = self.document.feature(key[1])
+            menu.addAction('Edit Parameters' if feature.type == 'box' else 'Edit Operation…',
+                           lambda: self.edit_body_parameters(feature.id))
+            menu.addAction('Delete Body',self.delete_selected)
+        elif key and key[0] == 'box':
+            menu.addAction('Delete Body',self.delete_selected)
         if len(self.selected_body_ids()) >= 2:
             menu.addAction(self.combine_action)
         if key and key[0] in ('plane', 'offset_plane'):
@@ -1528,14 +1597,50 @@ class MainWindow(QMainWindow):
         menu.popup(position)
         self._context_menu = menu
 
+    def current_visible_body_ids(self, *, document=None, checked=None):
+        from hero_cad.ui.body_management import visible_ids
+        return visible_ids(self,document,checked)
+
+    def highlight_bodies(self, identifiers):
+        self.body_highlight.show(identifiers)
+
+    def clear_body_highlight(self, *, render=True):
+        self.body_highlight.clear(render=render)
+
+    def rename_body(self, name=None):
+        from hero_cad.ui.body_management import rename
+        return rename(self,name)
+
+    def set_body_visibility(self, identifiers, visible):
+        from hero_cad.ui.body_management import set_visibility
+        return set_visibility(self,identifiers,visible)
+
+    def isolate_selected_bodies(self):
+        from hero_cad.ui.body_management import isolate
+        return isolate(self)
+
+    def restore_body_visibility(self):
+        from hero_cad.ui.body_management import restore
+        return restore(self)
+
+    def edit_body_parameters(self, identifier):
+        feature = self.document.feature(identifier)
+        if feature.type == 'box':
+            self.browser.setCurrentItem(self.browser_items[('box',identifier)])
+            self.focus_parameters()
+        else:
+            self.edit_operation()
+
     def body_label(self, identifier):
         feature = self.document.feature(identifier)
+        if feature.type in SOLID_TYPES:
+            return self.document.body_name(identifier)
         number = [f.id for f in self.document.features if f.type == feature.type].index(identifier)+1
         label = 'Plane' if feature.type == 'offset_plane' else feature.type.replace('_', ' ').title()
         return f'{label} {number} · {identifier[:8]}'
 
     def selected_body_ids(self, *, unambiguous=False):
-        result = {k[1] for k in self.selected_keys() if k[0] in SOLID_TYPES and k[1] in self.document.active_body_ids}
+        result = {k[1] for k in self.selected_keys() if k[0] in (*SOLID_TYPES,'body') and k[1] in self.document.active_body_ids}
         if self.viewport.selections:
             result = set()
             from OCP.TopAbs import TopAbs_FACE, TopAbs_EDGE
@@ -1562,6 +1667,8 @@ class MainWindow(QMainWindow):
 
     def edit_operation(self):
         key = self.browser_key
+        if key and key[0] == 'body':
+            key = (self.document.feature(key[1]).type,key[1])
         if not key or key[0] not in ('extrude','boolean','chamfer',*HOUSING_TYPES):
             return
         if self.has_pending_edits() and not self.apply_dimensions():
@@ -1716,6 +1823,12 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.tool_island.save_layout()
+        self.clear_body_highlight(render=False)
+        menu = getattr(self, 'face_candidate_menu', None)
+        if menu is not None:
+            from shiboken6 import isValid
+            if isValid(menu):
+                menu.close()
         self.viewport.Finalize()
         super().closeEvent(event)
 

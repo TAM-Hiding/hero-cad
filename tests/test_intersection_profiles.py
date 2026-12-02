@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 import json
 from math import acos, pi, sqrt
@@ -96,7 +97,7 @@ def test_nested_tangent_duplicate_and_small_cells():
 
 
 def model():
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_sketch('XY')
     a, b = Circle(10, 10, 5), Circle(16, 10, 5)
     for entity in (a, b):
@@ -123,7 +124,7 @@ def test_parametric_lens_recovery_and_schema(tmp_path):
     assert not doc.statuses[eid].valid and eid not in doc.solid_shapes
     path = tmp_path/'unresolved.hcad'
     doc.save(path)
-    assert json.loads(path.read_text())['version'] == 17
+    assert json.loads(path.read_text())['version'] == 19
     loaded = Document.load(path)
     assert loaded.feature(eid) == feature and not loaded.statuses[eid].valid
     loaded.update_entity(sid, b)

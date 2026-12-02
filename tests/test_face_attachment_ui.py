@@ -38,10 +38,10 @@ def test_box_right_click_actual_face_create_exact_circle_reenter(qtbot,name,tmp_
     point = look(v,frame,frame.to_local(center))
     v.set_selection_mode('edge')
     qtbot.mouseClick(v,Qt.RightButton,pos=pixel(v,point))
-    assert [a.text() for a in w._context_menu.actions()] == ['New Sketch', 'Create Offset Plane']
+    assert [a.text() for a in w._context_menu.actions()] == ['Choose overlapping face…', 'New Sketch', 'Create Offset Plane']
     assert v.selection.kind == 'face'
     before = w.document.features
-    w._context_menu.actions()[0].trigger()
+    next(a for a in w._context_menu.actions() if a.text() == 'New Sketch').trigger()
     w._context_menu.close()
     sid = v.sketch.active_id
     p = w.document.feature(sid).parameters
@@ -87,7 +87,7 @@ def test_extrusion_face_menu_slot_follow_and_undo(qtbot,side):
     ref = d.face_reference(face)
     # Invoke the same validated context path after analytic face selection.
     w.face_context_menu((face,planar_frame(face).origin),v.mapToGlobal(pixel(v,(0,0,0))))
-    w._context_menu.actions()[0].trigger()
+    next(a for a in w._context_menu.actions() if a.text() == 'New Sketch').trigger()
     w._context_menu.close()
     sid = v.sketch.active_id
     frame = d.feature(sid).parameters.frame
@@ -129,7 +129,7 @@ def test_compound_angle_face_pick_camera_and_sketch_frame(qtbot,monkeypatch):
     center = props.CentreOfMass()
     point = look(v,frame,frame.to_local((center.X(),center.Y(),center.Z())))
     qtbot.mouseClick(v,Qt.RightButton,pos=pixel(v,point))
-    w._context_menu.actions()[0].trigger()
+    next(a for a in w._context_menu.actions() if a.text() == 'New Sketch').trigger()
     w._context_menu.close()
     p = d.feature(v.sketch.active_id).parameters
     coincident(p.frame,face)

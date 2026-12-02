@@ -46,7 +46,7 @@ def saved_roundtrip(d,path):
 
 @pytest.mark.parametrize('angle',[360,90,-180])
 def test_revolve_parameters_regeneration_history_and_native_roundtrip(tmp_path,angle):
-    d = Document()
+    d = Document(BoxParameters())
     sid,rect,axis,body = revolved_cylinder(d,angle=angle)
     assert volume(d.solid_shapes[body]) == pytest.approx(pi*25*20*abs(angle)/360,rel=1e-9)
     old_features = d.features
@@ -56,12 +56,12 @@ def test_revolve_parameters_regeneration_history_and_native_roundtrip(tmp_path,a
     assert d.features == old_features
     d.redo()
     saved_roundtrip(d,tmp_path/'revolved.hcad')
-    assert json.loads((tmp_path/'revolved.hcad').read_text())['version'] == 18
+    assert json.loads((tmp_path/'revolved.hcad').read_text())['version'] == 19
 
 
 @pytest.mark.parametrize('operation',['join','cut'])
 def test_revolve_uses_existing_boolean_infrastructure(operation):
-    d = Document()
+    d = Document(BoxParameters())
     target = d.features[0].id
     _,_,_,body = revolved_cylinder(d,operation=operation,target_id=target)
     expected = 24000+pi*25*20*.75 if operation=='join' else 24000-pi*25*20*.25
@@ -71,7 +71,7 @@ def test_revolve_uses_existing_boolean_infrastructure(operation):
 
 
 def test_revolve_cone_from_closed_line_loop(tmp_path):
-    d = Document()
+    d = Document(BoxParameters())
     sid = d.add_sketch('XY')
     a,b,c = Line(0,0,5,0),Line(5,0,0,12),Line(0,12,0,0)
     axis = Line(0,-1,0,13,construction=True)
@@ -84,7 +84,7 @@ def test_revolve_cone_from_closed_line_loop(tmp_path):
 @pytest.mark.parametrize('kind',['box','cylinder'])
 @pytest.mark.parametrize('opening',[False,True])
 def test_shell_inward_openings_native_and_direct_edit_rollback(tmp_path,kind,opening):
-    d = Document()
+    d = Document(BoxParameters())
     if kind=='box':
         target = d.features[0].id
         expected = 24000-(34*24*(17 if opening else 14))
@@ -110,7 +110,7 @@ def test_shell_inward_openings_native_and_direct_edit_rollback(tmp_path,kind,ope
 
 @pytest.mark.parametrize('operation',['new','join','cut'])
 def test_to_face_offset_plane_exact_boolean_direction_and_native(tmp_path,operation):
-    d = Document()
+    d = Document(BoxParameters())
     target = d.features[0].id
     plane = d.add_offset_plane('plane:XY',50)
     sid = d.add_plane_sketch(plane)
@@ -134,7 +134,7 @@ def test_to_face_offset_plane_exact_boolean_direction_and_native(tmp_path,operat
 
 
 def test_split_keeps_both_bodies_one_transaction_individual_exports_and_native(tmp_path):
-    d = Document()
+    d = Document(BoxParameters())
     target = d.features[0].id
     sid = d.add_sketch('XY')
     d.add_entity(sid,Rectangle(-1,-1,21,32))
@@ -157,7 +157,7 @@ def test_split_keeps_both_bodies_one_transaction_individual_exports_and_native(t
 
 
 def test_upstream_axis_loss_preserves_unresolved_definition_and_undo_recovers(tmp_path):
-    d = Document()
+    d = Document(BoxParameters())
     sid,rect,axis,body = revolved_cylinder(d)
     hollow = d.add_shell(body,1)
     state = d.features
@@ -177,7 +177,7 @@ def test_upstream_axis_loss_preserves_unresolved_definition_and_undo_recovers(tm
 
 
 def test_surface_reference_refuses_indistinguishable_cylinder_faces(tmp_path):
-    d = Document()
+    d = Document(BoxParameters())
     target = d.features[0].id
     plane = d.add_offset_plane('plane:XY',20)
     sid = d.add_plane_sketch(plane)
@@ -192,19 +192,20 @@ def test_surface_reference_refuses_indistinguishable_cylinder_faces(tmp_path):
 
 
 def test_ordinary_documents_retain_previous_serialization_version():
-    d = Document()
+    d = Document(BoxParameters())
     before = serialize(d.features)
     assert before['version'] == 3
     sid = d.add_sketch('XY')
     circle = Circle(4,4,2)
     d.add_entity(sid,circle)
     body = d.add_extrusion(sid,circle.id,distance=3)
+    d.replace_feature(replace(d.feature(body),body_name=None))  # represent a pre-naming legacy record
     assert serialize(d.features)['version'] < 18
 
 
 @pytest.mark.parametrize('normal,position,changed', [((0,-1,0),-7,-7),((0,1,0),37,47)])
 def test_revolved_planar_cap_offset_attachment_preserves_orientation_and_regenerates(tmp_path,normal,position,changed):
-    d = Document()
+    d = Document(BoxParameters())
     source,rect,axis,target = revolved_cylinder(d,radius=20,height=30)
     _,cap,_ = next(row for row in d.surface_targets()
                   if row[0].parent_id==target and row[0].surface=='plane'

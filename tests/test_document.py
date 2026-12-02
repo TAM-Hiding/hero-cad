@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 import pytest
 from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.Bnd import Bnd_Box
@@ -7,7 +8,7 @@ from hero_cad.geometry import volume
 
 
 def test_box_regenerates_exact_solid():
-    document = Document()
+    document = Document(BoxParameters())
     old_shape = document.shape
     document.set_box(BoxParameters(12.345, 23.456, 34.567))
     assert not document.shape.IsSame(old_shape)
@@ -26,7 +27,7 @@ def test_reject_invalid_dimensions(value):
 
 def test_failed_regeneration_keeps_document(monkeypatch):
     import hero_cad.document as module
-    document = Document()
+    document = Document(BoxParameters())
     previous = document.parameters, document.shape
     def fail(**kwargs):
         raise ValueError('kernel failure')
@@ -37,7 +38,7 @@ def test_failed_regeneration_keeps_document(monkeypatch):
 
 
 def test_history_savepoint_and_branch(tmp_path):
-    document = Document()
+    document = Document(BoxParameters())
     original = document.parameters
     edited = BoxParameters(width=12.345)
     document.set_box(edited)
@@ -57,7 +58,7 @@ def test_history_savepoint_and_branch(tmp_path):
 
 
 def test_file_round_trip_rebuilds_geometry(tmp_path):
-    document = Document()
+    document = Document(BoxParameters())
     document.set_box(BoxParameters(12.3456789, 23.456, 34.567))
     path = tmp_path / 'part.hcad'
     document.save(path)
@@ -88,7 +89,7 @@ def test_invalid_files_rejected(tmp_path, contents):
 
 def test_failed_save_preserves_file_path_and_dirty_state(tmp_path, monkeypatch):
     import hero_cad.document as module
-    document = Document()
+    document = Document(BoxParameters())
     path = tmp_path / 'part.hcad'
     document.save(path)
     original = path.read_bytes()
@@ -108,7 +109,7 @@ def test_failed_save_preserves_file_path_and_dirty_state(tmp_path, monkeypatch):
 
 def test_failed_undo_preserves_history(monkeypatch):
     import hero_cad.document as module
-    document = Document()
+    document = Document(BoxParameters())
     document.set_box(BoxParameters(width=50))
     shape = document.shape
     def fail(**kwargs):
@@ -122,7 +123,7 @@ def test_failed_undo_preserves_history(monkeypatch):
 
 def test_failed_flush_does_not_replace_existing_file(tmp_path, monkeypatch):
     import hero_cad.document as module
-    document = Document()
+    document = Document(BoxParameters())
     path = tmp_path / 'part.hcad'
     document.save(path)
     original = path.read_bytes()

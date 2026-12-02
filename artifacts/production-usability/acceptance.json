@@ -1,0 +1,67 @@
+{
+  "purpose": "Illustrative software acceptance fixture; not a qualified fabrication design.",
+  "features": 50,
+  "sketches": 33,
+  "seed_box": false,
+  "wall_thickness_mm": 2.4,
+  "upstream_edit_verified_mm": 2.5,
+  "material_volume_mm3": 76024.85443372186,
+  "edited_material_volume_mm3": 78952.10053626474,
+  "face_attached_sketch_id": "9940837a-c3ca-4fd8-abfc-ea2026ea460e",
+  "construction_rectangle": {
+    "width": 6,
+    "height": 4,
+    "angle_degrees": 17
+  },
+  "bodies": [
+    {
+      "name": "Lower Housing",
+      "logical_id": "99941b97-8428-4a59-9ed5-7713c3b7a7d4",
+      "evaluated_feature_id": "a0352439-b725-44cd-ab9f-5b4af81385f3",
+      "volume_mm3": 38951.38783521928,
+      "bounds_mm": [
+        -50.8,
+        50.8,
+        -50.8,
+        50.8,
+        -50.74415876412943,
+        5.08e-08
+      ]
+    },
+    {
+      "name": "Upper Housing",
+      "logical_id": "6ecdd1e0-0bfd-4459-a074-b99fd5dad045",
+      "evaluated_feature_id": "54a694d5-2ca6-43ed-8d44-32d0ec02802e",
+      "volume_mm3": 37073.46722351463,
+      "bounds_mm": [
+        -50.8,
+        50.8,
+        -50.8,
+        50.8,
+        -5.080001664562232e-08,
+        50.8
+      ]
+    }
+  ],
+  "exports": [
+    "production-housing.step",
+    "Upper Housing.stl",
+    "Lower Housing.stl"
+  ],
+  "verified": [
+    "native reopen",
+    "current planar face attachment",
+    "construction conversion",
+    "upstream shell edit and dependent regeneration",
+    "undo/redo",
+    "stable logical names and identities",
+    "visibility preserves geometry",
+    "valid solids",
+    "combined STEP readback",
+    "individual STL manifold/volume checks"
+  ],
+  "not_verified": [
+    "operator workstation interaction",
+    "manufacturing fitness"
+  ]
+}

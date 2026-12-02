@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 from math import pi
 import json
@@ -17,7 +18,7 @@ from hero_cad.tools import ToolController, ToolEvent
 @pytest.mark.parametrize('plane', ['XY', 'XZ', 'YZ'])
 @pytest.mark.parametrize('entity', [Circle(-2, 3, 4), Slot(-2, 3, 4, 12, 37)])
 def test_analytic_curve_geometry(plane, entity):
-    doc = Document()
+    doc = Document(BoxParameters())
     identifier = doc.add_sketch(plane)
     doc.add_entity(identifier, entity)
     shape = doc.sketch_shapes[identifier]
@@ -73,7 +74,7 @@ def test_circle_slot_tool_latches_radius_and_shift_and_cancels():
 
 
 def test_curve_edit_precision_history_and_legacy_v2(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     identifier = doc.add_sketch('YZ')
     line = Line(0, 0, 3, 4)
     doc.add_entity(identifier, line)

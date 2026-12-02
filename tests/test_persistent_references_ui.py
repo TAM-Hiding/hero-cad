@@ -12,7 +12,7 @@ def test_clicked_witness_survives_split_and_history_without_stale_picking(qtbot,
     w.document=d;w.refresh(fit=True)
     v=w.viewport;v.orient('Top')
     qtbot.mouseClick(v,Qt.RightButton,pos=pixel(v,(5,5,10)))
-    w._context_menu.actions()[0].trigger();w._context_menu.close()
+    next(a for a in w._context_menu.actions() if a.text()=='New Sketch').trigger();w._context_menu.close()
     sid=v.sketch.active_id
     p=d.feature(sid).parameters
     assert p.attachment.support.anchor==pytest.approx((5,5),abs=.15)
@@ -68,6 +68,6 @@ def test_context_on_selected_face_preserves_batch_and_uses_clicked_witness(qtbot
     before={(s.kind,s.index) for s in v.selections}
     qtbot.mouseClick(v,Qt.RightButton,pos=pixel(v,(5,5,10)))
     assert {(s.kind,s.index) for s in v.selections}==before
-    w._context_menu.actions()[0].trigger();w._context_menu.close()
+    next(a for a in w._context_menu.actions() if a.text()=='New Sketch').trigger();w._context_menu.close()
     p=d.feature(v.sketch.active_id).parameters
     assert p.attachment.support.anchor==pytest.approx((5,5),abs=.15)

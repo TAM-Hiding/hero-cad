@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from copy import deepcopy
 import pytest
 from hero_cad.document import Document
@@ -6,7 +7,7 @@ from hero_cad.sketch import Arc
 
 
 def test_arc_cannot_upgrade_declared_legacy_schema():
-    d = Document()
+    d = Document(BoxParameters())
     s = d.add_sketch('XY')
     d.add_entity(s,Arc(0,0,5))
     encoded = serialize(d.features)
@@ -20,7 +21,7 @@ def test_arc_cannot_upgrade_declared_legacy_schema():
 
 @pytest.mark.parametrize('entity',[None,{}, {'parameters':{}}, {'type':'arc'}])
 def test_malformed_arc_records_use_schema_validation(entity):
-    d = Document()
+    d = Document(BoxParameters())
     d.add_sketch('XY')
     data = serialize(d.features)
     data['version'] = 18

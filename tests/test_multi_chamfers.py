@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Explicit collections, single native builders, and transient analytic chains."""
 from copy import deepcopy
 from dataclasses import replace
@@ -32,7 +33,7 @@ def box_top(doc):
 
 
 def slot_model(depth=20):
-    doc=Document();sid=doc.add_sketch('XY');slot=Slot(10,10,3,12,0);doc.add_entity(sid,slot)
+    doc=Document(BoxParameters());sid=doc.add_sketch('XY');slot=Slot(10,10,3,12,0);doc.add_entity(sid,slot)
     target=doc.add_extrusion(sid,slot.id,distance=depth,operation='cut',target_id=doc.features[0].id)
     seed=next(e for e in subshapes(doc.solid_shapes[target],TopAbs_EDGE)
               if (lambda r:r.curve_type=='arc' and r.center[2]==0)(doc.edge_reference(e)[1]))
@@ -42,7 +43,7 @@ def slot_model(depth=20):
 
 @pytest.mark.parametrize('count',[2,4])
 def test_box_multi_chamfer_is_one_feature_with_canonical_references(count,tmp_path):
-    doc=Document();target,refs=box_top(doc)
+    doc=Document(BoxParameters());target,refs=box_top(doc)
     if count==2:
         refs=tuple(r for r in refs if r.endpoints[0][0]==r.endpoints[1][0])
     assert len(refs)==count
@@ -121,14 +122,14 @@ def test_partial_slot_contour_refuses_unselected_edges_transactionally(subset):
 
 @pytest.mark.parametrize('bad',['empty','duplicate','mutable','wrong','too_many'])
 def test_bad_parameter_collections(bad):
-    doc=Document();target,refs=box_top(doc)
+    doc=Document(BoxParameters());target,refs=box_top(doc)
     edges={'empty':(),'duplicate':(refs[0],refs[0]),'mutable':list(refs),'wrong':(refs[0],1),
            'too_many':refs*65}[bad]
     with pytest.raises(ValueError):ChamferParameters(target,edges)
 
 
 def test_cross_body_duplicate_stale_and_unsupported_manual_selection_rejected():
-    doc=Document();target,refs=box_top(doc);edge=resolve_edge(refs[0],doc.solid_shapes[target],doc.face_lineages[target])
+    doc=Document(BoxParameters());target,refs=box_top(doc);edge=resolve_edge(refs[0],doc.solid_shapes[target],doc.face_lineages[target])
     sid=doc.add_sketch('XY');circle=Circle(60,0,5);doc.add_entity(sid,circle)
     other=doc.add_extrusion(sid,circle.id)
     rim=next(e for e in subshapes(doc.solid_shapes[other],TopAbs_EDGE)
@@ -142,7 +143,7 @@ def test_cross_body_duplicate_stale_and_unsupported_manual_selection_rejected():
 
 
 def test_geometry_failure_suppresses_entire_feature_and_downstream():
-    doc=Document();target,refs=box_top(doc);cid=doc.add_chamfer(target,refs,.5)
+    doc=Document(BoxParameters());target,refs=box_top(doc);cid=doc.add_chamfer(target,refs,.5)
     sid=doc.add_sketch('XY');circle=Circle(15,15,2);doc.add_entity(sid,circle)
     cut=doc.add_extrusion(sid,circle.id,distance=20,operation='cut',target_id=cid)
     doc.set_box(BoxParameters(height=.25))  # References resolve, but the bevel cannot fit.
@@ -155,7 +156,7 @@ def test_geometry_failure_suppresses_entire_feature_and_downstream():
 @pytest.mark.parametrize('failure',['excessive','native_exception','invalid_solid','duplicate_resolved'])
 def test_multi_failure_is_atomic(failure,monkeypatch):
     import hero_cad.chamfers as module
-    doc=Document();target,refs=box_top(doc)
+    doc=Document(BoxParameters());target,refs=box_top(doc)
     previous=state(doc);stacks=doc._undo[:],doc._redo[:]
     if failure=='native_exception':
         def fail(*args):raise RuntimeError('injected construction failure')
@@ -176,7 +177,7 @@ def test_multi_failure_is_atomic(failure,monkeypatch):
 
 @pytest.mark.parametrize('change',['empty','one','duplicate','malformed','legacy_version','both_keys','not_list'])
 def test_multi_schema_rejects_malformed_collections(change):
-    doc=Document();target,refs=box_top(doc);doc.add_chamfer(target,refs,.5)
+    doc=Document(BoxParameters());target,refs=box_top(doc);doc.add_chamfer(target,refs,.5)
     payload=serialize(doc.features);p=payload['features'][-1]['parameters']
     if change=='empty':p['edges']=[]
     if change=='one':p['edges']=p['edges'][:1]
@@ -259,7 +260,7 @@ def test_closed_slot_chain_is_selection_only_and_is_body_scoped():
         assert len(selected)==4
         assert all(any(e.IsSame(old) for old in chain) for e in selected)
     assert all(a is b for a,b in zip(state(doc),before)) and (doc._undo,doc._redo)==stacks
-    box=Document();target=box.features[0].id
+    box=Document(BoxParameters());target=box.features[0].id
     assert len(box.tangent_edges(subshapes(box.solid_shapes[target],TopAbs_EDGE)[0]))==1
 
 
@@ -277,7 +278,7 @@ def test_unsupported_curve_is_a_chain_boundary_and_not_dropped_from_manual_selec
     face=BRepBuilderAPI_MakeFace(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(ellipse).Edge()).Wire()).Face()
     solid=BRepPrimAPI_MakePrism(face,gp_Vec(0,0,10)).Shape()
     assert BRepCheck_Analyzer(solid).IsValid()
-    doc=Document();target=doc.features[0].id;doc.solid_shapes[target]=solid
+    doc=Document(BoxParameters());target=doc.features[0].id;doc.solid_shapes[target]=solid
     edge=next(e for e in subshapes(solid,TopAbs_EDGE)
               if BRepAdaptor_Curve(TopoDS.Edge_s(e)).GetType()==GeomAbs_Ellipse)
     with pytest.raises(OperationError,match='ellipses and freeform'):doc.edge_references((edge,))
@@ -292,7 +293,7 @@ def test_chain_endpoint_tolerance(gap,expected):
 
 def test_native_builder_omitting_one_requested_edge_cannot_publish_partial_result(monkeypatch):
     import hero_cad.chamfers as module
-    doc=Document();target,refs=box_top(doc);previous=state(doc)
+    doc=Document(BoxParameters());target,refs=box_top(doc);previous=state(doc)
     native=module.BRepFilletAPI_MakeChamfer
     class OmittingBuilder:
         def __init__(self,body):self.delegate=native(body);self.calls=0

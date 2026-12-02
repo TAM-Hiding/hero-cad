@@ -70,7 +70,7 @@ def test_export_resolves_faces_and_edges_and_all_includes_hidden_current_bodies(
     before = list(w.viewport.selections)
 
     def export_all(dialog):
-        assert dialog.scope.count() == 2
+        assert dialog.scope.count() == 3
         return tmp_path/'all.step', False, 'Standard'
 
     monkeypatch.setattr(ExportDialog, 'export_options', export_all)

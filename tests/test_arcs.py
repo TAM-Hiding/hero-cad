@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Exact open circular arcs, closed semicircle profiles, and snap provenance."""
 from dataclasses import replace
 from math import pi
@@ -57,7 +58,7 @@ def test_semicircle_area_extrusion_and_entity_integrity(plane,sweep):
     region, = regions(sketch)
     assert area(region.face) == pytest.approx(50*pi,rel=1e-10)
     assert BRepCheck_Analyzer(region.face).IsValid()
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_sketch(plane)
     for entity in entities:
         doc.add_entity(sid,entity)
@@ -77,7 +78,7 @@ def test_annular_semicircle_stays_analytic_and_references_follow_radius_edit():
     region, = regions(sketch)
     assert area(region.face) == pytest.approx(18*pi,rel=1e-10)
     assert set(region.region_sources) == {e.id for e in entities}
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_sketch('XY')
     for entity in entities:
         doc.add_entity(sid,entity)
@@ -123,7 +124,7 @@ def test_invalid_arcs_fail_before_document_mutation(kwargs):
 
 def test_arc_native_roundtrip_and_construction_conversion(tmp_path):
     arc,chord = semicircle(7)
-    d = Document()
+    d = Document(BoxParameters())
     sid = d.add_sketch('XY')
     d.add_entity(sid,arc)
     d.add_entity(sid,chord)

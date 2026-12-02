@@ -55,8 +55,9 @@ def test_commits_reuse_mesh_picking_and_support_then_history_rebuilds(qtbot, mon
     calls.clear()
     w.undo()
     w.redo()
-    assert len(calls) == 2
-    assert v.faces is not faces and v.edges is not edges
+    assert not calls  # Undo/Redo of an unused sketch reuses the same solid display.
+    assert v.mapper.GetInput() is mesh and v.faces is faces and v.edges is edges
+    assert v.faces is faces and v.edges is edges
     v.orient('Front')
     v.set_selection_mode('face')
     v.pick_at(*project(v, (20, 0, 10)))

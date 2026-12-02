@@ -69,7 +69,7 @@ def test_split_recovery_uses_stored_source_point_and_preserves_frame(tmp_path):
     d.undo();d.redo();assert d.features == before
     d.save(tmp_path/'witness.hcad')
     data = json.loads(d.path.read_text())
-    assert data['version'] == 9 and data['format'] == 'hero-cad'
+    assert data['version'] == 19 and data['format'] == 'hero-cad'
     loaded = Document.load(d.path)
     assert loaded.features == d.features and loaded.feature(sid).parameters.attachment == ref
     assert resolution(loaded,ref).state == ResolutionState.RESOLVED
@@ -186,7 +186,7 @@ def test_missing_root_and_multiple_plausible_descendants_are_diagnostic():
 
 
 def test_new_body_semantic_faces_seed_the_same_ancestry_system():
-    d=Document();sid=d.add_sketch('XY')
+    d=Document(BoxParameters());sid=d.add_sketch('XY')
     r=Rectangle(0,0,20,15);d.add_entity(sid,r)
     body=d.add_extrusion(sid,r.id,distance=7)
     ref=FaceReference(body,'end')

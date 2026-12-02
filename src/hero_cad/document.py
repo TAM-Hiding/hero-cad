@@ -4,11 +4,12 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from hero_cad.perf import timed, timing
 from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, SurfaceReference, ProfileReference, Feature, FeatureError, FeatureStatus
 from hero_cad.geometry import make_box, make_sketch, compound
 from hero_cad.profiles import extrude_region, resolve_region, regions, legacy_regions, ProfileError
 from hero_cad.persistence import deserialize, require_document_extension, serialize
-from hero_cad.sketch import Arc, Circle, Line, PLANES, SketchParameters
+from hero_cad.sketch import Arc, Circle, Line, Rectangle, Slot, PLANES, SketchParameters
 from hero_cad.booleans import combine, through_distance, OperationError
 from hero_cad.attachments import AttachmentError, resolve_attachment, resolve_offset_support, identify_face
 from hero_cad.face_history import primitive_lineage, evaluated_faces
@@ -49,7 +50,7 @@ class Document:
         self.__dict__ = {**self.__dict__, **{name: getattr(candidate, name) for name in self._evaluation_fields}}
 
     def __init__(self, parameters=None, *, features=None):
-        self.features = tuple(features) if features is not None else (Feature('box', parameters or BoxParameters()),)
+        self.features = tuple(features) if features is not None else ((Feature('box',parameters),) if parameters is not None else ())
         self.shape, self.sketch_shapes, self.statuses, self.solid_shapes = self._regenerate(self.features)
         self.features = self._regenerated_features
         self.last_failure = None
@@ -59,7 +60,55 @@ class Document:
 
     @property
     def parameters(self):
-        return next(f.parameters for f in self.features if f.type == 'box')
+        return next((f.parameters for f in self.features if f.type == 'box'),BoxParameters())
+
+    def body_identity(self, identifier):
+        from hero_cad.bodies import body_owners
+        if getattr(self,'_body_owner_features',None) is not self.features:
+            self._body_owners = body_owners(self.features)
+            self._body_owner_features = self.features
+        if identifier not in self._body_owners:
+            raise ValueError('Expected a solid feature')
+        return self._body_owners[identifier]
+
+    def body_name(self, identifier):
+        owner = self.feature(self.body_identity(identifier))
+        return owner.body_name or ('Box ' if owner.type == 'box' else 'Body ')+owner.id[:8]
+
+    def body_visible(self, identifier):
+        return self.feature(self.body_identity(identifier)).body_visible
+
+    @property
+    def visible_body_ids(self):
+        return frozenset(i for i in self.active_body_ids if self.body_visible(i))
+
+    def set_body_name(self, identifier, name):
+        if not isinstance(name,str):
+            raise ValueError('Body name must be text')
+        feature = self.feature(self.body_identity(identifier))
+        self.replace_feature(replace(feature,body_name=name.strip()))
+
+    def set_body_visibility(self, identifiers, visible):
+        if type(visible) is not bool:
+            raise ValueError('Visibility must be boolean')
+        if isinstance(identifiers,str):
+            identifiers = (identifiers,)
+        owners = {self.body_identity(i) for i in identifiers}
+        self.set_features(tuple(replace(f,body_visible=visible,
+                                      body_name=self.body_name(f.id) if f.type == 'box' and f.body_name is None else f.body_name)
+                                if f.id in owners else f for f in self.features))
+
+    def next_body_name(self, prefix='Body'):
+        names = {f.body_name for f in self.features}
+        index = 1
+        while f'{prefix} {index}' in names:
+            index += 1
+        return f'{prefix} {index}'
+
+    def add_box(self, parameters=None):
+        feature = Feature('box',parameters or BoxParameters(),body_name=self.next_body_name('Box'))
+        self.set_features(self.features+(feature,))
+        return feature.id
 
     @property
     def sketches(self):
@@ -80,15 +129,14 @@ class Document:
     def feature(self, identifier):
         return next(f for f in self.features if f.id == identifier)
 
+    @timed('document.regenerate')
     def _regenerate(self, features, *, restoring=False):
-        if not 1 <= len(features) <= 1000:
-            raise FeatureError('document', 'Expected 1–1000 features')
+        if not 0 <= len(features) <= 1000:
+            raise FeatureError('document', 'Expected 0–1000 features')
         origin_frames = {f'plane:{name}': frame for name, frame in PLANES.items()}
         known = set(origin_frames)
         plane_frames, plane_centers = {}, {}
         statuses, sketch_shapes, solids, definitions = {}, {}, {}, {}
-        if sum(f.type == 'box' for f in features) != 1:
-            raise FeatureError('document', 'Exactly one box is supported in this milestone')
         entity_ids, active = set(), set()
         # Restored snapshots may contain failed features deleted from the current
         # model. They are accepted history, not newly requested operations.
@@ -96,6 +144,13 @@ class Document:
         face_maps, lineages, resolved, source_faces = {}, {}, [], {}
         inputs = {f.id: f for f in features}
         split_outputs = {}
+        previous = {f.id:f for f in getattr(self,'features',())} if hasattr(self,'statuses') else {}
+        changed = set()
+        from hero_cad.bodies import body_owners
+        owners = body_owners(features)
+        for row in features:
+            if (row.body_name is not None or not row.body_visible) and owners.get(row.id) != row.id:
+                raise FeatureError(row.id,'Body metadata must belong to its logical creation feature')
 
         def face_options(reference, previous_frame):
             parent = definitions[reference.parent_id]
@@ -105,67 +160,73 @@ class Document:
 
         for feature in features:
             try:
-                if feature.id in known:
-                    raise ValueError('Duplicate feature identifier')
-                if any(ref not in known for ref in feature.references):
-                    raise ValueError('Missing, cyclic or forward feature dependency')
-                if feature.type == 'sketch':
-                    p = feature.parameters
-                    if p.attachment:
-                        if feature.references != (p.attachment.parent_id,):
-                            raise ValueError('Face sketch must reference exactly its parent feature')
-                        if definitions[p.attachment.parent_id].type not in SOLID_TYPES:
-                            raise ValueError('Attachment parent must be a solid feature')
-                    elif p.plane_id:
-                        if feature.references != (p.plane_id,) or definitions[p.plane_id].type != 'offset_plane':
-                            raise ValueError('Sketch must reference its construction plane')
-                    elif 'plane:' + p.plane not in feature.references:
-                        raise ValueError('Sketch must reference its origin plane')
-                    for entity in p.entities:
-                        if entity.id in entity_ids or entity.id in known:
-                            raise ValueError('Duplicate entity identifier')
-                        entity_ids.add(entity.id)
-                if feature.type == 'offset_plane':
-                    p = feature.parameters
-                    if feature.references != (p.parent_id,):
-                        raise ValueError('Offset plane must reference exactly its support')
-                    parent = definitions.get(p.parent_id)
-                    if isinstance(p.reference, str):
-                        if p.parent_id not in origin_frames and (parent is None or parent.type != 'offset_plane'):
-                            raise ValueError('Offset plane requires an earlier plane')
-                    elif parent is None or parent.type not in SOLID_TYPES:
-                        raise ValueError('Offset plane face support must be an earlier solid feature')
-                if feature.type == 'extrude':
-                    expected = feature.parameters.dependencies
-                    if feature.references != expected:
-                        raise ValueError('Extrusion must reference its source sketch and explicit target')
-                    source = definitions.get(feature.parameters.sketch_id)
-                    if source is None or source.type != 'sketch':
-                        raise ValueError('Extrusion source must be an earlier sketch')
-                if feature.type == 'boolean':
-                    p = feature.parameters
-                    if feature.references != (p.target_id, *p.tool_ids):
-                        raise ValueError('Boolean references must match target and tools')
-                if feature.type == 'chamfer' and feature.references != (feature.parameters.target_id,):
-                    raise ValueError('Chamfer must reference exactly its target body')
-                if feature.type in ('revolve','split'):
-                    p = feature.parameters
-                    if feature.references != p.dependencies or definitions[p.sketch_id].type != 'sketch':
-                        raise ValueError('Operation must reference its earlier source sketch and target')
-                if feature.type == 'shell' and feature.references != (feature.parameters.target_id,):
-                    raise ValueError('Shell must reference exactly its target body')
-                if feature.type == 'split_part':
-                    p = feature.parameters
-                    if feature.references != (p.split_id,) or definitions[p.split_id].type != 'split':
-                        raise ValueError('Split second part requires its originating split')
-                    if sum(f.type == 'split_part' and f.parameters.split_id == p.split_id for f in features) != 1:
-                        raise ValueError('A split must have exactly one second output')
-                if feature.type == 'split' and sum(f.type == 'split_part' and f.parameters.split_id == feature.id for f in features) != 1:
-                    raise ValueError('A split must retain both output bodies')
-                targets = ((feature.parameters.target_id, *feature.parameters.tool_ids) if feature.type == 'boolean'
-                           else (feature.parameters.target_id,) if feature.type in ('extrude','chamfer','revolve','shell','split') and feature.parameters.target_id else ())
-                if any(definitions[t].type not in SOLID_TYPES for t in targets):
-                    raise ValueError('Operation inputs must be earlier solid features')
+                with timing('document.dependencies',kind=feature.type):
+                    if feature.id in known:
+                        raise ValueError('Duplicate feature identifier')
+                    if any(ref not in known for ref in feature.references):
+                        raise ValueError('Missing, cyclic or forward feature dependency')
+                    if feature.type == 'sketch':
+                        p = feature.parameters
+                        if p.attachment:
+                            if feature.references != (p.attachment.parent_id,):
+                                raise ValueError('Face sketch must reference exactly its parent feature')
+                            if definitions[p.attachment.parent_id].type not in SOLID_TYPES:
+                                raise ValueError('Attachment parent must be a solid feature')
+                        elif p.plane_id:
+                            if feature.references != (p.plane_id,) or definitions[p.plane_id].type != 'offset_plane':
+                                raise ValueError('Sketch must reference its construction plane')
+                        elif 'plane:' + p.plane not in feature.references:
+                            raise ValueError('Sketch must reference its origin plane')
+                        for entity in p.entities:
+                            if entity.id in entity_ids or entity.id in known:
+                                raise ValueError('Duplicate entity identifier')
+                            entity_ids.add(entity.id)
+                    if feature.type == 'offset_plane':
+                        p = feature.parameters
+                        if feature.references != (p.parent_id,):
+                            raise ValueError('Offset plane must reference exactly its support')
+                        parent = definitions.get(p.parent_id)
+                        if isinstance(p.reference, str):
+                            if p.parent_id not in origin_frames and (parent is None or parent.type != 'offset_plane'):
+                                raise ValueError('Offset plane requires an earlier plane')
+                        elif parent is None or parent.type not in SOLID_TYPES:
+                            raise ValueError('Offset plane face support must be an earlier solid feature')
+                    if feature.type == 'extrude':
+                        expected = feature.parameters.dependencies
+                        if feature.references != expected:
+                            raise ValueError('Extrusion must reference its source sketch and explicit target')
+                        source = definitions.get(feature.parameters.sketch_id)
+                        if source is None or source.type != 'sketch':
+                            raise ValueError('Extrusion source must be an earlier sketch')
+                    if feature.type == 'boolean':
+                        p = feature.parameters
+                        if feature.references != (p.target_id, *p.tool_ids):
+                            raise ValueError('Boolean references must match target and tools')
+                    if feature.type == 'chamfer' and feature.references != (feature.parameters.target_id,):
+                        raise ValueError('Chamfer must reference exactly its target body')
+                    if feature.type in ('revolve','split'):
+                        p = feature.parameters
+                        if feature.references != p.dependencies or definitions[p.sketch_id].type != 'sketch':
+                            raise ValueError('Operation must reference its earlier source sketch and target')
+                    if feature.type == 'shell' and feature.references != (feature.parameters.target_id,):
+                        raise ValueError('Shell must reference exactly its target body')
+                    if feature.type == 'split_part':
+                        p = feature.parameters
+                        if feature.references != (p.split_id,) or definitions[p.split_id].type != 'split':
+                            raise ValueError('Split second part requires its originating split')
+                        if sum(f.type == 'split_part' and f.parameters.split_id == p.split_id for f in features) != 1:
+                            raise ValueError('A split must have exactly one second output')
+                    if feature.type == 'split' and sum(f.type == 'split_part' and f.parameters.split_id == feature.id for f in features) != 1:
+                        raise ValueError('A split must retain both output bodies')
+                    targets = ((feature.parameters.target_id, *feature.parameters.tool_ids) if feature.type == 'boolean'
+                               else (feature.parameters.target_id,) if feature.type in ('extrude','chamfer','revolve','shell','split') and feature.parameters.target_id else ())
+                    if any(definitions[t].type not in SOLID_TYPES for t in targets):
+                        raise ValueError('Operation inputs must be earlier solid features')
+                    reusable = (previous.get(feature.id) == feature
+                                and feature.id in getattr(self,'statuses',{}) and self.statuses[feature.id].valid
+                                and not changed.intersection(feature.references))
+                    if not reusable:
+                        changed.add(feature.id)
                 blocked = next((ref for ref in feature.references if ref in statuses and not statuses[ref].valid), None)
                 if blocked:
                     if (existing is not None and (feature.type == 'chamfer' or
@@ -175,130 +236,152 @@ class Document:
                     statuses[feature.id] = FeatureStatus(False, f'Unresolved dependency {blocked}: {statuses[blocked].error}', blocked_by=blocked)
                 else:
                     try:
-                        if feature.type == 'box':
-                            solids[feature.id], face_maps[feature.id] = make_box(**asdict(feature.parameters), with_faces=True)
-                            source_faces[feature.id] = face_maps[feature.id]
-                            lineages[feature.id] = primitive_lineage(feature.id, face_maps[feature.id])
-                            active.add(feature.id)
-                        elif feature.type == 'offset_plane':
-                            p = feature.parameters
-                            if isinstance(p.reference, str):
-                                frame = origin_frames.get(p.reference) or plane_frames[p.reference]
-                                center = plane_centers.get(p.reference, frame.origin)
+                        if feature.type == 'extrude' and feature.parameters.extent == 'to_face' and feature.parameters.termination.parent_id not in active:
+                            raise OperationError('To Face requires a current termination body')
+                        if reusable:
+                            if feature.type == 'sketch':
+                                sketch_shapes[feature.id] = self.sketch_shapes[feature.id]
+                            elif feature.type == 'offset_plane':
+                                plane_frames[feature.id] = self.plane_frames[feature.id]
+                                plane_centers[feature.id] = self.plane_centers[feature.id]
                             else:
-                                previous = None if p.outward else p.support_frame
-                                frame, center = resolve_offset_support(
-                                    p.reference, face_maps, definitions, outward=p.outward,
-                                    **face_options(p.reference, previous))
-                                feature = replace(feature, parameters=replace(p, support_frame=frame))
-                            frame = p.offset_frame(frame)
-                            plane_frames[feature.id] = frame
-                            plane_centers[feature.id] = frame.to_world(frame.to_local(center))
-                        elif feature.type == 'sketch':
-                            p = feature.parameters
-                            if p.attachment:
-                                frame = resolve_attachment(p.attachment, face_maps, definitions,
-                                                           **face_options(p.attachment, p.attached_frame))
-                                feature = replace(feature, parameters=replace(p, attached_frame=frame))
-                            elif p.plane_id:
-                                feature = replace(feature, parameters=replace(p, attached_frame=plane_frames[p.plane_id]))
-                            sketch_shapes[feature.id] = make_sketch(feature.parameters)
+                                if any(t not in active for t in targets):
+                                    raise OperationError('Target/tool is not a current resulting body')
+                                solids[feature.id] = self.solid_shapes[feature.id]
+                                face_maps[feature.id] = self.face_maps[feature.id]
+                                lineages[feature.id] = self.face_lineages[feature.id]
+                                if feature.id in self.source_faces:
+                                    source_faces[feature.id] = self.source_faces[feature.id]
+                                if feature.type == 'split':
+                                    other = next(f.id for f in self.features if f.type == 'split_part' and f.parameters.split_id == feature.id)
+                                    split_outputs[feature.id] = (self.solid_shapes[feature.id],self.solid_shapes[other])
+                                active.difference_update(targets)
+                                active.add(feature.id)
                         else:
-                            if any(t not in active for t in targets):
-                                raise OperationError('Target/tool is not a current resulting body')
-                            if feature.type == 'boolean':
-                                result, lineage = combine(feature.parameters.operation, solids[targets[0]],
-                                                          [solids[t] for t in targets[1:]],
-                                                          lineages=[lineages[t] for t in targets])
-                                faces = evaluated_faces(lineage)
-                            elif feature.type == 'chamfer':
-                                result, lineage, sources = make_chamfer(feature.parameters, solids[targets[0]],
-                                                                       lineages[targets[0]], feature.id)
-                                source_faces[feature.id] = sources
-                                faces = evaluated_faces(lineage)
-                                faces.update(sources)
-                            elif feature.type in ('revolve','shell','split','split_part'):
-                                from hero_cad.housing_geometry import revolve, shell, split_by_profile
+                            if feature.type == 'box':
+                                solids[feature.id], face_maps[feature.id] = make_box(**asdict(feature.parameters), with_faces=True)
+                                source_faces[feature.id] = face_maps[feature.id]
+                                lineages[feature.id] = primitive_lineage(feature.id, face_maps[feature.id])
+                                active.add(feature.id)
+                            elif feature.type == 'offset_plane':
                                 p = feature.parameters
-                                if feature.type == 'shell':
-                                    removed = tuple(resolve_surface(r,solids) for r in p.removed_faces)
-                                    result = shell(solids[p.target_id],p.thickness,removed)
-                                elif feature.type == 'split_part':
-                                    result = split_outputs[p.split_id][1]
+                                if isinstance(p.reference, str):
+                                    frame = origin_frames.get(p.reference) or plane_frames[p.reference]
+                                    center = plane_centers.get(p.reference, frame.origin)
                                 else:
-                                    source = definitions[p.sketch_id]
-                                    profile = resolve_region(source.parameters,p.profile.outer_id,p.profile.hole_ids,
-                                                             region_sources=p.profile.region_sources)
-                                    if feature.type == 'revolve':
-                                        axis = next((e for e in source.parameters.entities if e.id == p.axis_id and type(e) is Line),None)
-                                        if axis is None:
-                                            raise OperationError('Revolve axis line is missing; restore it or select another axis')
-                                        frame = source.parameters.frame
-                                        origin = frame.to_world(axis.points[0])
-                                        end = frame.to_world(axis.points[1])
-                                        direction = tuple(b-a for a,b in zip(origin,end))
-                                        result = revolve(profile.face,origin,direction,p.angle)
-                                        if p.operation != 'new':
-                                            result = combine(p.operation,solids[p.target_id],[result])
-                                    else:
-                                        direction = tuple(p.direction*n for n in source.parameters.frame.normal)
-                                        outputs = split_by_profile(solids[p.target_id],profile.face,direction,p.distance,p.through)
-                                        split_outputs[feature.id] = outputs
-                                        result = outputs[0]
-                                faces,lineage = housing_faces(feature.id,result)
-                                source_faces[feature.id] = housing_sources(feature.id,result)
-                            else:
+                                    previous_support_frame = None if p.outward else p.support_frame
+                                    frame, center = resolve_offset_support(
+                                        p.reference, face_maps, definitions, outward=p.outward,
+                                        **face_options(p.reference, previous_support_frame))
+                                    feature = replace(feature, parameters=replace(p, support_frame=frame))
+                                frame = p.offset_frame(frame)
+                                plane_frames[feature.id] = frame
+                                plane_centers[feature.id] = frame.to_world(frame.to_local(center))
+                            elif feature.type == 'sketch':
                                 p = feature.parameters
-                                if p.extent == 'through_all':
-                                    p = replace(p, distance=through_distance(source.parameters.frame, solids[p.target_id], p.direction))
-                                has_cells = any(ref.region_sources for ref in p.profiles)
-                                if p.additional_profiles and p.operation in ('new', 'intersect') and not has_cells:
-                                    raise OperationError('Multiple profiles support Cut or Join only; New Body requires one connected solid and Intersect requires one profile')
-                                try:
-                                    legacy = legacy_regions(source.parameters) if p.additional_profiles and any(
-                                        not ref.region_sources for ref in p.profiles) else None
-                                except ValueError as error:
-                                    if any(ref.line_ids or ref.region_sources for ref in p.profiles):
-                                        raise ProfileError(f'Unresolved profile: {error}') from error
-                                    raise
-                                tools, tool_lineages, sources = [], [], {}
-                                for ref in p.profiles:
-                                    tool_parameters = replace(p, outer_id=ref.outer_id, hole_ids=ref.hole_ids,
-                                                              line_ids=ref.line_ids, additional_profiles=(),
-                                                              region_sources=ref.region_sources)
-                                    if p.extent == 'to_face':
-                                        from hero_cad.housing_geometry import extrude_to_face
-                                        if p.termination.parent_id not in active:
-                                            raise OperationError('To Face requires a current termination body')
-                                        termination = resolve_surface(p.termination,solids)
-                                        region = resolve_region(source.parameters,ref.outer_id,ref.hole_ids,
-                                                                region_sources=ref.region_sources)
-                                        tool = extrude_to_face(region.face,tuple(p.direction*n for n in source.parameters.frame.normal),termination)
-                                        tool_faces,_ = housing_faces(feature.id,tool)
+                                if p.attachment:
+                                    frame = resolve_attachment(p.attachment, face_maps, definitions,
+                                                               **face_options(p.attachment, p.attached_frame))
+                                    feature = replace(feature, parameters=replace(p, attached_frame=frame))
+                                elif p.plane_id:
+                                    feature = replace(feature, parameters=replace(p, attached_frame=plane_frames[p.plane_id]))
+                                sketch_shapes[feature.id] = make_sketch(feature.parameters)
+                            else:
+                                if any(t not in active for t in targets):
+                                    raise OperationError('Target/tool is not a current resulting body')
+                                if feature.type == 'boolean':
+                                    result, lineage = combine(feature.parameters.operation, solids[targets[0]],
+                                                              [solids[t] for t in targets[1:]],
+                                                              lineages=[lineages[t] for t in targets])
+                                    faces = evaluated_faces(lineage)
+                                elif feature.type == 'chamfer':
+                                    result, lineage, sources = make_chamfer(feature.parameters, solids[targets[0]],
+                                                                           lineages[targets[0]], feature.id)
+                                    source_faces[feature.id] = sources
+                                    faces = evaluated_faces(lineage)
+                                    faces.update(sources)
+                                elif feature.type in ('revolve','shell','split','split_part'):
+                                    from hero_cad.housing_geometry import revolve, shell, split_by_profile
+                                    p = feature.parameters
+                                    if feature.type == 'shell':
+                                        removed = tuple(resolve_surface(r,solids) for r in p.removed_faces)
+                                        result = shell(solids[p.target_id],p.thickness,removed)
+                                    elif feature.type == 'split_part':
+                                        result = split_outputs[p.split_id][1]
                                     else:
-                                        tool, tool_faces = extrude_region(
-                                            source.parameters, tool_parameters, with_faces=True,
-                                            available=None if ref.region_sources else legacy)
-                                    if p.additional_profiles and p.extent != 'to_face':
-                                        tool_faces = {(face, ref.outer_id if face in ('start', 'end') else boundary, segment): shape
-                                                      for (face, boundary, segment), shape in tool_faces.items()}
-                                    sources.update(tool_faces)
-                                    tools.append(tool)
-                                    tool_lineages.append(primitive_lineage(feature.id, tool_faces))
-                                source_faces[feature.id] = sources
-                                result, faces, lineage = tools[0], sources, tool_lineages[0]
-                                if p.additional_profiles and p.operation in ('new', 'intersect'):
-                                    result, lineage = combine('join', tools[0], tools[1:], lineages=tool_lineages)
-                                    tools, tool_lineages = [result], [lineage]
-                                    faces = evaluated_faces(lineage)
-                                if p.operation != 'new':
-                                    result, lineage = combine(p.operation, solids[p.target_id], tools,
-                                                              lineages=[lineages[p.target_id], *tool_lineages])
-                                    faces = evaluated_faces(lineage)
-                            solids[feature.id], face_maps[feature.id] = result, faces
-                            lineages[feature.id] = lineage
-                            active.difference_update(targets)
-                            active.add(feature.id)
+                                        source = definitions[p.sketch_id]
+                                        profile = resolve_region(source.parameters,p.profile.outer_id,p.profile.hole_ids,
+                                                                 region_sources=p.profile.region_sources)
+                                        if feature.type == 'revolve':
+                                            axis = next((e for e in source.parameters.entities if e.id == p.axis_id and type(e) is Line),None)
+                                            if axis is None:
+                                                raise OperationError('Revolve axis line is missing; restore it or select another axis')
+                                            frame = source.parameters.frame
+                                            origin = frame.to_world(axis.points[0])
+                                            end = frame.to_world(axis.points[1])
+                                            direction = tuple(b-a for a,b in zip(origin,end))
+                                            result = revolve(profile.face,origin,direction,p.angle)
+                                            if p.operation != 'new':
+                                                result = combine(p.operation,solids[p.target_id],[result])
+                                        else:
+                                            direction = tuple(p.direction*n for n in source.parameters.frame.normal)
+                                            outputs = split_by_profile(solids[p.target_id],profile.face,direction,p.distance,p.through)
+                                            split_outputs[feature.id] = outputs
+                                            result = outputs[0]
+                                    faces,lineage = housing_faces(feature.id,result)
+                                    source_faces[feature.id] = housing_sources(feature.id,result)
+                                else:
+                                    p = feature.parameters
+                                    if p.extent == 'through_all':
+                                        p = replace(p, distance=through_distance(source.parameters.frame, solids[p.target_id], p.direction))
+                                    has_cells = any(ref.region_sources for ref in p.profiles)
+                                    if p.additional_profiles and p.operation in ('new', 'intersect') and not has_cells:
+                                        raise OperationError('Multiple profiles support Cut or Join only; New Body requires one connected solid and Intersect requires one profile')
+                                    try:
+                                        legacy = legacy_regions(source.parameters) if p.additional_profiles and any(
+                                            not ref.region_sources for ref in p.profiles) else None
+                                    except ValueError as error:
+                                        if any(ref.line_ids or ref.region_sources for ref in p.profiles):
+                                            raise ProfileError(f'Unresolved profile: {error}') from error
+                                        raise
+                                    tools, tool_lineages, sources = [], [], {}
+                                    for ref in p.profiles:
+                                        tool_parameters = replace(p, outer_id=ref.outer_id, hole_ids=ref.hole_ids,
+                                                                  line_ids=ref.line_ids, additional_profiles=(),
+                                                                  region_sources=ref.region_sources)
+                                        if p.extent == 'to_face':
+                                            from hero_cad.housing_geometry import extrude_to_face
+                                            if p.termination.parent_id not in active:
+                                                raise OperationError('To Face requires a current termination body')
+                                            termination = resolve_surface(p.termination,solids)
+                                            region = resolve_region(source.parameters,ref.outer_id,ref.hole_ids,
+                                                                    region_sources=ref.region_sources)
+                                            tool = extrude_to_face(region.face,tuple(p.direction*n for n in source.parameters.frame.normal),termination)
+                                            tool_faces,_ = housing_faces(feature.id,tool)
+                                        else:
+                                            tool, tool_faces = extrude_region(
+                                                source.parameters, tool_parameters, with_faces=True,
+                                                available=None if ref.region_sources else legacy)
+                                        if p.additional_profiles and p.extent != 'to_face':
+                                            tool_faces = {(face, ref.outer_id if face in ('start', 'end') else boundary, segment): shape
+                                                          for (face, boundary, segment), shape in tool_faces.items()}
+                                        sources.update(tool_faces)
+                                        tools.append(tool)
+                                        tool_lineages.append(primitive_lineage(feature.id, tool_faces))
+                                    source_faces[feature.id] = sources
+                                    result, faces, lineage = tools[0], sources, tool_lineages[0]
+                                    if p.additional_profiles and p.operation in ('new', 'intersect'):
+                                        result, lineage = combine('join', tools[0], tools[1:], lineages=tool_lineages)
+                                        tools, tool_lineages = [result], [lineage]
+                                        faces = evaluated_faces(lineage)
+                                    if p.operation != 'new':
+                                        result, lineage = combine(p.operation, solids[p.target_id], tools,
+                                                                  lineages=[lineages[p.target_id], *tool_lineages])
+                                        faces = evaluated_faces(lineage)
+                                solids[feature.id], face_maps[feature.id] = result, faces
+                                lineages[feature.id] = lineage
+                                active.difference_update(targets)
+                                active.add(feature.id)
                         referenced = (feature.type in ('chamfer', 'offset_plane')
                                       or feature.type == 'sketch' and (feature.parameters.attachment or feature.parameters.plane_id))
                         statuses[feature.id] = FeatureStatus(True, reference_state='resolved' if referenced else None)
@@ -326,7 +409,11 @@ class Document:
         # Construct the final display-independent compound before publishing any
         # candidate cache. A failure must preserve the entire previous model.
         try:
-            shape = compound(solids[i] for i in solids if i in active)
+            if (active == getattr(self,'active_body_ids',None)
+                    and all(solids[i] is self.solid_shapes.get(i) for i in active)):
+                shape = self.shape
+            else:
+                shape = compound(solids[i] for i in solids if i in active)
         except Exception as error:
             raise FeatureError('document', str(error)) from error
         self.active_body_ids = frozenset(active)
@@ -368,12 +455,26 @@ class Document:
             raise FeatureError(new.id, str(error)) from error
         return {**self.sketch_shapes, new.id: shape}
 
+    @timed('document.edit')
     def set_features(self, features):
         features = tuple(features)
+        from hero_cad.bodies import body_owners
+        old_owners,new_owners = body_owners(self.features),body_owners(features)
+        normalized=[]
+        for f in features:
+            if f.id in old_owners and f.id in new_owners and (old_owners[f.id] == f.id) != (new_owners[f.id] == f.id):
+                if new_owners[f.id] != f.id:
+                    f=replace(f,body_name=None,body_visible=True)
+                elif f.body_name is None:
+                    f=replace(f,body_name=self.next_body_name(),body_visible=True)
+            if (f.body_name is not None or not f.body_visible) and new_owners.get(f.id) != f.id:
+                raise FeatureError(f.id,'Body metadata must belong to its logical creation feature')
+            normalized.append(f)
+        features=tuple(normalized)
         if features == self.features:
             return
-        presentation_only = tuple(replace(f, sketch_visible=True, plane_visible=True) for f in features) == tuple(
-            replace(f, sketch_visible=True, plane_visible=True) for f in self.features)
+        presentation_only = tuple(replace(f, sketch_visible=True, plane_visible=True,body_name=None,body_visible=True) for f in features) == tuple(
+            replace(f, sketch_visible=True, plane_visible=True,body_name=None,body_visible=True) for f in self.features)
         try:
             if presentation_only:
                 shape, sketch_shapes, statuses, solids = self.shape, self.sketch_shapes, self.statuses, self.solid_shapes
@@ -444,6 +545,8 @@ class Document:
         return feature.id
 
     def set_box(self, parameters):
+        if not any(f.type == 'box' for f in self.features):
+            return self.add_box(parameters)
         box = next(f for f in self.features if f.type == 'box')
         self.replace_feature(replace(box, parameters=parameters))
 
@@ -500,9 +603,9 @@ class Document:
     def toggle_construction(self, sketch_id, identifiers):
         feature = self.feature(sketch_id)
         selected = set(identifiers)
-        compatible = {e.id for e in feature.parameters.entities if isinstance(e, (Line, Circle, Arc))}
+        compatible = {e.id for e in feature.parameters.entities if isinstance(e, (Line, Circle, Arc, Rectangle, Slot))}
         if not selected or not selected <= compatible:
-            raise ValueError('Select sketch lines or circles')
+            raise ValueError('Select compatible sketch entities')
         entities = tuple(replace(e, construction=not e.construction) if e.id in selected else e
                          for e in feature.parameters.entities)
         self.replace_feature(replace(feature, parameters=replace(feature.parameters, entities=entities)))
@@ -512,7 +615,7 @@ class Document:
         self.replace_feature(replace(feature,parameters=replace(feature.parameters,entities=feature.parameters.entities+tuple(entities))))
 
     def surface_targets(self):
-        return tuple((reference,face,feature.type+' '+feature.id[:8]+' · '+label)
+        return tuple((reference,face,self.body_name(feature.id)+' · '+label)
                      for feature in self.features if feature.id in self.active_body_ids
                      for reference,face,label in surface_targets(feature.id,self.solid_shapes[feature.id]))
 
@@ -524,7 +627,7 @@ class Document:
 
     def add_revolve(self, sketch_id, profile, axis_id, angle=360, operation='new', target_id=None):
         p = RevolveParameters(sketch_id,profile,axis_id,angle,operation,target_id)
-        f = Feature('revolve',p,p.dependencies)
+        f = Feature('revolve',p,p.dependencies,body_name=self.next_body_name() if p.operation == 'new' else None)
         self.set_features(self.features+(f,))
         return f.id
 
@@ -537,7 +640,7 @@ class Document:
     def add_split(self, target_id, sketch_id, profile, distance, direction=1, through=False):
         p = SplitParameters(target_id,sketch_id,profile,distance,direction,through)
         f = Feature('split',p,p.dependencies)
-        other = Feature('split_part',SplitPartParameters(f.id),(f.id,))
+        other = Feature('split_part',SplitPartParameters(f.id),(f.id,),body_name=self.next_body_name())
         self.set_features(self.features+(f,other))
         return f.id,other.id
 
@@ -549,7 +652,7 @@ class Document:
         p = ExtrudeParameters(sketch_id, refs[0].outer_id, refs[0].hole_ids, distance,
                               line_ids=refs[0].line_ids, additional_profiles=refs[1:],
                               region_sources=refs[0].region_sources, **options)
-        feature = Feature('extrude', p, p.dependencies)
+        feature = Feature('extrude', p, p.dependencies,body_name=self.next_body_name() if p.operation == 'new' else None)
         self.set_features(self.features + (feature,))
         return feature.id
 
@@ -558,7 +661,7 @@ class Document:
         parameters = ExtrudeParameters(sketch_id, outer_id, tuple(sorted(hole_ids)), distance,
                                        operation, target_id, extent, direction)
         refs = (sketch_id,) + ((target_id,) if target_id else ())
-        feature = Feature('extrude', parameters, refs)
+        feature = Feature('extrude', parameters, refs,body_name=self.next_body_name() if parameters.operation == 'new' else None)
         try:
             source = next((f for f in self.features if f.id == sketch_id and f.type == 'sketch'), None)
             if source is None:
@@ -629,8 +732,6 @@ class Document:
         known = {f.id: f for f in self.features}
         if feature_ids - known.keys():
             raise ValueError('Unknown feature to delete')
-        if any(known[i].type == 'box' for i in feature_ids):
-            raise ValueError('The base box cannot be deleted in this milestone')
         for sketch_id, entity_id in entity_keys:
             if sketch_id not in known or known[sketch_id].type != 'sketch' or not any(
                     e.id == entity_id for e in known[sketch_id].parameters.entities):
@@ -665,7 +766,12 @@ class Document:
             return
         features = source[-1]
         try:
-            shape, sketch_shapes, statuses, solids = self._regenerate(features, restoring=True)
+            geometry = lambda rows: tuple(replace(f,sketch_visible=True,plane_visible=True,body_name=None,body_visible=True) for f in rows)
+            if geometry(features) == geometry(self.features):
+                shape,sketch_shapes,statuses,solids = self.shape,self.sketch_shapes,self.statuses,self.solid_shapes
+                self._regenerated_features = features
+            else:
+                shape, sketch_shapes, statuses, solids = self._regenerate(features, restoring=True)
         except FeatureError as error:
             self.last_failure = error
             raise
@@ -675,6 +781,7 @@ class Document:
         self.solid_shapes = solids
         self.last_failure = None
 
+    @timed('document.save')
     def save(self, path):
         """Replace only after a complete, flushed file exists in the same directory."""
         path = Path(path).expanduser().absolute()

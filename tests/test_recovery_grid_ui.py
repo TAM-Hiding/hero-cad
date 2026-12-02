@@ -1,3 +1,4 @@
+from hero_cad.document import Document
 import pytest
 from PySide6.QtCore import Qt, QSettings
 from hero_cad.ui.main_window import MainWindow
@@ -140,12 +141,12 @@ def test_grid_appearance_labels_and_snapping_unchanged(qtbot,plane):
 
 def test_grid_preferences_persist_without_document_changes(qtbot,tmp_path):
     path=str(tmp_path/'saved.ini')
-    w=MainWindow(settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(w)
+    w=MainWindow(document=Document(BoxParameters()),settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(w)
     w.grid_color.setCurrentText('Purple')
     w.grid_scale_action.setChecked(True);w.grid_fade_action.setChecked(True)
     settings=QSettings(path,QSettings.IniFormat)
     assert settings.value('grid/v1/color')=='Purple'
-    other=MainWindow(settings=settings);qtbot.addWidget(other)
+    other=MainWindow(document=Document(BoxParameters()),settings=settings);qtbot.addWidget(other)
     assert other.grid_color.currentText()=='Purple'
     assert other.grid_scale_action.isChecked() and other.grid_fade_action.isChecked()
 

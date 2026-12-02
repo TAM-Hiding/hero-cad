@@ -61,6 +61,9 @@ class OperationPanel(QDockWidget):
         self.extent.addItem('To Face','to_face')
         self.termination = QComboBox()
         self.termination.setAccessibleName('Termination face')
+        from hero_cad.ui.body_highlight import bind_target_highlight
+        bind_target_highlight(window,self.target,active=lambda:self.active)
+        bind_target_highlight(window,self.termination,active=lambda:self.active)
         self.direction.addItem('Along sketch normal (+)',1)
         self.direction.addItem('Opposite sketch normal (−)',-1)
         self.distance = DimensionSpinBox()
@@ -134,7 +137,7 @@ class OperationPanel(QDockWidget):
         d = self.window.document
         eligible = set(d.active_body_ids)
         if source and not feature and not self.window.show_base_box.isChecked():
-            eligible = {i for i in eligible if d.feature(i).type != 'box'}
+            eligible = {i for i in eligible if not (d.feature(i).type == 'box' and getattr(d.feature(i),'body_name',None) is None)}
         if feature:
             eligible.update(ref for ref in feature.references if d.feature(ref).type != 'sketch')
             prior = {f.id for f in d.features[:d.features.index(feature)]}
@@ -410,10 +413,15 @@ class OperationPanel(QDockWidget):
                 return False
         return self.commit()
 
+    def feature_definition(self, kind, parameters, references):
+        if self.edit_id:
+            return replace(self.window.document.feature(self.edit_id),parameters=parameters,references=references)
+        return Feature(kind,parameters,references,self.feature_id)
+
     def definition(self):
         if self.chamfer_parameters is not None:
             p = replace(self.chamfer_parameters, distance=self.input_distance())
-            return Feature('chamfer', p, (p.target_id,), self.feature_id)
+            return self.feature_definition('chamfer',p,(p.target_id,))
         op,target = self.operation.currentData(),self.target.currentData()
         if op != 'new' and target is None:
             raise ValueError('Select an available target body for this operation.')
@@ -431,12 +439,13 @@ class OperationPanel(QDockWidget):
                                   first.line_ids, references[1:], first.region_sources,
                                   termination=self.termination.currentData() if self.extent.currentData() == 'to_face' else None)
             refs = p.dependencies
-            return Feature('extrude',p,refs,self.feature_id)
+            return self.feature_definition('extrude',p,refs)
         tools = tuple(i for i in self.bodies if i != target)
         p = BooleanParameters(op,target,tools)
-        return Feature('boolean',p,(target,*tools),self.feature_id)
+        return self.feature_definition('boolean',p,(target,*tools))
 
     def preview(self):
+        self.window.clear_body_highlight()
         self.preview_timer.stop()
         if not self.active:
             return False
@@ -458,7 +467,7 @@ class OperationPanel(QDockWidget):
                 raise ValueError(candidate.statuses[feature.id].error)
             # Preview every resulting body; no old opaque target underneath.
             bodies = tuple(i for i in candidate.solid_shapes if i in candidate.active_body_ids
-                           and (self.window.show_base_box.isChecked() or candidate.feature(i).type != 'box'))
+                           and i in self.window.current_visible_body_ids(document=candidate))
             mesh = tessellate(compound(candidate.solid_shapes[i] for i in bodies))
             self.mapper.SetInputData(mesh)
             if self._base_display is None:
@@ -542,6 +551,7 @@ class OperationPanel(QDockWidget):
             w.display_solids()
 
     def cancel(self, *_, restore=True):
+        self.window.clear_body_highlight()
         self.open_timer.stop()
         self.preview_timer.stop()
         self.actor.VisibilityOff()

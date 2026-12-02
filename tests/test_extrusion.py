@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 from math import pi
 import json
@@ -13,7 +14,7 @@ from hero_cad.sketch import Circle, Rectangle, Slot, Line
 
 
 def sketch_document(entities, plane='XY'):
-    d = Document()
+    d = Document(BoxParameters())
     sid = d.add_sketch(plane)
     for entity in entities:
         d.add_entity(sid, entity)
@@ -99,7 +100,7 @@ def test_references_survive_edit_order_regenerate_save_and_history(tmp_path):
     d.replace_feature(replace(feature, parameters=replace(feature.parameters, entities=feature.parameters.entities[::-1])))
     assert volume(d.solid_shapes[eid]) == pytest.approx(expected)
     d.save(tmp_path/'plate.hcad')
-    assert json.loads(d.path.read_text())['version'] == 4
+    assert json.loads(d.path.read_text())['version'] == 19
     loaded = Document.load(d.path)
     assert loaded.features == d.features
     assert volume(loaded.solid_shapes[eid]) == pytest.approx(expected)

@@ -13,6 +13,7 @@ class ToolEvent:
 
 class ConstructionTool:
     def __init__(self):
+        self.construction = False
         self.cancel()
 
     def cancel(self):
@@ -61,7 +62,7 @@ class LineTool(ConstructionTool):
                 self.a = event.point
                 self.stage = 'end'
             else:
-                return self.finish(Line(*self.a, *event.point))
+                return self.finish(Line(*self.a, *event.point, construction=self.construction))
         elif event.phase == 'move' and self.a is not None:
             self.preview = (self.a, event.point)
 
@@ -96,7 +97,8 @@ class RectangleTool(ConstructionTool):
         return point
 
     def rectangle(self, point):
-        rectangle = (diagonal_rectangle(self.a, point) if self.stage == 'diagonal' else edge_rectangle(self.a, self.b, point))
+        rectangle = (diagonal_rectangle(self.a, point, construction=self.construction) if self.stage == 'diagonal'
+                     else edge_rectangle(self.a, self.b, point, construction=self.construction))
         return replace(rectangle, width=self.dimensions.get('Width', rectangle.width), height=self.dimensions.get('Depth', rectangle.height))
 
     def numeric_phase(self):
@@ -152,7 +154,7 @@ class CircleTool(ConstructionTool):
 
     def slot(self, point):
         return Slot(*self.a, self.radius, self.dimensions.get('Center distance', hypot(point[0]-self.a[0], point[1]-self.a[1])),
-                    degrees(atan2(point[1]-self.a[1], point[0]-self.a[0])))
+                    degrees(atan2(point[1]-self.a[1], point[0]-self.a[0])), construction=self.construction)
 
     def numeric_phase(self):
         return 'press' if self.stage == 'center' else 'release'
@@ -175,7 +177,7 @@ class CircleTool(ConstructionTool):
                 return self.finish(self.slot(event.point))
         elif event.phase == 'release' and self.stage in ('radius', 'slot_radius'):
             radius = self.dimensions.get('Radius', hypot(event.point[0]-self.a[0], event.point[1]-self.a[1]))
-            circle = Circle(*self.a, radius)
+            circle = Circle(*self.a, radius, construction=self.construction)
             if self.stage == 'radius':
                 return self.finish(circle)
             self.radius = radius
@@ -185,7 +187,8 @@ class CircleTool(ConstructionTool):
         elif event.phase == 'move' and self.stage != 'start':
             try:
                 entity = (self.slot(event.point) if self.stage == 'center'
-                          else Circle(*self.a, self.dimensions.get('Radius', hypot(event.point[0]-self.a[0], event.point[1]-self.a[1]))))
+                          else Circle(*self.a, self.dimensions.get('Radius', hypot(event.point[0]-self.a[0], event.point[1]-self.a[1])),
+                                      construction=self.construction))
                 self.preview = entity.points
                 self.preview_entity = entity
             except ValueError:
@@ -200,6 +203,7 @@ class ToolController:
     Navigation is routed separately and never generates construction events.
     """
     def __init__(self):
+        self.construction = False
         self.set_tool('select')
 
     def set_tool(self, name):
@@ -209,6 +213,8 @@ class ToolController:
             raise ValueError('Unknown tool')
         self.name = name
         self.tool = factory[name]() if factory[name] else None
+        if self.tool:
+            self.tool.construction = self.construction
         self.error = None
 
     @property
@@ -227,6 +233,7 @@ class ToolController:
             return
         if self.tool:
             try:
+                self.tool.construction = self.construction
                 self.tool.last_point = event.point
                 event = ToolEvent(event.phase, self.tool.constrained(event.point), event.shift)
                 return self.tool.handle(event)

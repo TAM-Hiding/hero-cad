@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Identity, atomicity and conservative fallback for entity-only leaf edits."""
 from dataclasses import replace
 import pytest
@@ -14,7 +15,7 @@ def solid_state(doc):
 
 
 def test_leaf_commits_retain_coherent_solid_state_and_history(monkeypatch, tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_face_sketch(FaceReference(doc.features[0].id, '+Z'))
     unused = doc.add_sketch('XZ')  # Edited sketch need not be last in history.
     original = doc.features
@@ -51,7 +52,7 @@ def test_leaf_commits_retain_coherent_solid_state_and_history(monkeypatch, tmp_p
 
 def test_leaf_failures_are_atomic(monkeypatch):
     import hero_cad.document as module
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_sketch('XY')
     other = doc.add_sketch('XY')
     circle = Circle(0, 0, 1)
@@ -79,7 +80,7 @@ def test_leaf_failures_are_atomic(monkeypatch):
 
 
 def test_consumed_sketch_and_upstream_changes_regenerate(monkeypatch):
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_sketch('XY')
     circle = Circle(5, 5, 2)
     doc.add_entity(sid, circle)
@@ -101,7 +102,7 @@ def test_consumed_sketch_and_upstream_changes_regenerate(monkeypatch):
     assert len(calls) == 4
 
 
-def test_unresolved_history_uses_full_regeneration(monkeypatch):
+def test_unresolved_history_revalidates_without_rebuilding_unchanged_solids(monkeypatch):
     from test_history_inspection import joined_transition_chain, convert_to_join
     doc, box, source, extrusion, attached, cut = joined_transition_chain()
     leaf = doc.add_sketch('XY')
@@ -109,8 +110,14 @@ def test_unresolved_history_uses_full_regeneration(monkeypatch):
     assert not doc.statuses[attached].valid
     definitions = doc.features
     shape = doc.shape
+    calls = []
+    regenerate = doc._regenerate
+    def tracked(*args, **kwargs):
+        calls.append(True)
+        return regenerate(*args, **kwargs)
+    monkeypatch.setattr(doc, '_regenerate', tracked)
     doc.add_entity(leaf, Line(0, 0, 1, 1))
-    assert doc.shape is not shape
+    assert calls and doc.shape is shape
     assert not doc.statuses[attached].valid and doc.features[:-1] == definitions[:-1]
     doc.undo()  # entity edit
     doc.undo()  # upstream invalidation
@@ -123,7 +130,7 @@ def test_leaf_after_boolean_preserves_topology_and_reopens(tmp_path):
     from OCP.BRepAdaptor import BRepAdaptor_Surface
     from OCP.GeomAbs import GeomAbs_Plane
     from hero_cad.ui.display_geometry import subshapes
-    doc = Document()
+    doc = Document(BoxParameters())
     target = doc.features[0].id
     source = doc.add_sketch('XY')
     c = Circle(10, 10, 3)

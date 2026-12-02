@@ -46,7 +46,7 @@ def test_box_cylinder_parametric_history_persistence(op,expected,tmp_path):
     d.redo(); d.save(tmp_path/'boolean.hcad')
     loaded=Document.load(d.path)
     assert loaded.features==d.features and loaded.active_body_ids==d.active_body_ids
-    assert json.loads(d.path.read_text())['version']==6
+    assert json.loads(d.path.read_text())['version']==19
 
 
 @pytest.mark.parametrize('op',['join','cut','intersect'])
@@ -88,7 +88,7 @@ def test_face_cut_blind_or_through_recomputes_target_thickness(through,tmp_path)
 @pytest.mark.parametrize('plane',['XY','XZ','YZ'])
 @pytest.mark.parametrize('direction',[-1,1])
 def test_through_all_on_signed_extrusion_caps(plane,direction):
-    d=Document()
+    d=Document(BoxParameters())
     sid=d.add_sketch(plane)
     r=Rectangle(0,0,20,20);d.add_entity(sid,r)
     target=d.add_extrusion(sid,r.id,distance=direction*10)
@@ -141,9 +141,9 @@ def test_changed_prism_to_boolean_unresolves_old_cap_reference():
 
 
 def test_dependency_validation_and_legacy_defaults():
-    d=Document()
+    d=Document(BoxParameters())
     sid,c,eid=cylinder(d)
-    legacy=serialize(d.features)
+    legacy=serialize(tuple(replace(f,body_name=None,body_visible=True) for f in d.features))
     assert legacy['version']==4
     assert deserialize(legacy)[-1].parameters.operation=='new'
     p=replace(d.feature(eid).parameters,direction=-1)

@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Real numeric-entry/default-button regression and independent opacity policies."""
 import json
 import subprocess
@@ -150,7 +151,7 @@ def test_opacities_and_rgb_palette_remain_independent(qtbot,monkeypatch):
 
 def test_both_preferences_persist_across_process_and_window_restart(qtbot,tmp_path):
     path=str(tmp_path/'prefs.ini')
-    w=MainWindow(settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(w);w.show();qtbot.waitExposed(w)
+    w=MainWindow(document=Document(BoxParameters()),settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(w);w.show();qtbot.waitExposed(w)
     dialog=settings(w)
     type_number(qtbot,dialog.controls[SKETCH],10);type_number(qtbot,dialog.controls[GENERAL],90)
     w.viewport.set_xray_mode('Celadon');w.close()
@@ -160,7 +161,7 @@ from hero_cad.preferences import Preferences
 print(json.dumps(Preferences(QSettings(sys.argv[1],QSettings.IniFormat)).values))'''
     values=json.loads(subprocess.run([sys.executable,'-c',code,path],check=True,text=True,capture_output=True).stdout)
     assert values[SKETCH]==10 and values[GENERAL]==90 and values[MODE]=='Celadon'
-    other=MainWindow(settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(other)
+    other=MainWindow(document=Document(BoxParameters()),settings=QSettings(path,QSettings.IniFormat));qtbot.addWidget(other)
     assert other.viewport.actor.GetProperty().GetOpacity()==.9 and other.viewport.xray_mode=='Celadon'
     dialog=settings(other)
     assert dialog.controls[SKETCH].value()==10 and dialog.controls[GENERAL].value()==90

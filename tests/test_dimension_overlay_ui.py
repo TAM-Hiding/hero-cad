@@ -1,3 +1,5 @@
+from hero_cad.features import BoxParameters
+from hero_cad.document import Document
 """Check actual native pixels exposed beneath the numeric overlay."""
 import numpy as np
 import pytest
@@ -88,7 +90,7 @@ def test_overlay_filter_survives_window_destruction(qtbot):
     from hero_cad.ui.main_window import MainWindow
     # This window is intentionally destroyed here. Only register the surviving
     # second window with qtbot, and let initial deferred layout finish first.
-    first = MainWindow()
+    first = MainWindow(document=Document(BoxParameters()))
     first.show()
     qtbot.waitExposed(first)
     qtbot.waitUntil(lambda: first.tool_island._ready)

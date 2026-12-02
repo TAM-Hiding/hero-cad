@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Real pointer selection, complete previews and transactional publication."""
 from dataclasses import replace
 from math import pi
@@ -164,7 +165,7 @@ def test_source_edit_undo_exit_and_document_replacement_clear_selection(qtbot):
     assert not v.profiles.selections
     w.profile_action.setChecked(True)
     click(qtbot, v, frame, (6, 8))
-    w.document = Document()
+    w.document = Document(BoxParameters())
     w.refresh(fit=True)
     assert not v.profiles.selections and not v.profiles.cache
 

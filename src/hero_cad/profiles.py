@@ -21,6 +21,8 @@ from hero_cad.line_profiles import line_boundaries
 TOLERANCE = 1e-7
 
 
+from hero_cad.perf import timed
+
 class ProfileError(ValueError):
     """A selected profile is temporarily lost or ambiguous."""
 
@@ -43,6 +45,7 @@ def contains(face, world):
     return BRepClass_FaceClassifier(face, gp_Pnt(*world), TOLERANCE).State() == TopAbs_IN
 
 
+@timed('profile.legacy')
 def legacy_regions(sketch):
     """Even/odd material; reject intersecting boundaries and affected ancestors.
 
@@ -142,6 +145,7 @@ def cell_region(cell):
 
 
 @lru_cache(maxsize=16)
+@timed('profile.regions')
 def regions(sketch):
     """All bounded cells, with legacy IDs for unchanged historical profiles."""
     cells = ordinary_cells(sketch)
@@ -157,6 +161,7 @@ def regions(sketch):
     return tuple(result)
 
 
+@timed('profile.resolve')
 def resolve_region(sketch, outer_id, hole_ids, *, available=None, region_sources=()):
     if available is None:
         available = (tuple(map(cell_region, ordinary_cells(sketch))) if region_sources else legacy_regions(sketch))
@@ -168,6 +173,7 @@ def resolve_region(sketch, outer_id, hole_ids, *, available=None, region_sources
     return region
 
 
+@timed('kernel.extrude')
 def extrude_region(sketch, parameters, *, with_faces=False, available=None):
     try:
         region = resolve_region(sketch, parameters.outer_id, parameters.hole_ids, available=available,

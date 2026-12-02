@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """New explicit current faces vs conservative historical attachment recovery."""
 from dataclasses import replace
 import json
@@ -34,7 +35,7 @@ def cap(d,body,frame,z):
 
 
 def cylinder(annular=False,plane='XY'):
-    d=Document();sid=d.add_sketch(plane)
+    d=Document(BoxParameters());sid=d.add_sketch(plane)
     outer=Circle(0,0,15);d.add_entity(sid,outer)
     inner=Circle(0,0,2)
     if annular:d.add_entity(sid,inner)
@@ -118,7 +119,10 @@ def test_explicit_face_without_any_history_uses_checked_snapshot(monkeypatch,tmp
     sid=d.add_face_sketch(ref);d.add_entity(sid,Circle(3,4,.2))
     assert d.statuses[sid].valid
     payload=serialize(d.features)
-    assert payload['version']==10
+    assert payload['version']==19
+    for feature in payload['features']:
+        feature.pop('body_name',None)
+        feature.pop('body_visible',None)
     payload['version']=9
     with pytest.raises(ValueError,match='version 10'):
         deserialize(payload)
@@ -173,7 +177,7 @@ def test_missing_current_ownership_and_boundary_selection_have_specific_errors()
     d,source,outer,inner,body=cylinder()
     face=cap(d,body,d.feature(source).parameters.frame,10)
     with pytest.raises(AttachmentError,match='current evaluated'):
-        Document().face_reference(face)
+        Document(BoxParameters()).face_reference(face)
     d.face_maps[body]={}
     with pytest.raises(AttachmentError,match='strictly inside'):
         d.face_reference(face,point=(0,15,10))

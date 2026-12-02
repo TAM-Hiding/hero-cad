@@ -232,3 +232,103 @@ def _validate_step(path, expected_count):
     solids = list(_subshapes(reader.OneShape(), TopAbs_SOLID))
     if len(solids) != expected_count or not all(map(_valid_solid, solids)):
         raise ValueError('The written STEP file does not contain the expected valid solids.')
+
+
+def body_export_filenames(names, format_name):
+    """Pure display/file-name policy; never evaluates or meshes geometry."""
+    import unicodedata
+    extension = EXTENSIONS[format_name][0]
+    used, result = set(), []
+    for name in names:
+        name = ''.join('_' if c in '/\\' or unicodedata.category(c).startswith('C') else c for c in name).strip(' .')
+        name = (name or 'Body').encode('utf-8')[:180].decode('utf-8',errors='ignore').rstrip(' .') or 'Body'
+        candidate, index = name, 2
+        while candidate.casefold() in used:
+            candidate = f'{name} ({index})'
+            index += 1
+        used.add(candidate.casefold())
+        result.append(candidate+extension)
+    return tuple(result)
+
+
+def ordered_body_ids(document, body_ids):
+    """Keep duplicate-name suffixes tied to logical creation order after edits."""
+    positions = {feature.id:index for index,feature in enumerate(document.features)}
+    identity = getattr(document,'body_identity',lambda identifier:identifier)
+    return tuple(sorted(set(body_ids),key=lambda identifier:(positions[identity(identifier)],positions[identifier])))
+
+
+def body_export_paths(document, directory, format_name, body_ids):
+    """Deterministic Linux-safe names for exactly the requested current bodies."""
+    directory = Path(directory).expanduser().absolute()
+    requested = frozenset(body_ids)
+    _export_bodies(document, requested)
+    identifiers = ordered_body_ids(document,requested)
+    names = [document.body_name(i) if hasattr(document,'body_name') else document.feature(i).type.title()
+             for i in identifiers]
+    return tuple((identifier,directory/name) for identifier,name in zip(identifiers,body_export_filenames(names,format_name)))
+
+
+def export_separate_bodies(document, directory, format_name, *, body_ids, quality='Standard', overwrite=()):
+    """Validate every body before publishing separate files; never silently replace.
+
+    `overwrite` contains the exact destinations approved by the caller. Existing
+    files are backed up within the destination filesystem before publication.
+    Publication failure rolls back already published files; if rollback itself
+    fails, retain the recovery directory and report its location explicitly.
+    """
+    import shutil
+    paths = body_export_paths(document,directory,format_name,body_ids)
+    approved = {Path(p).expanduser().absolute() for p in overwrite}
+    snapshots = {}
+    def snapshot(path):
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f'Choose a regular destination file: {path}')
+        if not path.exists():
+            return None
+        stat = path.stat()
+        return stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns
+    for _,path in paths:
+        value = snapshot(path)
+        if value is not None and path not in approved:
+            raise FileExistsError(f'Confirm replacement of {path.name} before exporting separate bodies.')
+        snapshots[path] = value
+    stage = Path(tempfile.mkdtemp(dir=Path(directory).expanduser().absolute(),prefix='.hero-export-batch-'))
+    published, backups, recover = [], {}, False
+    try:
+        staged = []
+        for index,(identifier,path) in enumerate(paths):
+            candidate = stage/f'body-{index}{EXTENSIONS[format_name][0]}'
+            export_document(document,candidate,format_name,body_ids=(identifier,),quality=quality)
+            staged.append((candidate,path))
+        for _,path in paths:
+            if snapshot(path) != snapshots[path]:
+                raise ValueError(f'Export destination changed; review it again: {path.name}')
+        for index,(_,path) in enumerate(paths):
+            if snapshots[path] is not None:
+                backup = stage/f'backup-{index}'
+                shutil.copy2(path,backup)
+                backups[path] = backup
+        try:
+            for candidate,path in staged:
+                if snapshots[path] is None:
+                    # No-clobber creation if another file appeared after review.
+                    os.link(candidate,path)
+                else:
+                    os.replace(candidate,path)
+                published.append(path)
+        except Exception as error:
+            try:
+                for path in reversed(published):
+                    if path in backups:
+                        os.replace(backups[path],path)
+                    else:
+                        path.unlink()
+            except Exception as rollback_error:
+                recover = True
+                raise OSError(f'Export publication and recovery failed; backups remain in {stage}: {rollback_error}') from error
+            raise
+        return tuple(path for _,path in paths)
+    finally:
+        if not recover:
+            shutil.rmtree(stage)

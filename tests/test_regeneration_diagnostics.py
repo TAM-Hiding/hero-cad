@@ -12,7 +12,7 @@ from hero_cad.history_inspection import first_failure, feature_history_text
 
 
 def failing_branches():
-    doc = Document(); box = doc.features[0].id
+    doc = Document(BoxParameters()); box = doc.features[0].id
     refs = tuple(doc.edge_reference(e)[1] for e in subshapes(doc.shape,TopAbs_EDGE))
     chamfer = doc.add_chamfer(box,refs,.5)
     sid = doc.add_sketch('XY'); hole = Circle(15,15,2); doc.add_entity(sid,hole)

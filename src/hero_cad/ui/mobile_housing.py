@@ -25,6 +25,7 @@ class HousingDialog(QDialog):
         self.feedback.setWordWrap(True)
         self.form.addRow(self.feedback)
         self.fields = {}
+        self.finished.connect(lambda _:window.clear_body_highlight())
         self.callback = None
         self.finish_sketch = False
         self.apply_button, self.cancel_button = QPushButton('Apply'), QPushButton('Cancel')
@@ -55,6 +56,9 @@ class HousingDialog(QDialog):
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.show()
         self.raise_()
+        target = getattr(self,'target',None)
+        if target is not None and target.isEnabled():
+            self.window.highlight_bodies((target.currentData(),))
         return self
 
     def apply(self):
@@ -98,6 +102,8 @@ def body_combo(dialog, selected=None):
         if selected_ids:
             combo.setCurrentIndex(combo.findData(selected_ids[0]))
     dialog.form.addRow('Target body',combo)
+    from hero_cad.ui.body_highlight import bind_target_highlight
+    bind_target_highlight(window,combo,active=dialog.isVisible)
     return combo
 
 
@@ -257,7 +263,7 @@ def split(window, feature=None):
 
 
 def install(window):
-    menu = window.menuBar().addMenu('Model')
+    menu = window.model_menu = window.menuBar().addMenu('Model')
     for key,label,callback in (('arc','Circular Arc…',create_arc),('revolve','Revolve…',revolve),
                                 ('shell','Shell…',shell),('split','Split by Sketch…',split)):
         action = QAction(label,window)

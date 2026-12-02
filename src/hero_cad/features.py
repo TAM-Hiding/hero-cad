@@ -302,9 +302,18 @@ class Feature:
     id: str = field(default_factory=new_id)
     sketch_visible: bool = True  # Presentation only; never suppresses evaluation.
     plane_visible: bool = True
+    body_name: str | None = None
+    body_visible: bool = True
 
     def __post_init__(self):
         valid_id(self.id)
+        solid = self.type in ('box','extrude','boolean','chamfer','revolve','shell','split','split_part')
+        if self.body_name is not None and (not solid or not isinstance(self.body_name,str)
+                or not self.body_name.strip() or len(self.body_name)>128
+                or any(ord(c)<32 for c in self.body_name)):
+            raise ValueError('Body name must contain 1–128 printable characters')
+        if type(self.body_visible) is not bool or (not solid and not self.body_visible):
+            raise ValueError('Body visibility belongs to solid bodies only')
         if type(self.sketch_visible) is not bool or (self.type != 'sketch' and not self.sketch_visible):
             raise ValueError('Visibility metadata is a boolean for sketches only')
         if type(self.plane_visible) is not bool or (self.type != 'offset_plane' and not self.plane_visible):

@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Appearance changes must remain outside document/display-geometry transactions."""
 from dataclasses import replace
 import json
@@ -164,7 +165,7 @@ def test_roundtrip_atomic_bad_imports_and_default_inheritance(qtbot,tmp_path):
 
 def test_saved_preferences_fresh_process_and_new_window(qtbot,tmp_path):
     path = tmp_path/'settings.ini'
-    w = MainWindow(settings=QSettings(str(path),QSettings.IniFormat)); qtbot.addWidget(w)
+    w = MainWindow(document=Document(BoxParameters()),settings=QSettings(str(path),QSettings.IniFormat)); qtbot.addWidget(w)
     w.show(); qtbot.waitExposed(w)
     w.palette_controller.set_color('sketch.active','#71D4A2')
     w.palette_controller.set_color('properties.background','#242424')
@@ -177,7 +178,7 @@ p=Preferences(QSettings(sys.argv[1],QSettings.IniFormat))
 print(json.dumps(p.values))'''
     fresh = json.loads(subprocess.run([sys.executable,'-c',script,str(path)],check=True,text=True,capture_output=True).stdout)
     assert fresh[PREFIX+'sketch.active'] == '#71D4A2' and fresh[ENABLED] is True
-    second = MainWindow(settings=QSettings(str(path),QSettings.IniFormat)); qtbot.addWidget(second)
+    second = MainWindow(document=Document(BoxParameters()),settings=QSettings(str(path),QSettings.IniFormat)); qtbot.addWidget(second)
     assert second.viewport.sketch.foreground_actor.GetProperty().GetColor() == rgb('#71D4A2')
     assert '#242424' in second.styleSheet() and second.viewport.sketch_opacity == .23
     second.palette_controller.reset()

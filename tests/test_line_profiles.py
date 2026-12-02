@@ -26,7 +26,7 @@ DOVETAIL = [(2, 4), (12, 4), (10, 10), (4, 10)]
 
 
 def document(entities, plane='XY'):
-    d = Document()
+    d = Document(BoxParameters())
     sid = d.add_sketch(plane)
     feature = d.feature(sid)
     d.replace_feature(replace(feature, parameters=replace(feature.parameters, entities=tuple(entities))))
@@ -141,7 +141,7 @@ def test_loop_identity_reorder_reversal_regeneration_and_v8_persistence(tmp_path
     assert volume(d.solid_shapes[eid]) == pytest.approx(300)
     d.save(tmp_path/'polygon.hcad')
     payload = json.loads(d.path.read_text())
-    assert payload['version'] == 8 and payload['format'] == 'hero-cad'
+    assert payload['version'] == 19 and payload['format'] == 'hero-cad'
     assert payload['features'][-1]['parameters']['line_ids'] == sorted(e.id for e in lines)
     assert Document.load(d.path).features == d.features
     for mutate in (lambda p: p.update(version=7),
@@ -191,7 +191,7 @@ def test_line_sides_have_stable_attachment_identity_and_deletion_protection():
 
 def test_unknown_or_non_sketch_profile_source_keeps_transaction_error_contract():
     from uuid import uuid4
-    d = Document()
+    d = Document(BoxParameters())
     before = d.features
     for source in (str(uuid4()), d.features[0].id):
         with pytest.raises(FeatureError, match='earlier sketch'):

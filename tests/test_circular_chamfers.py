@@ -23,7 +23,7 @@ from test_chamfers import state
 
 
 def model(kind='hole'):
-    doc = Document()
+    doc = Document(BoxParameters())
     sid = doc.add_sketch('XY')
     entity = Slot(10,10,3,12,0) if kind == 'slot' else Circle(15,15,5)
     doc.add_entity(sid, entity)

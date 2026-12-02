@@ -13,6 +13,8 @@ from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 
+from hero_cad.perf import timed
+
 def subshapes(shape, kind):
     explorer, result = TopExp_Explorer(shape, kind), []
     while explorer.More():
@@ -28,6 +30,7 @@ def primitive_lineage(identifier, mapping):
                  for key, face in mapping.items())
 
 
+@timed('face_history.propagate')
 def propagate(builder, result, sources):
     """Normalize history descendants to faces in the actual oriented result."""
     descendants = []
@@ -40,6 +43,7 @@ def propagate(builder, result, sources):
                  for face in subshapes(result, TopAbs_FACE))
 
 
+@timed('face_history.classify')
 def evaluated_candidates(lineage):
     """Publish only unique planar ancestry + edge-neighbor signatures.
 

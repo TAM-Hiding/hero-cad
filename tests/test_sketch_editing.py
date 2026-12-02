@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 from math import cos, sin, radians, hypot
 import pytest
@@ -8,7 +9,7 @@ from hero_cad.tools import ToolController, ToolEvent
 
 
 def test_atomic_delete_history_dependencies_and_persistence(tmp_path):
-    d = Document()
+    d = Document(BoxParameters())
     a, b = d.add_sketch('XY'), d.add_sketch('XZ')
     circle, line = Circle(1, 2, 3), Line(0, 0, 4, 5)
     d.add_entity(a, circle)
@@ -29,8 +30,11 @@ def test_atomic_delete_history_dependencies_and_persistence(tmp_path):
     with pytest.raises(ValueError, match='references'):
         d.delete(features=[a])
     assert d.features == before and d._undo == undo
-    with pytest.raises(ValueError, match='base box'):
-        d.delete(features=[d.features[0].id])
+    box = d.features[0].id
+    d.delete(features=[box])  # Independent legacy seeds are now intentionally removable.
+    assert all(f.id != box for f in d.features)
+    d.undo()
+    assert d.features == before
     with pytest.raises(ValueError, match='Unknown'):
         d.delete(entities=[(a, circle.id)])
     d.delete(features=[a, b])

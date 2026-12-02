@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """PR26: presentation metadata, real commit paths, grid raster and CAD-edge depth."""
 from dataclasses import replace
 from math import log10
@@ -15,14 +16,14 @@ from test_extrusion_quick_ui import open_quick
 
 
 def test_visibility_metadata_is_not_evaluation_and_roundtrips(tmp_path):
-    d=Document();sid=d.add_sketch('XY');c=Circle(0,0,5);d.add_entity(sid,c)
+    d=Document(BoxParameters());sid=d.add_sketch('XY');c=Circle(0,0,5);d.add_entity(sid,c)
     ext=d.add_extrusion(sid,c.id,(),8)
     bodies=d.solid_shapes;faces=d.face_maps;mass=volume(d.shape);old=d.features
     d.set_sketch_visibility(sid,False)
     assert d.solid_shapes is bodies and d.face_maps is faces
     assert volume(d.shape)==mass and d.statuses[ext].valid
     assert not d.feature(sid).sketch_visible and d.feature(sid).parameters==old[1].parameters
-    payload=serialize(d.features);assert payload['version']==11
+    payload=serialize(d.features);assert payload['version']==19
     assert deserialize(payload)==d.features
     d.save(tmp_path/'hidden.hcad');loaded=Document.load(d.path)
     assert loaded.features==d.features and volume(loaded.shape)==pytest.approx(mass)
@@ -155,7 +156,7 @@ def test_automatic_intervals_labels_and_preferences(qtbot,tmp_path):
     assert any(value<0 for _,value,_,_ in g.label_data)
     w.contrast_actions['Always'].trigger();w.auto_hide_sketches.setChecked(False)
     from hero_cad.ui.main_window import MainWindow
-    other=MainWindow(settings=QSettings(w.preferences.fileName(),QSettings.IniFormat));qtbot.addWidget(other)
+    other=MainWindow(document=Document(BoxParameters()),settings=QSettings(w.preferences.fileName(),QSettings.IniFormat));qtbot.addWidget(other)
     assert other.viewport.contrast_mode=='Always' and not other.auto_hide_sketches.isChecked()
 
 

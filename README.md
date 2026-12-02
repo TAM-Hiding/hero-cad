@@ -11,7 +11,7 @@ Lightweight, Linux-native parametric mechanical CAD for STR-GZR OS. Fusion-inspi
 
 ## v0.0.12 / closed profiles and parametric solid operations
 
-A Qt desktop app with an Open CASCADE box, editable sketches, model browser and properties panel. All model coordinates are millimetres; the B-rep and stored parameters are authoritative, not the display mesh. The dark blue-gray background, shaded solids and one-pixel boundary lines are retained.
+A Qt desktop app with exact Open CASCADE solids, editable sketches, model browser and properties panel. New documents start empty; **Model → Create Box…** creates an intentional primitive. See [production workflow, benchmarks and acceptance checks](docs/PRODUCTION_USABILITY.md). All model coordinates are millimetres; the B-rep and stored parameters are authoritative, not the display mesh. The dark blue-gray background, shaded solids and one-pixel boundary lines are retained.
 
 ### Edge chamfers
 
@@ -83,13 +83,13 @@ For example, start a circle, drag outward, press Tab, type `0.02`, then Enter. W
 
 ### Selection, context actions and deletion
 
-In Select, **Shift-click** toggles sketch entities. The model browser also supports extended selection with Ctrl/Shift. **Delete / Backspace** removes selected sketch entities or entire unreferenced sketches in one transaction; Undo restores the whole batch. These keys keep their normal text-editing behavior in numeric fields. The base box cannot be deleted in this milestone. Features referenced by surviving features cannot be deleted; the status bar explains the dependency.
+In Select, **Shift-click** toggles sketch entities. The model browser also supports extended selection with Ctrl/Shift. **Delete / Backspace** removes selected sketch entities or entire unreferenced sketches in one transaction; Undo restores the whole batch. These keys keep their normal text-editing behavior in numeric fields. An independent unused box can be deleted intentionally, including a legacy seed box. Features referenced by surviving features cannot be deleted; the status bar explains the dependency.
 
 Right-click a sketch curve or browser entry for **Edit Parameters**, **Edit Sketch** and **Delete**, as applicable. Right-clicking an unselected entry selects it; right-clicking a selected entry retains the batch. Shift-right remains reserved for pan and face-normal alignment. Only implemented context actions are shown. Slot ends retain their shared radius; independently sized ends are deferred (see ROADMAP.md).
 
 ### Material profiles and extrusion
 
-1. Draw rectangles, circles, slots, or lines in a sketch. Ordinary curves can intersect to form bounded cells. Construction lines and circles stay out of the cell boundaries.
+1. Draw rectangles, circles, slots, or lines in a sketch. Ordinary curves can intersect to form bounded cells. Construction entities stay out of the cell boundaries.
 2. Choose **Select Profile**, hover to preview a cell, and click inside it. **Shift-click** adds or removes cells from the same sketch. Click away from shared boundaries. Select a sketch in the browser to scope the pick if a solid obscures its plane or multiple sketches coincide.
 3. Choose **Extrude…** and select New Body, Join, Cut, or Intersect. Enter a signed distance, preview the result, then apply. Positive follows the sketch normal. Selected adjacent cells can form one connected solid, and material operations use the chosen target.
 4. Edit the sketch dimensions to update the extrusion. A cell whose boundary identity disappears or changes ambiguously is marked unresolved. Undo or restoring the original arrangement can recover it.
@@ -106,7 +106,7 @@ entities, 8,192 potentially intersecting edge pairs, 4,096 split edges, and
 1,024 bounded cells. Extrusions still require a valid connected result. The
 arrangement leaves source entities editable and unchanged.
 
-Extrusions support **New Body, Join, Cut and Intersect**. The initial box remains in the document but is hidden after creating an extrusion or opening a document with extrusions, so it cannot cover the new part. **Settings → Show base box** restores it; this display preference does not modify geometry. By default, deleting all extrusion bodies restores the base box. An explicit Settings toggle overrides these defaults for the session, including after New/Open and Undo/Redo. The toggle also works when the box is the only solid; hiding it does not delete or suppress its dependent features. The status bar reports the volume of displayed bodies, explicitly a sum when several are shown.
+Extrusions support **New Body, Join, Cut and Intersect**. The **Bodies** group lists named current bodies; **Model History** retains feature history. Rename, show/hide and temporarily isolate selected bodies from **Model** or the browser context menu. Names survive modifying features and native reopen. New documents contain no seed box. Existing legacy boxes are preserved; **Settings → Show base box** retains its legacy display behavior. Explicit body visibility takes precedence when set. The status bar reports the volume of displayed bodies, explicitly a sum when several are shown.
 
 ### Sketch on a planar face
 
@@ -152,9 +152,9 @@ visibility column hides the plane surface while its dependents continue to
 evaluate. Delete dependent features before deleting a plane they reference.
 
 In an active sketch, use **Construction** in the toolbar to draw dashed
-reference lines and circles. **X** toggles the mode while drawing or when
-there is no compatible selection. In **Select**, **X** converts selected lines
-or circles. **Toggle Construction** in the entity context menu also converts
+reference lines, rectangles, circles, slots and numerical arcs. **X** toggles the mode while drawing or when
+there is no compatible selection. In **Select**, **X** converts selected compatible
+entities. **Toggle Construction** in the entity context menu also converts
 them. The mode starts off each time you enter a sketch. Construction curves
 retain their geometry and can be picked, edited, or deleted. **Center Snap**
 also snaps to construction line endpoints. Construction curves are excluded
@@ -217,14 +217,15 @@ rejects unknown fields and versions, duplicate JSON keys, invalid IDs and invali
 dependencies. Files have a 4 MiB size limit (64 KiB for version 1), with limits of
 1,000 features and 10,000 entities per sketch. Concurrent saves are not locked.
 
-This milestone supports **one base box, multiple origin-plane/face-attached sketches and parametric extrusion bodies**, ordered regeneration and transactional validity/error reporting. It does not include constraints, general topological naming or feature reordering. Sketch and solid selection support multiple entities; Properties edits one current entity/feature at a time. Extrusions consume their referenced source sketch during regeneration.
+This milestone supports **empty documents, optional boxes, multiple origin-plane/face-attached sketches and parametric bodies**, ordered regeneration and transactional validity/error reporting. It does not include constraints, general topological naming or feature reordering. Sketch and solid selection support multiple entities; Properties edits one current entity/feature at a time. Extrusions consume their referenced source sketch during regeneration.
 
 ## Manufacturing export
 
 Choose **File → Export → STL…** or **STEP…**. Select current bodies in the
 model browser, or select faces or edges with unambiguous body ownership in the
-viewport. The dialog can export those bodies together or all current bodies,
-including hidden bodies. Export uses committed, evaluated geometry and remembers
+viewport. The dialog offers Selected, Visible and All current bodies with names,
+counts and candidate highlighting. All includes hidden bodies. Export together
+or as separate named files. Export uses committed, evaluated geometry and remembers
 its own destination folder. Resolve failed solid operations before exporting
 all bodies. A selected scope can still export unrelated current bodies.
 

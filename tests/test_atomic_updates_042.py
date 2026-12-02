@@ -58,7 +58,7 @@ def fail(message='injected display failure'):
 
 
 def test_candidate_preserves_policy_and_history_and_adopts_without_regeneration(monkeypatch):
-    doc = Document()
+    doc = Document(BoxParameters())
     before = doc.__dict__.copy()
     candidate = doc.candidate()
     assert candidate.shape is doc.shape and candidate.face_maps is doc.face_maps
@@ -73,11 +73,11 @@ def test_candidate_preserves_policy_and_history_and_adopts_without_regeneration(
 
 
 def test_candidate_stale_or_wrong_owner_is_rejected():
-    doc = Document()
+    doc = Document(BoxParameters())
     candidate = doc.candidate()
     candidate.set_box(BoxParameters(width=45))
     with pytest.raises(ValueError, match='Document changed'):
-        Document().adopt_candidate(candidate)
+        Document(BoxParameters()).adopt_candidate(candidate)
     doc.set_box(BoxParameters(depth=35))
     before = doc.__dict__.copy()
     with pytest.raises(ValueError, match='Document changed'):
@@ -221,6 +221,9 @@ def test_other_update_paths_keep_committed_state_when_display_fails(qtbot, monke
     monkeypatch.setattr(QMessageBox, 'question', lambda *a: QMessageBox.Discard)
     monkeypatch.setattr(module, 'edge_mesh', fail())
     if action == 'refresh':
+        # Unchanged refresh now reuses its display. Force preparation to retain
+        # coverage of the display-failure transaction boundary.
+        w._displayed_solid_state = None
         with pytest.raises(ValueError, match='injected'):
             w.refresh()
     else:

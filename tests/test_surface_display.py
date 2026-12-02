@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from math import sqrt
 import pytest
 from OCP.BRep import BRep_Tool
@@ -41,7 +42,7 @@ def test_refined_curves_exact_surface_normals_and_unchanged_kernel(radius):
 
 
 def test_point_normals_do_not_round_sharp_box_edges():
-    mesh = tessellate(Document().shape)
+    mesh = tessellate(Document(BoxParameters()).shape)
     normals = mesh.GetPointData().GetNormals()
     corner = [normals.GetTuple(i) for i in range(mesh.GetNumberOfPoints()) if mesh.GetPoint(i) == (0., 0., 0.)]
     assert set(corner) == {(-1., 0., 0.), (0., -1., 0.), (0., 0., -1.)}
