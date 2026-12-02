@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from hero_cad.document import Document
-from hero_cad.features import Feature
+from hero_cad.features import Feature, BoxParameters
 from hero_cad.history_inspection import feature_history_text
 from hero_cad.sketch import Circle, FaceReference
 from test_history_foundation import failed_boolean

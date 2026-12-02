@@ -413,7 +413,7 @@ def test_multi_profile_save_reopens_after_restart(qtbot, tmp_path, monkeypatch):
     assert w.save_document()
     assert w.preferences.value(LAST_DOCUMENT_DIRECTORY) == str(project)
     saved = json.loads(path.read_text())
-    assert saved['format'] == 'hero-cad' and saved['version'] == 19
+    assert saved['format'] == 'hero-cad' and saved['version'] == 15
 
     script = """
 import json

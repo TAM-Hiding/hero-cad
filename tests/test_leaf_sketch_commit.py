@@ -102,7 +102,7 @@ def test_consumed_sketch_and_upstream_changes_regenerate(monkeypatch):
     assert len(calls) == 4
 
 
-def test_unresolved_history_uses_full_regeneration(monkeypatch):
+def test_unresolved_history_revalidates_without_rebuilding_unchanged_solids(monkeypatch):
     from test_history_inspection import joined_transition_chain, convert_to_join
     doc, box, source, extrusion, attached, cut = joined_transition_chain()
     leaf = doc.add_sketch('XY')
@@ -110,8 +110,14 @@ def test_unresolved_history_uses_full_regeneration(monkeypatch):
     assert not doc.statuses[attached].valid
     definitions = doc.features
     shape = doc.shape
+    calls = []
+    regenerate = doc._regenerate
+    def tracked(*args, **kwargs):
+        calls.append(True)
+        return regenerate(*args, **kwargs)
+    monkeypatch.setattr(doc, '_regenerate', tracked)
     doc.add_entity(leaf, Line(0, 0, 1, 1))
-    assert doc.shape is not shape
+    assert calls and doc.shape is shape
     assert not doc.statuses[attached].valid and doc.features[:-1] == definitions[:-1]
     doc.undo()  # entity edit
     doc.undo()  # upstream invalidation

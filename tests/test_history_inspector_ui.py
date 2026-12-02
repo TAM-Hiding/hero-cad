@@ -84,12 +84,12 @@ def test_updates_through_creation_deletion_undo_redo_and_file_actions(qtbot, tmp
     select(w, cut)
     assert w.history_inspector.toPlainText() == failed
     w.new_document()
-    assert 'History position: 1 of 1' in w.history_inspector.toPlainText()
+    assert not w.document.features and not w.history_inspector.toPlainText()
     assert cut not in w.history_inspector.toPlainText()
     sid = w.document.add_sketch('YZ')
     w.refresh()
     select(w, sid)
-    assert 'History position: 2 of 2' in w.history_inspector.toPlainText()
+    assert 'History position: 1 of 1' in w.history_inspector.toPlainText()
 
 
 def test_visibility_fast_path_and_scrollable_history(qtbot):

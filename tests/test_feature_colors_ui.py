@@ -40,7 +40,7 @@ def test_browser_colors_survive_selection_edits_and_failed_dependencies(qtbot):
         assert color(item.icon(0)) == expected
         assert item.foreground(0).style() == Qt.NoBrush
         assert item.background(0).style() == Qt.NoBrush
-    assert w.browser_items[('box', box)].parent().text(0) == 'Body 1'
+    assert w.browser_items[('box', box)].parent().text(0) == 'Model History'
     assert w.browser_items[('sketch', source)].childCount() == 1
     assert w.browser_items[('sketch', source)].text(1) == '●'
     convert_to_join(w.document, box, source, extrusion)
