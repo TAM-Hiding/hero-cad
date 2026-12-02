@@ -173,8 +173,19 @@ git pull --ff-only origin feature/production-usability
 .venv/bin/hero-cad
 ```
 
-For a new Linux installation use the repository's existing Python 3.12 setup and
-locked dependencies in README; no dependency change is required by this sprint.
+For a new Linux checkout with Python 3.12 and the README's system libraries:
+
+```bash
+git clone --branch feature/production-usability https://github.com/TAM-Hiding/hero-cad.git
+cd hero-cad
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.lock
+.venv/bin/python -m pip install --no-deps -e .
+.venv/bin/hero-cad
+```
+
+No dependency change is required by this sprint. On an existing checkout, keep
+the current environment unless its Python/dependency verification requires repair.
 
 Automated real Qt/VTK widget/render checks are separate from physical desktop
 acceptance. Native desktop APIs were unavailable in this execution, so the

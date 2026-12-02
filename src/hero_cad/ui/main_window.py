@@ -664,8 +664,9 @@ class MainWindow(QMainWindow):
         has_legacy_box = any(legacy_box(document,f.id) for f in document.features if f.type == 'box')
         if has_legacy_box and not self._base_box_visibility_explicit and (not has_extrusions or not getattr(self, '_had_extrusions', False)):
             checked = not has_extrusions
-        elif not has_legacy_box:
-            checked = True
+        # Empty or named-body documents do not use this legacy filter. Retain
+        # the explicit session preference for a later legacy document instead
+        # of resetting it while the action is disabled.
         bodies = self.current_visible_body_ids(document=document,checked=checked)
         previous = getattr(self, '_displayed_solid_state', None)
         owner = getattr(document, '_candidate_owner', document)
