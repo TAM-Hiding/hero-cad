@@ -1,5 +1,8 @@
 # Architecture
 
+Production body identity, schema 19, incremental evaluation and exact face
+candidate selection are described in [the production sprint](docs/PRODUCTION_USABILITY.md).
+
 ## Responsibilities
 
 - `features.py`: immutable feature definitions, box parameters, stable UUIDs and regeneration status/errors.
@@ -20,11 +23,11 @@
 
 ## Feature history and regeneration
 
-A document stores an ordered tuple of immutable `Feature` values. Each has a UUID, type, typed parameters and optional references. Canonical `plane:XY`, `plane:XZ`, `plane:YZ` references are immutable origin nodes. References must resolve to origin nodes or earlier features: missing, self, cyclic and forward references are rejected. This is ordered history validation, not a general graph scheduler. Exactly one base box, zero or more sketches and dependent extrusion bodies are supported. Box dimensions retain the existing API.
+A document stores an ordered tuple of immutable `Feature` values. Each has a UUID, type, typed parameters and optional references. Canonical `plane:XY`, `plane:XZ`, `plane:YZ` references are immutable origin nodes. References must resolve to origin nodes or earlier features: missing, self, cyclic and forward references are rejected. This is ordered history validation, not a general graph scheduler. New documents have zero features and no solids. Zero or more intentional boxes, sketches and dependent solid operations are supported. Explicit `Document(BoxParameters(...))` retains the legacy seeded construction API.
 
-All candidate features regenerate in sequence before the document changes. Box generation produces a valid OCCT solid; sketches produce compounds of analytic straight edges and closed rectangle wires transformed into their plane. A successful candidate replaces shapes, feature definitions and per-feature valid statuses together and appends one undo snapshot. Failure leaves the previous features, shapes and undo stacks intact, and exposes `last_failure` with the failing feature ID and invalid/error status. UI displays the error; invalid candidate features are not silently persisted or inserted into history. Extrusion features consume an earlier sketch by UUID.
+Candidate features validate in sequence before the document changes. Valid unchanged features reuse their prior evaluated B-reps and mappings only when every dependency is unchanged; dirty dependencies propagate downstream. Box generation produces a valid OCCT solid; sketches produce compounds of analytic straight edges and closed rectangle wires transformed into their plane. A successful candidate replaces shapes, feature definitions and per-feature valid statuses together and appends one undo snapshot. Failure leaves the previous features, shapes and undo stacks intact, and exposes `last_failure` with the failing feature ID and invalid/error status. UI displays the error; invalid candidate features are not silently persisted or inserted into history. Extrusion features consume an earlier sketch by UUID.
 
-No-op edits add no history. Undo/Redo rebuilds and validates before moving the snapshot between stacks. Dirty state compares the current immutable features with the saved snapshot. Stable feature/entity IDs survive edits, undo and persistence; they are not OCCT subshape identities. Persistent topological naming is out of scope.
+No-op edits add no history. Undo/Redo validates before moving the snapshot between stacks, reusing unchanged evaluated results. Metadata-only changes preserve evaluated geometry. Dirty state compares the current immutable features with the saved snapshot. Stable feature/entity IDs survive edits, undo and persistence; they are not OCCT subshape identities. Persistent topological naming is out of scope.
 
 ## Sketch geometry and input
 

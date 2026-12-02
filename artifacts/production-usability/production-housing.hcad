@@ -1,0 +1,2080 @@
+{
+  "format": "hero-cad",
+  "version": 19,
+  "units": "mm",
+  "features": [
+    {
+      "id": "0bd4a3b5-23d4-4287-b562-0fb8d36a7d1e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XZ",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            1
+          ]
+        },
+        "entities": [
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 0,
+              "y": 0,
+              "radius": 50.8,
+              "start": -90,
+              "sweep": 180,
+              "id": "5875580c-fbec-4d3b-b925-357d3f1907e3"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 3.110602869834277e-15,
+              "y1": 50.8,
+              "x2": 3.110602869834277e-15,
+              "y2": -50.8,
+              "id": "875d9ae8-d9db-44c1-a3cb-3a9f983906ed"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 0,
+              "y1": -50.8,
+              "x2": 0,
+              "y2": 50.8,
+              "id": "5a5cbe19-d3fd-4c07-a164-b25005165b57",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XZ"
+      ]
+    },
+    {
+      "id": "6ecdd1e0-0bfd-4459-a074-b99fd5dad045",
+      "type": "revolve",
+      "parameters": {
+        "sketch_id": "0bd4a3b5-23d4-4287-b562-0fb8d36a7d1e",
+        "profile": {
+          "outer_id": "1c549e80-1c80-5f1d-b3ff-96cf93956175",
+          "hole_ids": [],
+          "line_ids": [],
+          "region_sources": [
+            "5875580c-fbec-4d3b-b925-357d3f1907e3",
+            "875d9ae8-d9db-44c1-a3cb-3a9f983906ed"
+          ]
+        },
+        "axis_id": "5a5cbe19-d3fd-4c07-a164-b25005165b57",
+        "angle": 360,
+        "operation": "new",
+        "target_id": null
+      },
+      "references": [
+        "0bd4a3b5-23d4-4287-b562-0fb8d36a7d1e"
+      ],
+      "body_name": "Upper Housing"
+    },
+    {
+      "id": "46baf22f-4c7c-4d7c-ad35-e7cf6f74c5b5",
+      "type": "shell",
+      "parameters": {
+        "target_id": "6ecdd1e0-0bfd-4459-a074-b99fd5dad045",
+        "thickness": 2.4,
+        "removed_faces": []
+      },
+      "references": [
+        "6ecdd1e0-0bfd-4459-a074-b99fd5dad045"
+      ]
+    },
+    {
+      "id": "587ba8c1-019f-429c-b1d9-b2ec07b8c2e6",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": -60,
+              "y": -60,
+              "width": 120,
+              "height": 120,
+              "angle": 0.0,
+              "id": "9ae0c3c4-86ca-4d86-bf7c-d32503236c92"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "881c515d-7d55-4ba8-b2bd-319d31643889",
+      "type": "split",
+      "parameters": {
+        "target_id": "46baf22f-4c7c-4d7c-ad35-e7cf6f74c5b5",
+        "sketch_id": "587ba8c1-019f-429c-b1d9-b2ec07b8c2e6",
+        "profile": {
+          "outer_id": "9ae0c3c4-86ca-4d86-bf7c-d32503236c92",
+          "hole_ids": [],
+          "line_ids": [],
+          "region_sources": []
+        },
+        "distance": 60,
+        "direction": 1,
+        "through": false
+      },
+      "references": [
+        "46baf22f-4c7c-4d7c-ad35-e7cf6f74c5b5",
+        "587ba8c1-019f-429c-b1d9-b2ec07b8c2e6"
+      ]
+    },
+    {
+      "id": "99941b97-8428-4a59-9ed5-7713c3b7a7d4",
+      "type": "split_part",
+      "parameters": {
+        "split_id": "881c515d-7d55-4ba8-b2bd-319d31643889"
+      },
+      "references": [
+        "881c515d-7d55-4ba8-b2bd-319d31643889"
+      ],
+      "body_name": "Lower Housing"
+    },
+    {
+      "id": "45c684bf-585f-4796-95be-705f18e9fd65",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": -12.0
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "6f486fc6-f05d-4b35-840f-f83ec0a4b181",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0.0,
+            0.0,
+            -12.0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -15.0,
+              "y": 0.0,
+              "radius": 3.0,
+              "id": "cc93f160-f659-459b-989c-f2569bce06f3"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 15.0,
+              "y": 0.0,
+              "radius": 3.0,
+              "id": "d6965046-746b-4b4f-aea3-22a4f3c6b0de"
+            }
+          }
+        ],
+        "plane_id": "45c684bf-585f-4796-95be-705f18e9fd65"
+      },
+      "references": [
+        "45c684bf-585f-4796-95be-705f18e9fd65"
+      ]
+    },
+    {
+      "id": "ce08f758-43f1-43e8-a508-d73d6c1e5f95",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "6f486fc6-f05d-4b35-840f-f83ec0a4b181",
+        "outer_id": "cc93f160-f659-459b-989c-f2569bce06f3",
+        "hole_ids": [],
+        "distance": 10.0,
+        "operation": "join",
+        "target_id": "99941b97-8428-4a59-9ed5-7713c3b7a7d4",
+        "extent": "to_face",
+        "direction": -1,
+        "termination": {
+          "parent_id": "99941b97-8428-4a59-9ed5-7713c3b7a7d4",
+          "surface": "sphere",
+          "outward": false,
+          "normal": []
+        },
+        "additional_profiles": [
+          {
+            "outer_id": "d6965046-746b-4b4f-aea3-22a4f3c6b0de",
+            "hole_ids": [],
+            "line_ids": []
+          }
+        ]
+      },
+      "references": [
+        "6f486fc6-f05d-4b35-840f-f83ec0a4b181",
+        "99941b97-8428-4a59-9ed5-7713c3b7a7d4"
+      ]
+    },
+    {
+      "id": "9aab1078-a311-4d70-8a05-6b60cb56bb39",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0.0,
+            0.0,
+            -12.0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 0,
+              "y": 0,
+              "radius": 2.38125,
+              "id": "327b6e97-fd88-4f6e-93bb-7f5d8b1742a3"
+            }
+          }
+        ],
+        "plane_id": "45c684bf-585f-4796-95be-705f18e9fd65"
+      },
+      "references": [
+        "45c684bf-585f-4796-95be-705f18e9fd65"
+      ]
+    },
+    {
+      "id": "e02f6a45-de9d-4a78-bfc2-4607567aacb3",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "9aab1078-a311-4d70-8a05-6b60cb56bb39",
+        "outer_id": "327b6e97-fd88-4f6e-93bb-7f5d8b1742a3",
+        "hole_ids": [],
+        "distance": -60,
+        "operation": "cut",
+        "target_id": "ce08f758-43f1-43e8-a508-d73d6c1e5f95",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "9aab1078-a311-4d70-8a05-6b60cb56bb39",
+        "ce08f758-43f1-43e8-a508-d73d6c1e5f95"
+      ]
+    },
+    {
+      "id": "90d9aca5-fadc-4b34-9cd5-308bfa40be59",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 70,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "a871972c-2f87-49f2-bda7-fd6d6939529b"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 72,
+              "y": 2,
+              "radius": 1,
+              "id": "59a2e271-898f-4e46-94a5-3dbcdeb61cc1",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 70,
+              "y1": 6,
+              "x2": 74,
+              "y2": 6,
+              "id": "fec001a1-f802-4ff0-b9e5-86ccc8d0c45b",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "0ee10832-fc32-4075-bb37-8866201c6052",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 77,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "9fdab115-c53e-4545-982b-f27fbb5baa6a"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 79,
+              "y": 2,
+              "radius": 1,
+              "id": "20a1e87c-ae3f-4d1b-ab13-b44c9e471785",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 77,
+              "y1": 6,
+              "x2": 81,
+              "y2": 6,
+              "id": "a6b1ea30-0848-4756-8af6-e031a0620e58",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "e8b34b53-29ff-4510-bed2-7e90da74e076",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 84,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "bda3155f-5f47-4823-9ba4-7aa21fafefb1"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 86,
+              "y": 2,
+              "radius": 1,
+              "id": "94288ad4-9d0e-47a9-a8cb-102cb5e4a008",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 84,
+              "y1": 6,
+              "x2": 88,
+              "y2": 6,
+              "id": "87ec81f8-f0f0-470a-bed8-5c6e07f4781f",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "e076bdae-4882-4453-ad54-c27de2509976",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 91,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "a941094c-859b-4250-bba2-7b0d76d26130"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 93,
+              "y": 2,
+              "radius": 1,
+              "id": "806b5668-97f9-4d60-83cc-f3a24087c1c0",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 91,
+              "y1": 6,
+              "x2": 95,
+              "y2": 6,
+              "id": "76c14654-bd72-4995-8c05-9b261f726c7b",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "4c37d10d-773c-4a01-b1cd-91dfa54cfb85",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 98,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "e702e9ca-1d72-43ad-944e-4ade46092fe7"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 100,
+              "y": 2,
+              "radius": 1,
+              "id": "8e71793b-f50f-4729-8aa0-4e34d2cc9ff4",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 98,
+              "y1": 6,
+              "x2": 102,
+              "y2": 6,
+              "id": "f70355f7-0a33-41ba-8953-638d6ef4a3b4",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "c604dde1-bbc3-4b15-974a-140ddba751be",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 105,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "ccccbfc5-088e-4487-8b22-b6aee0fe919c"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 107,
+              "y": 2,
+              "radius": 1,
+              "id": "a7505157-7425-4fdb-8bb7-ce0c79a7fee4",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 105,
+              "y1": 6,
+              "x2": 109,
+              "y2": 6,
+              "id": "e8663b7f-60bf-414e-b425-7764ee9fd44a",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "60d2a0a5-f322-4052-a4fb-2f931a347a27",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 112,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "54b23f9b-c72b-4cc1-a36d-03a75b2bdeee"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 114,
+              "y": 2,
+              "radius": 1,
+              "id": "cbf13e07-1578-4dea-85c5-27df693a2813",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 112,
+              "y1": 6,
+              "x2": 116,
+              "y2": 6,
+              "id": "50716373-1515-4d7a-a7a1-16e777c46c7f",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "848f6eba-36a0-4fb4-8c10-b3d40c8af773",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 119,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "d103b09a-4009-49a9-a17d-ffbfd37c70a6"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 121,
+              "y": 2,
+              "radius": 1,
+              "id": "601f0fbd-d95e-4415-972b-b0c110457bb9",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 119,
+              "y1": 6,
+              "x2": 123,
+              "y2": 6,
+              "id": "ca215dfc-bfea-4a67-95c4-a7f1ddcddeed",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "9ab095ba-aa38-4a3e-90b3-67e10bf67b21",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 126,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "b7b2ba76-bbb6-44d6-bd8a-8e6a22283753"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 128,
+              "y": 2,
+              "radius": 1,
+              "id": "2ce42fd0-6e80-4014-af19-14eb7faf1f1d",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 126,
+              "y1": 6,
+              "x2": 130,
+              "y2": 6,
+              "id": "9ccbc558-f977-48c1-9388-1a28f60d6378",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "9db1c6b2-d856-40b1-9359-f8b0f7f408c7",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 133,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "05180d91-90e2-401c-8529-3de0c5252ec9"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 135,
+              "y": 2,
+              "radius": 1,
+              "id": "b19d4907-b637-4d2c-8fd0-d5ec118ac147",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 133,
+              "y1": 6,
+              "x2": 137,
+              "y2": 6,
+              "id": "e2751558-84f8-4f0e-9b1d-0aaedac70db7",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "dd8bbc1f-f67e-4dba-beb9-0fb7b0a2fea4",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 140,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "ff8d3fdf-f96c-4c2a-8357-07e49d875ad3"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 142,
+              "y": 2,
+              "radius": 1,
+              "id": "452afb25-cded-4ace-ab2b-b6abb8d9d113",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 140,
+              "y1": 6,
+              "x2": 144,
+              "y2": 6,
+              "id": "dc905f0b-7033-4a5c-a5a7-08e7bceca109",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "2fb3656b-410c-4615-a725-7169e70254b7",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 147,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "3e228688-9bb2-478e-a929-0c0c87e53192"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 149,
+              "y": 2,
+              "radius": 1,
+              "id": "774503e9-b4d0-4c41-8042-84532dc2fc3c",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 147,
+              "y1": 6,
+              "x2": 151,
+              "y2": 6,
+              "id": "e7a20630-cd2b-4f09-bb27-b3fd33ed74d0",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "fc61e9ed-c8c3-4f4f-a0bd-1b0b985fb2b3",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 154,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "d4b26136-7f15-499f-8e1b-6fa7ddc89d85"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 156,
+              "y": 2,
+              "radius": 1,
+              "id": "143760ea-0729-40e1-a089-e1b59d13eb05",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 154,
+              "y1": 6,
+              "x2": 158,
+              "y2": 6,
+              "id": "25a3ece7-1589-4354-9aff-c4a803dbf5d6",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "502d0deb-c280-4cdb-82c2-dba1ea6096e1",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 161,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "f2a85a5e-3c22-49c6-bc2e-3e0f321f68eb"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 163,
+              "y": 2,
+              "radius": 1,
+              "id": "4ab24bcb-e540-422a-9f6a-7edf61488174",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 161,
+              "y1": 6,
+              "x2": 165,
+              "y2": 6,
+              "id": "f7c8c916-f334-45b3-aab7-69332ad10e31",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "1fc3ceb5-58ed-4361-b9eb-2702effdf240",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 168,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "4db93af8-f0a9-40d3-82ba-978210d3dd4c"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 170,
+              "y": 2,
+              "radius": 1,
+              "id": "24baa913-a379-4ee5-b825-3f6fb14be623",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 168,
+              "y1": 6,
+              "x2": 172,
+              "y2": 6,
+              "id": "b2d819a4-d7e5-4487-89d7-dea7bf75e275",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "5122dc00-290a-451d-93b9-a9fb3503a254",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 175,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "aa2a9c51-8823-4288-af4a-be1065e29510"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 177,
+              "y": 2,
+              "radius": 1,
+              "id": "9389e9f6-c6e6-4a10-8c15-6fb7e07a0e81",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 175,
+              "y1": 6,
+              "x2": 179,
+              "y2": 6,
+              "id": "21fe8ac4-e92d-4e18-863c-7cec6beef648",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "d097e618-c9df-4669-914e-bfd47eaf0df8",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 182,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "43a1c428-a8df-4d24-851d-3f65847ea94f"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 184,
+              "y": 2,
+              "radius": 1,
+              "id": "2ef597f5-88c6-4ba5-9a23-e4c855dc7bb2",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 182,
+              "y1": 6,
+              "x2": 186,
+              "y2": 6,
+              "id": "89f64f32-f549-43b1-bda7-5ba0f28b9050",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "24c47eaf-373c-4d5f-8aae-229666d9d07e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 189,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "df71e830-22bc-4209-b472-95115efe7dc4"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 191,
+              "y": 2,
+              "radius": 1,
+              "id": "fee7a91f-3618-4ad1-bd27-fdaa531d55cc",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 189,
+              "y1": 6,
+              "x2": 193,
+              "y2": 6,
+              "id": "4a48e03c-3e9a-440d-90ed-eb446c46315e",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "bd268df6-bc54-4851-a978-a90a508d0662",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 196,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "e6cdc3a4-0ec5-4c18-b01b-39bd3cc3c32d"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 198,
+              "y": 2,
+              "radius": 1,
+              "id": "191e400f-5074-409b-b7d4-6e1aa7c3ca32",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 196,
+              "y1": 6,
+              "x2": 200,
+              "y2": 6,
+              "id": "cea44239-7ae2-48cf-9d97-5b451b42b5f3",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "5f249de7-5b90-4918-8b9c-f8d92aa3f57f",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 203,
+              "y": 0,
+              "width": 4,
+              "height": 4,
+              "angle": 0.0,
+              "id": "3da30780-d066-4646-8843-e9d4f272dd76"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 205,
+              "y": 2,
+              "radius": 1,
+              "id": "842b1f5f-9e52-4645-b8bc-26401f380ffa",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 203,
+              "y1": 6,
+              "x2": 207,
+              "y2": 6,
+              "id": "0d02ec5f-82d7-4543-84d0-8fc3b3cf9624",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "80d7a20e-1753-45f5-8175-38b692e48f08",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": -60
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "f4666318-3ebd-42fa-ac67-36d2c405594c",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            -60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -15,
+              "y": -8,
+              "radius": 1,
+              "id": "fbf009b7-eb09-4fb4-8222-a3975280b273"
+            }
+          }
+        ],
+        "plane_id": "80d7a20e-1753-45f5-8175-38b692e48f08"
+      },
+      "references": [
+        "80d7a20e-1753-45f5-8175-38b692e48f08"
+      ]
+    },
+    {
+      "id": "2575563f-5439-4bef-b4ec-b3d58d839c9b",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "f4666318-3ebd-42fa-ac67-36d2c405594c",
+        "outer_id": "fbf009b7-eb09-4fb4-8222-a3975280b273",
+        "hole_ids": [],
+        "distance": 35,
+        "operation": "cut",
+        "target_id": "e02f6a45-de9d-4a78-bfc2-4607567aacb3",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "f4666318-3ebd-42fa-ac67-36d2c405594c",
+        "e02f6a45-de9d-4a78-bfc2-4607567aacb3"
+      ]
+    },
+    {
+      "id": "f6cbec2a-89d1-4e35-9478-0f5da2e8bf9d",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            -60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 15,
+              "y": -8,
+              "radius": 1,
+              "id": "c65f970c-0a0e-4305-811c-80071b74e401"
+            }
+          }
+        ],
+        "plane_id": "80d7a20e-1753-45f5-8175-38b692e48f08"
+      },
+      "references": [
+        "80d7a20e-1753-45f5-8175-38b692e48f08"
+      ]
+    },
+    {
+      "id": "ae27a4cb-e526-448e-8edd-4c200e87de66",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "f6cbec2a-89d1-4e35-9478-0f5da2e8bf9d",
+        "outer_id": "c65f970c-0a0e-4305-811c-80071b74e401",
+        "hole_ids": [],
+        "distance": 35,
+        "operation": "cut",
+        "target_id": "2575563f-5439-4bef-b4ec-b3d58d839c9b",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "f6cbec2a-89d1-4e35-9478-0f5da2e8bf9d",
+        "2575563f-5439-4bef-b4ec-b3d58d839c9b"
+      ]
+    },
+    {
+      "id": "abeec611-4046-4e42-ac9c-44549acc68f7",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            -60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -15,
+              "y": 8,
+              "radius": 1,
+              "id": "12ff03d0-fb9f-46e5-9aac-0665fb81d100"
+            }
+          }
+        ],
+        "plane_id": "80d7a20e-1753-45f5-8175-38b692e48f08"
+      },
+      "references": [
+        "80d7a20e-1753-45f5-8175-38b692e48f08"
+      ]
+    },
+    {
+      "id": "5c18c9e2-4254-42c8-9a1b-c74fd7c22d90",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "abeec611-4046-4e42-ac9c-44549acc68f7",
+        "outer_id": "12ff03d0-fb9f-46e5-9aac-0665fb81d100",
+        "hole_ids": [],
+        "distance": 35,
+        "operation": "cut",
+        "target_id": "ae27a4cb-e526-448e-8edd-4c200e87de66",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "abeec611-4046-4e42-ac9c-44549acc68f7",
+        "ae27a4cb-e526-448e-8edd-4c200e87de66"
+      ]
+    },
+    {
+      "id": "31223574-bd8d-4904-ab6f-2e25809440b5",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            -60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 15,
+              "y": 8,
+              "radius": 1,
+              "id": "ad63dd02-129f-41b7-852d-ec2372a2eba4"
+            }
+          }
+        ],
+        "plane_id": "80d7a20e-1753-45f5-8175-38b692e48f08"
+      },
+      "references": [
+        "80d7a20e-1753-45f5-8175-38b692e48f08"
+      ]
+    },
+    {
+      "id": "a0352439-b725-44cd-ab9f-5b4af81385f3",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "31223574-bd8d-4904-ab6f-2e25809440b5",
+        "outer_id": "ad63dd02-129f-41b7-852d-ec2372a2eba4",
+        "hole_ids": [],
+        "distance": 35,
+        "operation": "cut",
+        "target_id": "5c18c9e2-4254-42c8-9a1b-c74fd7c22d90",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "31223574-bd8d-4904-ab6f-2e25809440b5",
+        "5c18c9e2-4254-42c8-9a1b-c74fd7c22d90"
+      ]
+    },
+    {
+      "id": "2947281e-a8b9-43e9-a66f-677b22c323e0",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": 60
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "7525e83f-a8fa-4230-9b72-0c2b56e653ed",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -15,
+              "y": -8,
+              "radius": 1,
+              "id": "0166ca99-4720-4ee1-a412-8190fc549c89"
+            }
+          }
+        ],
+        "plane_id": "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      },
+      "references": [
+        "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      ]
+    },
+    {
+      "id": "02cb59b3-8ade-4cfd-bd4c-68f4af5e1214",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "7525e83f-a8fa-4230-9b72-0c2b56e653ed",
+        "outer_id": "0166ca99-4720-4ee1-a412-8190fc549c89",
+        "hole_ids": [],
+        "distance": -35,
+        "operation": "cut",
+        "target_id": "881c515d-7d55-4ba8-b2bd-319d31643889",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "7525e83f-a8fa-4230-9b72-0c2b56e653ed",
+        "881c515d-7d55-4ba8-b2bd-319d31643889"
+      ]
+    },
+    {
+      "id": "894d7c39-775f-49f0-a53f-f8a225442321",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 15,
+              "y": -8,
+              "radius": 1,
+              "id": "8ba64adf-3137-4a34-a991-2065ece982a3"
+            }
+          }
+        ],
+        "plane_id": "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      },
+      "references": [
+        "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      ]
+    },
+    {
+      "id": "657d1ec6-77db-4391-b2dc-7ab9d06dea47",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "894d7c39-775f-49f0-a53f-f8a225442321",
+        "outer_id": "8ba64adf-3137-4a34-a991-2065ece982a3",
+        "hole_ids": [],
+        "distance": -35,
+        "operation": "cut",
+        "target_id": "02cb59b3-8ade-4cfd-bd4c-68f4af5e1214",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "894d7c39-775f-49f0-a53f-f8a225442321",
+        "02cb59b3-8ade-4cfd-bd4c-68f4af5e1214"
+      ]
+    },
+    {
+      "id": "ff37fb6f-7d77-42df-aeee-3f37b1495daa",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -15,
+              "y": 8,
+              "radius": 1,
+              "id": "b3eca24c-fbed-46db-9d8a-b4a5e90b4b14"
+            }
+          }
+        ],
+        "plane_id": "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      },
+      "references": [
+        "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      ]
+    },
+    {
+      "id": "858c4b99-29d7-43f6-90e2-f7a9df58f8d4",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "ff37fb6f-7d77-42df-aeee-3f37b1495daa",
+        "outer_id": "b3eca24c-fbed-46db-9d8a-b4a5e90b4b14",
+        "hole_ids": [],
+        "distance": -35,
+        "operation": "cut",
+        "target_id": "657d1ec6-77db-4391-b2dc-7ab9d06dea47",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "ff37fb6f-7d77-42df-aeee-3f37b1495daa",
+        "657d1ec6-77db-4391-b2dc-7ab9d06dea47"
+      ]
+    },
+    {
+      "id": "e6f9849b-aec9-4bde-b034-00cc218c2b82",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            60
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 15,
+              "y": 8,
+              "radius": 1,
+              "id": "f922ed22-915f-4824-be0f-e5b8a6a1d565"
+            }
+          }
+        ],
+        "plane_id": "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      },
+      "references": [
+        "2947281e-a8b9-43e9-a66f-677b22c323e0"
+      ]
+    },
+    {
+      "id": "54a694d5-2ca6-43ed-8d44-32d0ec02802e",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "e6f9849b-aec9-4bde-b034-00cc218c2b82",
+        "outer_id": "f922ed22-915f-4824-be0f-e5b8a6a1d565",
+        "hole_ids": [],
+        "distance": -35,
+        "operation": "cut",
+        "target_id": "858c4b99-29d7-43f6-90e2-f7a9df58f8d4",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "e6f9849b-aec9-4bde-b034-00cc218c2b82",
+        "858c4b99-29d7-43f6-90e2-f7a9df58f8d4"
+      ]
+    },
+    {
+      "id": "9940837a-c3ca-4fd8-abfc-ea2026ea460e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "FACE",
+        "frame": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "u": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "v": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 3,
+              "y": 3,
+              "width": 6,
+              "height": 4,
+              "angle": 17,
+              "id": "f38e4e0e-e412-413b-8332-04f3ad8c181a",
+              "construction": true
+            }
+          }
+        ],
+        "attachment": {
+          "parent_id": "a0352439-b725-44cd-ab9f-5b4af81385f3",
+          "face": "evaluated",
+          "boundary_id": null,
+          "segment": "210c4e6e527494df4213cd2dc4d9e220d0843b21c08822e515ff24ce4dbf33e5",
+          "support": {
+            "origins": [
+              "[\"99941b97-8428-4a59-9ed5-7713c3b7a7d4\",[\"evaluated\",null,\"09ece70a94419f81fad6f980401610816cc35b3436c286f214c733fa0cde2030\"]]"
+            ],
+            "root": "[\"99941b97-8428-4a59-9ed5-7713c3b7a7d4\",[\"evaluated\",null,\"09ece70a94419f81fad6f980401610816cc35b3436c286f214c733fa0cde2030\"]]",
+            "anchor": [
+              -49.26060606060606,
+              -12.315151515151513
+            ],
+            "sense": 1,
+            "count": 1
+          }
+        }
+      },
+      "references": [
+        "a0352439-b725-44cd-ab9f-5b4af81385f3"
+      ]
+    }
+  ]
+}

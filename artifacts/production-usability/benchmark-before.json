@@ -1,0 +1,795 @@
+{
+  "units": "milliseconds",
+  "samples": 3,
+  "qt": true,
+  "note": "In-process repeated timings; phase durations are inclusive. open_cold clears analytic profile caches. No telemetry or network.",
+  "models": {
+    "simple": {
+      "features": 4,
+      "sketches": 2,
+      "bodies": 1,
+      "operations": {
+        "open_cold": {
+          "median_ms": 19.002724000074522,
+          "min_ms": 17.69112900001346,
+          "max_ms": 24.290645999826666,
+          "samples_ms": [
+            24.290645999826666,
+            19.002724000074522,
+            17.69112900001346
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 0.48803699996824434,
+            "face_history.propagate": 6.4019690000804985,
+            "kernel.boolean.combine": 13.8980949998313,
+            "kernel.boolean.run": 6.01307200008705,
+            "kernel.extrude": 1.881843999854027,
+            "profile.legacy": 0.5704249999780586,
+            "profile.resolve": 0.5819479999900068
+          },
+          "phase_call_medians": {
+            "face_history.classify": 1,
+            "face_history.propagate": 1,
+            "kernel.boolean.combine": 1,
+            "kernel.boolean.run": 2,
+            "kernel.extrude": 1,
+            "profile.legacy": 1,
+            "profile.resolve": 1
+          }
+        },
+        "open_warm": {
+          "median_ms": 17.44822400019075,
+          "min_ms": 14.922157999990304,
+          "max_ms": 18.186077999871486,
+          "samples_ms": [
+            14.922157999990304,
+            18.186077999871486,
+            17.44822400019075
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 0.4893899999842688,
+            "face_history.propagate": 5.340002000139066,
+            "kernel.boolean.combine": 12.770064999813258,
+            "kernel.boolean.run": 5.847676000030333,
+            "kernel.extrude": 1.564901999927315,
+            "profile.legacy": 0.6014789998971537,
+            "profile.resolve": 0.6130960000518826
+          },
+          "phase_call_medians": {
+            "face_history.classify": 1,
+            "face_history.propagate": 1,
+            "kernel.boolean.combine": 1,
+            "kernel.boolean.run": 2,
+            "kernel.extrude": 1,
+            "profile.legacy": 1,
+            "profile.resolve": 1
+          }
+        },
+        "edit_dimension": {
+          "median_ms": 16.553446999978405,
+          "min_ms": 14.055619999908231,
+          "max_ms": 18.592911000041568,
+          "samples_ms": [
+            14.055619999908231,
+            16.553446999978405,
+            18.592911000041568
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 0.3779030000714556,
+            "face_history.propagate": 5.871545999980299,
+            "kernel.boolean.combine": 13.011454000206868,
+            "kernel.boolean.run": 5.041118000008282,
+            "kernel.extrude": 1.355649000061021,
+            "profile.legacy": 0.42418500015628524,
+            "profile.resolve": 0.4342909999195399
+          },
+          "phase_call_medians": {
+            "face_history.classify": 1,
+            "face_history.propagate": 1,
+            "kernel.boolean.combine": 1,
+            "kernel.boolean.run": 2,
+            "kernel.extrude": 1,
+            "profile.legacy": 1,
+            "profile.resolve": 1
+          }
+        },
+        "add_construction_line": {
+          "median_ms": 0.25346499978695647,
+          "min_ms": 0.21588200002042868,
+          "max_ms": 0.26623800022207433,
+          "samples_ms": [
+            0.21588200002042868,
+            0.26623800022207433,
+            0.25346499978695647
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "undo": {
+          "median_ms": 16.281466999998884,
+          "min_ms": 15.093233000015971,
+          "max_ms": 16.67121299988139,
+          "samples_ms": [
+            16.67121299988139,
+            15.093233000015971,
+            16.281466999998884
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 0.5020610001338355,
+            "face_history.propagate": 5.470346000038262,
+            "kernel.boolean.combine": 12.417891000040981,
+            "kernel.boolean.run": 5.498032000105013,
+            "kernel.extrude": 1.5039140000681073,
+            "profile.legacy": 0.6788319999486703,
+            "profile.resolve": 0.6900969999605877
+          },
+          "phase_call_medians": {
+            "face_history.classify": 1,
+            "face_history.propagate": 1,
+            "kernel.boolean.combine": 1,
+            "kernel.boolean.run": 2,
+            "kernel.extrude": 1,
+            "profile.legacy": 1,
+            "profile.resolve": 1
+          }
+        },
+        "redo": {
+          "median_ms": 17.815727999959563,
+          "min_ms": 17.225307999979123,
+          "max_ms": 18.148750999898766,
+          "samples_ms": [
+            17.225307999979123,
+            17.815727999959563,
+            18.148750999898766
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 0.4040239998630568,
+            "face_history.propagate": 6.352988999879017,
+            "kernel.boolean.combine": 14.530930000091757,
+            "kernel.boolean.run": 5.38530499989065,
+            "kernel.extrude": 1.412562000041362,
+            "profile.legacy": 0.4670319999604544,
+            "profile.resolve": 0.47725599984005385
+          },
+          "phase_call_medians": {
+            "face_history.classify": 1,
+            "face_history.propagate": 1,
+            "kernel.boolean.combine": 1,
+            "kernel.boolean.run": 2,
+            "kernel.extrude": 1,
+            "profile.legacy": 1,
+            "profile.resolve": 1
+          }
+        },
+        "stl": {
+          "median_ms": 7.053621000068233,
+          "min_ms": 5.871403000128339,
+          "max_ms": 7.9631720000179484,
+          "samples_ms": [
+            5.871403000128339,
+            7.053621000068233,
+            7.9631720000179484
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "step": {
+          "median_ms": 12.239216000125452,
+          "min_ms": 11.742799999865383,
+          "max_ms": 14.647423000042181,
+          "samples_ms": [
+            14.647423000042181,
+            12.239216000125452,
+            11.742799999865383
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "ui_open": {
+          "median_ms": 65.3648110001086,
+          "min_ms": 62.64612299992223,
+          "max_ms": 141.42165299995213,
+          "samples_ms": [
+            62.64612299992223,
+            141.42165299995213,
+            65.3648110001086
+          ],
+          "phase_inclusive_medians_ms": {
+            "display.edge_mesh": 0.686764999954903,
+            "display.tessellate": 13.8263310000184
+          },
+          "phase_call_medians": {
+            "display.edge_mesh": 1,
+            "display.tessellate": 1
+          }
+        },
+        "ui_new_sketch": {
+          "median_ms": 215.00790200002484,
+          "min_ms": 174.46354200001224,
+          "max_ms": 224.74680200002695,
+          "samples_ms": [
+            224.74680200002695,
+            174.46354200001224,
+            215.00790200002484
+          ],
+          "phase_inclusive_medians_ms": {
+            "display.edge_mesh": 0.5165559998658864,
+            "display.tessellate": 15.17455299995163,
+            "face_history.classify": 0.4197999999178137,
+            "face_history.propagate": 5.603706000101738,
+            "kernel.boolean.combine": 13.67137800002638,
+            "kernel.boolean.run": 5.619386000034865,
+            "kernel.extrude": 1.9212999998217128,
+            "profile.legacy": 0.7056070000999171,
+            "profile.resolve": 0.7207880000805744
+          },
+          "phase_call_medians": {
+            "display.edge_mesh": 1,
+            "display.tessellate": 1,
+            "face_history.classify": 1,
+            "face_history.propagate": 1,
+            "kernel.boolean.combine": 1,
+            "kernel.boolean.run": 2,
+            "kernel.extrude": 1,
+            "profile.legacy": 1,
+            "profile.resolve": 1
+          }
+        },
+        "ui_hover": {
+          "median_ms": 31.12556700011737,
+          "min_ms": 24.97568500007219,
+          "max_ms": 32.814987999927325,
+          "samples_ms": [
+            31.12556700011737,
+            32.814987999927325,
+            24.97568500007219
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "ui_draw_circle": {
+          "median_ms": 126.32264500007295,
+          "min_ms": 95.15887200018369,
+          "max_ms": 126.9782850001775,
+          "samples_ms": [
+            95.15887200018369,
+            126.9782850001775,
+            126.32264500007295
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        }
+      }
+    },
+    "sun": {
+      "features": 12,
+      "sketches": 4,
+      "bodies": 2,
+      "operations": {
+        "open_cold": {
+          "median_ms": 322.9638630000409,
+          "min_ms": 250.80500699982622,
+          "max_ms": 334.8413690000598,
+          "samples_ms": [
+            250.80500699982622,
+            322.9638630000409,
+            334.8413690000598
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 3.213514999970357,
+            "face_history.propagate": 17.15902099977029,
+            "kernel.boolean.combine": 137.69110399994133,
+            "kernel.boolean.run": 210.5357999998887,
+            "kernel.extrude": 3.31500600009349,
+            "profile.legacy": 6.462353000415533,
+            "profile.resolve": 8.99331099981282
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "open_warm": {
+          "median_ms": 296.56466600022213,
+          "min_ms": 287.40628600007767,
+          "max_ms": 439.2856330000541,
+          "samples_ms": [
+            439.2856330000541,
+            296.56466600022213,
+            287.40628600007767
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 2.1181130000513804,
+            "face_history.propagate": 23.209730000189666,
+            "kernel.boolean.combine": 158.2031239997832,
+            "kernel.boolean.run": 210.16821899888782,
+            "kernel.extrude": 3.9993549999053357,
+            "profile.legacy": 7.850859999734894,
+            "profile.resolve": 6.699029999936101
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "edit_dimension": {
+          "median_ms": 282.5261049999881,
+          "min_ms": 210.56797799997184,
+          "max_ms": 310.32009099999414,
+          "samples_ms": [
+            210.56797799997184,
+            282.5261049999881,
+            310.32009099999414
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 1.618285999938962,
+            "face_history.propagate": 13.322364000032394,
+            "kernel.boolean.combine": 167.4463150000065,
+            "kernel.boolean.run": 214.38332099978652,
+            "kernel.extrude": 1.9629939999958879,
+            "profile.legacy": 5.00861800014718,
+            "profile.resolve": 3.959464999525153
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "add_construction_line": {
+          "median_ms": 205.34023200002594,
+          "min_ms": 203.22719399996458,
+          "max_ms": 225.5477430001065,
+          "samples_ms": [
+            205.34023200002594,
+            203.22719399996458,
+            225.5477430001065
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 0.888132999989466,
+            "face_history.propagate": 13.479256999971767,
+            "kernel.boolean.combine": 107.29170700005852,
+            "kernel.boolean.run": 147.8290959998958,
+            "kernel.extrude": 1.9785739998496865,
+            "profile.legacy": 5.247892999932446,
+            "profile.resolve": 4.203692000146475
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "undo": {
+          "median_ms": 207.31645000000753,
+          "min_ms": 205.64470899989828,
+          "max_ms": 208.75416399985625,
+          "samples_ms": [
+            205.64470899989828,
+            208.75416399985625,
+            207.31645000000753
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 1.0345169996526238,
+            "face_history.propagate": 12.102857999934713,
+            "kernel.boolean.combine": 102.95266599973729,
+            "kernel.boolean.run": 149.05524299979334,
+            "kernel.extrude": 1.6684729998814873,
+            "profile.legacy": 5.514504999609926,
+            "profile.resolve": 4.282931999796347
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "redo": {
+          "median_ms": 241.3701929999661,
+          "min_ms": 202.00325600012548,
+          "max_ms": 306.77315199977784,
+          "samples_ms": [
+            306.77315199977784,
+            202.00325600012548,
+            241.3701929999661
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 1.7753330002960865,
+            "face_history.propagate": 14.002094000034049,
+            "kernel.boolean.combine": 127.43057800003044,
+            "kernel.boolean.run": 171.771613999681,
+            "kernel.extrude": 1.5930370000205585,
+            "profile.legacy": 6.4628190000348695,
+            "profile.resolve": 5.412371000147687
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "stl": {
+          "median_ms": 171.74669500013806,
+          "min_ms": 169.08767800009628,
+          "max_ms": 280.79339299983985,
+          "samples_ms": [
+            280.79339299983985,
+            169.08767800009628,
+            171.74669500013806
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "step": {
+          "median_ms": 36.03104100011478,
+          "min_ms": 35.72114799999326,
+          "max_ms": 105.0130099999933,
+          "samples_ms": [
+            35.72114799999326,
+            36.03104100011478,
+            105.0130099999933
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "ui_open": {
+          "median_ms": 1430.3143199999795,
+          "min_ms": 1304.8893289999342,
+          "max_ms": 1551.700756999935,
+          "samples_ms": [
+            1551.700756999935,
+            1304.8893289999342,
+            1430.3143199999795
+          ],
+          "phase_inclusive_medians_ms": {
+            "display.edge_mesh": 2.40705600003821,
+            "display.tessellate": 1158.651559999953
+          },
+          "phase_call_medians": {
+            "display.edge_mesh": 1,
+            "display.tessellate": 1
+          }
+        },
+        "ui_new_sketch": {
+          "median_ms": 1870.7015519999004,
+          "min_ms": 1711.3156089999393,
+          "max_ms": 1958.0113699998947,
+          "samples_ms": [
+            1958.0113699998947,
+            1870.7015519999004,
+            1711.3156089999393
+          ],
+          "phase_inclusive_medians_ms": {
+            "display.edge_mesh": 2.845595000053436,
+            "display.tessellate": 1084.7808970002006,
+            "face_history.classify": 1.3416660001439595,
+            "face_history.propagate": 23.882984000010765,
+            "kernel.boolean.combine": 177.62449900010324,
+            "kernel.boolean.run": 273.5090300000138,
+            "kernel.extrude": 4.124557000068307,
+            "profile.legacy": 7.905806000053417,
+            "profile.resolve": 6.952304999913395
+          },
+          "phase_call_medians": {
+            "display.edge_mesh": 1,
+            "display.tessellate": 1,
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "ui_hover": {
+          "median_ms": 59.471006999956444,
+          "min_ms": 36.889858999984426,
+          "max_ms": 77.017387000069,
+          "samples_ms": [
+            77.017387000069,
+            36.889858999984426,
+            59.471006999956444
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "ui_draw_circle": {
+          "median_ms": 327.49666300014724,
+          "min_ms": 255.69432600013897,
+          "max_ms": 347.83442200000536,
+          "samples_ms": [
+            255.69432600013897,
+            347.83442200000536,
+            327.49666300014724
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        }
+      }
+    },
+    "complex": {
+      "features": 32,
+      "sketches": 24,
+      "bodies": 2,
+      "operations": {
+        "open_cold": {
+          "median_ms": 451.1875959999543,
+          "min_ms": 436.1292109999795,
+          "max_ms": 511.7240409999795,
+          "samples_ms": [
+            436.1292109999795,
+            511.7240409999795,
+            451.1875959999543
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 3.2130000004144676,
+            "face_history.propagate": 26.003559999935533,
+            "kernel.boolean.combine": 230.14917600016815,
+            "kernel.boolean.run": 321.24471799988896,
+            "kernel.extrude": 2.004695000096035,
+            "profile.legacy": 11.644755999896006,
+            "profile.resolve": 13.684704000297643
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "open_warm": {
+          "median_ms": 249.6371330000784,
+          "min_ms": 231.60966600016764,
+          "max_ms": 561.6426839999349,
+          "samples_ms": [
+            561.6426839999349,
+            249.6371330000784,
+            231.60966600016764
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 1.0409080002773408,
+            "face_history.propagate": 13.230310000153622,
+            "kernel.boolean.combine": 116.13845200008655,
+            "kernel.boolean.run": 175.37674399932257,
+            "kernel.extrude": 1.824731000169777,
+            "profile.legacy": 6.128756999942198,
+            "profile.resolve": 5.196178000005602
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "edit_dimension": {
+          "median_ms": 261.81456800009073,
+          "min_ms": 215.3939239999545,
+          "max_ms": 689.7262760001013,
+          "samples_ms": [
+            215.3939239999545,
+            261.81456800009073,
+            689.7262760001013
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 1.279877999877499,
+            "face_history.propagate": 13.248576999785655,
+            "kernel.boolean.combine": 115.54715299985219,
+            "kernel.boolean.run": 190.95817900074508,
+            "kernel.extrude": 1.7732320000050095,
+            "profile.legacy": 7.782703999964724,
+            "profile.resolve": 6.685776999802329
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "add_construction_line": {
+          "median_ms": 1.121952999938003,
+          "min_ms": 1.0818519999702403,
+          "max_ms": 2.359336999916195,
+          "samples_ms": [
+            1.0818519999702403,
+            2.359336999916195,
+            1.121952999938003
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "undo": {
+          "median_ms": 635.7305659998929,
+          "min_ms": 558.8426409999556,
+          "max_ms": 892.0902410000053,
+          "samples_ms": [
+            635.7305659998929,
+            558.8426409999556,
+            892.0902410000053
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 10.241199999654782,
+            "face_history.propagate": 49.540584000169474,
+            "kernel.boolean.combine": 310.31028699999297,
+            "kernel.boolean.run": 428.3251130004828,
+            "kernel.extrude": 3.5614340001757228,
+            "profile.legacy": 16.579518000298776,
+            "profile.resolve": 10.526572000117085
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "redo": {
+          "median_ms": 247.1036939998612,
+          "min_ms": 217.08097399982762,
+          "max_ms": 457.8717689998939,
+          "samples_ms": [
+            457.8717689998939,
+            247.1036939998612,
+            217.08097399982762
+          ],
+          "phase_inclusive_medians_ms": {
+            "face_history.classify": 1.4641110001321067,
+            "face_history.propagate": 15.234907999683855,
+            "kernel.boolean.combine": 116.08506499987925,
+            "kernel.boolean.run": 182.50644800036753,
+            "kernel.extrude": 2.260094000121171,
+            "profile.legacy": 5.015994999894247,
+            "profile.resolve": 4.003802999932304
+          },
+          "phase_call_medians": {
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "stl": {
+          "median_ms": 173.99016400008804,
+          "min_ms": 164.2747400001099,
+          "max_ms": 215.95999300006952,
+          "samples_ms": [
+            173.99016400008804,
+            215.95999300006952,
+            164.2747400001099
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "step": {
+          "median_ms": 40.75115599994206,
+          "min_ms": 35.59684800006835,
+          "max_ms": 41.00834199994097,
+          "samples_ms": [
+            41.00834199994097,
+            40.75115599994206,
+            35.59684800006835
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "ui_open": {
+          "median_ms": 768.4147639999992,
+          "min_ms": 764.0894779999599,
+          "max_ms": 851.350352000054,
+          "samples_ms": [
+            851.350352000054,
+            768.4147639999992,
+            764.0894779999599
+          ],
+          "phase_inclusive_medians_ms": {
+            "display.edge_mesh": 2.112630000056015,
+            "display.tessellate": 620.4867970000123
+          },
+          "phase_call_medians": {
+            "display.edge_mesh": 1,
+            "display.tessellate": 1
+          }
+        },
+        "ui_new_sketch": {
+          "median_ms": 1188.1606530000681,
+          "min_ms": 1179.86469199991,
+          "max_ms": 1422.022803000118,
+          "samples_ms": [
+            1422.022803000118,
+            1179.86469199991,
+            1188.1606530000681
+          ],
+          "phase_inclusive_medians_ms": {
+            "display.edge_mesh": 2.164492000019891,
+            "display.tessellate": 717.580556999792,
+            "face_history.classify": 1.345727000170882,
+            "face_history.propagate": 13.444724000009955,
+            "kernel.boolean.combine": 104.33683900009783,
+            "kernel.boolean.run": 147.01393300038035,
+            "kernel.extrude": 1.7230420000942104,
+            "profile.legacy": 5.830376999711007,
+            "profile.resolve": 4.711125999847354
+          },
+          "phase_call_medians": {
+            "display.edge_mesh": 1,
+            "display.tessellate": 1,
+            "face_history.classify": 8,
+            "face_history.propagate": 3,
+            "kernel.boolean.combine": 3,
+            "kernel.boolean.run": 19,
+            "kernel.extrude": 1,
+            "profile.legacy": 5,
+            "profile.resolve": 5
+          }
+        },
+        "ui_hover": {
+          "median_ms": 34.24475699989671,
+          "min_ms": 31.96275899995271,
+          "max_ms": 39.14540900018437,
+          "samples_ms": [
+            39.14540900018437,
+            31.96275899995271,
+            34.24475699989671
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        },
+        "ui_draw_circle": {
+          "median_ms": 135.7103670000015,
+          "min_ms": 122.28682899990417,
+          "max_ms": 189.16049299991755,
+          "samples_ms": [
+            135.7103670000015,
+            189.16049299991755,
+            122.28682899990417
+          ],
+          "phase_inclusive_medians_ms": {},
+          "phase_call_medians": {}
+        }
+      }
+    }
+  }
+}

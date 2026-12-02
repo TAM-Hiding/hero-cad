@@ -2684,3 +2684,55 @@ The final follow-up commit records validation only. No schema, geometry, source
 or artifact changes follow the verified source commit. Operator acceptance on
 the physical Ubuntu/NVIDIA workstation remains outstanding. Keep PR #52 draft;
 PR #51 is still draft/unmerged at its original head.
+
+## Production usability sprint — December 1, 2026 (operator timezone)
+
+Baseline verified at PR #52 commit 4c55361590701e15606c6a8c1736e1f68592d977,
+including PR #51. Its last successful workflow is run 285. The baseline reports
+1,206 passing tests on Ubuntu 22.04 and 24.04. The known Debian face-view
+assertion is kept distinct. Earlier branches/PRs are not modified by this sprint.
+
+Focused checks covered empty documents/first solids, schema compatibility,
+logical body identity, persistent names/visibility, current-face attachment,
+all five construction primitive families, cached regeneration invalidation,
+body controls, face disambiguation, explicit export and rollback. Completed
+groups include 194 kernel passes, 75 production core/UI passes, 58 correction
+passes, 62 attachment/UI transaction passes, 15 legacy-schema follow-up passes,
+and four acceptance/popup-close passes. These groups overlap; counts are not
+summed into a unique-suite total. Full-suite results are recorded below when
+available. `git diff --check` passes.
+
+The first consolidated attempt exposed a native VTK teardown crash: a face
+candidate popup's hide callback rendered after the native context finalized.
+Cleanup now removes its temporary actor and schedules Qt repaint; the window
+closes the popup before Finalize. Focused actual-widget teardown coverage passes.
+Legacy tests now explicitly request their former seed-box fixtures. Tests for
+newly named independent bodies expect schema 19; legacy schema-gate tests strip
+new optional metadata before exercising their original validation boundaries.
+No geometric assertions or kernel export checks were relaxed.
+
+One independent integrated review and one targeted follow-up were completed.
+The review found a shadowed regeneration-cache variable, a cached To Face
+currentness check bypass, metadata ownership during New/Join conversion, an
+export hard-link cleanup/rollback gap and zero-box legacy-header validation.
+All were corrected; the follow-up passed 33 targeted tests without further
+findings. Later popup teardown, explicit body-row selection and acceptance-model
+checks received focused regression coverage; no second independent review is
+claimed beyond the authorized review and follow-up.
+
+Actual Qt/VTK widgets, pointer/keyboard events, pixel checks and file dialogs were
+tested with Linux xcb/Xvfb and software GL. Native desktop automation is disabled
+in this execution, so physical workstation body/face highlighting, isolation,
+export selection and NVIDIA behavior remain operator acceptance checks. No
+unperformed workstation interaction is represented as completed.
+
+Three-sample controlled benchmarks, raw inclusive timings and environment are
+in artifacts/production-usability and docs/PRODUCTION_USABILITY.md. The Sun
+New Sketch median fell 1870.702→220.141 ms; complex New Sketch
+1188.161→259.444 ms. Cold complex UI display regressed 768.415→1130.317 ms
+under shared software rendering, so universal loading speedup is not claimed.
+Supplemental after-only tests cover exit, visibility, actual face picking and
+rotation. The 50-feature sketch-first acceptance model has 33 sketches, two
+named solids, no seed, tested current planar attachment/construction conversion,
+native reopen, 2.4→2.5 mm upstream shell regeneration and validated STEP/STL.
+Its geometry is illustrative, not a qualified physical design.

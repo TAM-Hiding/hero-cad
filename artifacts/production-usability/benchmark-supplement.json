@@ -1,0 +1,343 @@
+{
+  "note": "After-only supplemental software-GL measurements; not a before/after comparison. Synchronous callback includes Render; subsequent queued Qt repaint excluded.",
+  "models": {
+    "simple": {
+      "ui_finish_sketch": {
+        "median_ms": 39.091516000098636,
+        "min_ms": 38.96620700015774,
+        "max_ms": 43.825163999827055,
+        "samples_ms": [
+          38.96620700015774,
+          39.091516000098636,
+          43.825163999827055
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 34.86730999975407
+        },
+        "phase_call_medians": {
+          "ui.render": 2
+        }
+      },
+      "ui_body_visibility": {
+        "median_ms": 29.15479100010998,
+        "min_ms": 26.372856000307365,
+        "max_ms": 31.109104999814008,
+        "samples_ms": [
+          26.372856000307365,
+          31.109104999814008,
+          29.15479100010998
+        ],
+        "phase_inclusive_medians_ms": {
+          "display.edge_mesh": 0.036378000004333444,
+          "display.tessellate": 0.3482970000732166,
+          "document.edit": 0.08291300036944449,
+          "ui.browser": 1.0640430000421475,
+          "ui.prepare_display": 0.7969060002324113,
+          "ui.properties": 0.1817469997149601,
+          "ui.publish_display": 0.791681000009703,
+          "ui.refresh": 27.399787999911496,
+          "ui.render": 23.964468999565725
+        },
+        "phase_call_medians": {
+          "display.edge_mesh": 1,
+          "display.tessellate": 1,
+          "document.edit": 1,
+          "ui.browser": 1,
+          "ui.prepare_display": 1,
+          "ui.properties": 1,
+          "ui.publish_display": 1,
+          "ui.refresh": 1,
+          "ui.render": 2
+        }
+      },
+      "ui_face_selection": {
+        "median_ms": 20.147711999925377,
+        "min_ms": 16.73367099965617,
+        "max_ms": 21.588393000001815,
+        "samples_ms": [
+          21.588393000001815,
+          16.73367099965617,
+          20.147711999925377
+        ],
+        "phase_inclusive_medians_ms": {
+          "attachment.identify": 0.5420219999905385,
+          "attachment.resolve": 0.042613000005076174,
+          "ui.render": 17.476354999871546
+        },
+        "phase_call_medians": {
+          "attachment.identify": 1,
+          "attachment.resolve": 1,
+          "ui.render": 1
+        }
+      },
+      "ui_rotation": {
+        "median_ms": 16.58712399967044,
+        "min_ms": 15.953651000017999,
+        "max_ms": 18.250480000006064,
+        "samples_ms": [
+          18.250480000006064,
+          16.58712399967044,
+          15.953651000017999
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 16.152027000316593
+        },
+        "phase_call_medians": {
+          "ui.render": 1
+        }
+      }
+    },
+    "sun": {
+      "ui_finish_sketch": {
+        "median_ms": 108.50248399992779,
+        "min_ms": 106.53611899988391,
+        "max_ms": 115.24539999982153,
+        "samples_ms": [
+          115.24539999982153,
+          106.53611899988391,
+          108.50248399992779
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 105.26374900018709
+        },
+        "phase_call_medians": {
+          "ui.render": 2
+        }
+      },
+      "ui_body_visibility": {
+        "median_ms": 304.81225099993026,
+        "min_ms": 299.8285830003624,
+        "max_ms": 342.87842699995963,
+        "samples_ms": [
+          299.8285830003624,
+          304.81225099993026,
+          342.87842699995963
+        ],
+        "phase_inclusive_medians_ms": {
+          "display.edge_mesh": 1.5155030000642,
+          "display.tessellate": 218.82496300031562,
+          "document.edit": 0.24634399960632436,
+          "ui.browser": 1.4546649999829242,
+          "ui.prepare_display": 222.63988599979712,
+          "ui.properties": 0.15487700011362904,
+          "ui.publish_display": 1.2523040004452923,
+          "ui.refresh": 82.3837379998622,
+          "ui.render": 76.98349500014956
+        },
+        "phase_call_medians": {
+          "display.edge_mesh": 1,
+          "display.tessellate": 1,
+          "document.edit": 1,
+          "ui.browser": 1,
+          "ui.prepare_display": 1,
+          "ui.properties": 1,
+          "ui.publish_display": 1,
+          "ui.refresh": 1,
+          "ui.render": 2
+        }
+      },
+      "ui_face_selection": {
+        "median_ms": 104.64307799975359,
+        "min_ms": 100.67740399972536,
+        "max_ms": 105.05112500004543,
+        "samples_ms": [
+          105.05112500004543,
+          104.64307799975359,
+          100.67740399972536
+        ],
+        "phase_inclusive_medians_ms": {
+          "attachment.identify": 0.055544999668200035,
+          "ui.render": 59.207660000083706
+        },
+        "phase_call_medians": {
+          "attachment.identify": 1,
+          "ui.render": 1
+        }
+      },
+      "ui_rotation": {
+        "median_ms": 59.20201299977634,
+        "min_ms": 49.77222499974232,
+        "max_ms": 61.59044200012431,
+        "samples_ms": [
+          59.20201299977634,
+          49.77222499974232,
+          61.59044200012431
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 58.38125399986893
+        },
+        "phase_call_medians": {
+          "ui.render": 1
+        }
+      }
+    },
+    "complex": {
+      "ui_finish_sketch": {
+        "median_ms": 103.44292799982213,
+        "min_ms": 93.05357599987474,
+        "max_ms": 109.85547199970824,
+        "samples_ms": [
+          103.44292799982213,
+          109.85547199970824,
+          93.05357599987474
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 97.06728500032114
+        },
+        "phase_call_medians": {
+          "ui.render": 2
+        }
+      },
+      "ui_body_visibility": {
+        "median_ms": 396.200719999797,
+        "min_ms": 353.79783600001247,
+        "max_ms": 442.64224600010493,
+        "samples_ms": [
+          396.200719999797,
+          353.79783600001247,
+          442.64224600010493
+        ],
+        "phase_inclusive_medians_ms": {
+          "display.edge_mesh": 2.5113269998655596,
+          "display.tessellate": 308.99004000002606,
+          "document.edit": 0.5640199997287709,
+          "ui.browser": 4.0884499999265245,
+          "ui.prepare_display": 315.3572900000654,
+          "ui.properties": 0.20575300004566088,
+          "ui.publish_display": 1.1082099999839556,
+          "ui.refresh": 83.2871040001919,
+          "ui.render": 75.61639300001843
+        },
+        "phase_call_medians": {
+          "display.edge_mesh": 1,
+          "display.tessellate": 1,
+          "document.edit": 1,
+          "ui.browser": 1,
+          "ui.prepare_display": 1,
+          "ui.properties": 1,
+          "ui.publish_display": 1,
+          "ui.refresh": 1,
+          "ui.render": 2
+        }
+      },
+      "ui_face_selection": {
+        "median_ms": 104.64043399997536,
+        "min_ms": 96.62237700013065,
+        "max_ms": 105.38306199987346,
+        "samples_ms": [
+          105.38306199987346,
+          104.64043399997536,
+          96.62237700013065
+        ],
+        "phase_inclusive_medians_ms": {
+          "attachment.identify": 0.06246700013434747,
+          "ui.render": 57.699246000083804
+        },
+        "phase_call_medians": {
+          "attachment.identify": 1,
+          "ui.render": 1
+        }
+      },
+      "ui_rotation": {
+        "median_ms": 54.346154000086244,
+        "min_ms": 54.08074800016038,
+        "max_ms": 58.53335000028892,
+        "samples_ms": [
+          58.53335000028892,
+          54.08074800016038,
+          54.346154000086244
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 53.53543399996852
+        },
+        "phase_call_medians": {
+          "ui.render": 1
+        }
+      }
+    },
+    "dependent": {
+      "ui_finish_sketch": {
+        "median_ms": 104.19937200003915,
+        "min_ms": 100.76151700013725,
+        "max_ms": 141.31499699988126,
+        "samples_ms": [
+          100.76151700013725,
+          141.31499699988126,
+          104.19937200003915
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 98.35107099979723
+        },
+        "phase_call_medians": {
+          "ui.render": 2
+        }
+      },
+      "ui_body_visibility": {
+        "median_ms": 354.1764369997509,
+        "min_ms": 347.6188950003234,
+        "max_ms": 455.0924509999277,
+        "samples_ms": [
+          455.0924509999277,
+          354.1764369997509,
+          347.6188950003234
+        ],
+        "phase_inclusive_medians_ms": {
+          "display.edge_mesh": 2.2053339998819865,
+          "display.tessellate": 250.93099500008975,
+          "document.edit": 0.7417340002575656,
+          "ui.browser": 3.7688129996240605,
+          "ui.prepare_display": 260.2900309998404,
+          "ui.properties": 6.320606999906886,
+          "ui.publish_display": 1.1684520000017073,
+          "ui.refresh": 95.0691539997024,
+          "ui.render": 82.90725900042162
+        },
+        "phase_call_medians": {
+          "display.edge_mesh": 1,
+          "display.tessellate": 1,
+          "document.edit": 1,
+          "ui.browser": 1,
+          "ui.prepare_display": 1,
+          "ui.properties": 1,
+          "ui.publish_display": 1,
+          "ui.refresh": 1,
+          "ui.render": 2
+        }
+      },
+      "ui_face_selection": {
+        "median_ms": 114.04652600003828,
+        "min_ms": 108.49201199971503,
+        "max_ms": 128.02860300007524,
+        "samples_ms": [
+          108.49201199971503,
+          128.02860300007524,
+          114.04652600003828
+        ],
+        "phase_inclusive_medians_ms": {
+          "attachment.identify": 0.17172900015793857,
+          "ui.render": 68.94642600036605
+        },
+        "phase_call_medians": {
+          "attachment.identify": 1,
+          "ui.render": 1
+        }
+      },
+      "ui_rotation": {
+        "median_ms": 52.95717199987848,
+        "min_ms": 51.764060000095924,
+        "max_ms": 54.905813000004855,
+        "samples_ms": [
+          54.905813000004855,
+          51.764060000095924,
+          52.95717199987848
+        ],
+        "phase_inclusive_medians_ms": {
+          "ui.render": 50.89230299972769
+        },
+        "phase_call_medians": {
+          "ui.render": 1
+        }
+      }
+    }
+  }
+}
