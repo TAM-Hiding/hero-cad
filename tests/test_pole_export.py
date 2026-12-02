@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 """Removing zero-area sphere-pole facets must not weaken export validation."""
 import struct
 import pytest
@@ -29,7 +30,7 @@ def test_partial_float32_feature_collapse_is_rejected_atomically(tmp_path):
     box = BRepPrimAPI_MakeBox(gp_Pnt(0,0,999950),20,20,20).Shape()
     boss = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(10,10,999970),gp_Dir(0,0,1)),2,.01).Shape()
     shape = one_solid(BRepAlgoAPI_Fuse(box,boss).Shape())
-    d = Document()
+    d = Document(BoxParameters())
     d.solid_shapes[d.features[0].id] = shape
     destination = tmp_path/'thin-feature.stl'
     destination.write_bytes(b'previous export')

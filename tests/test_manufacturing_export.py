@@ -1,3 +1,4 @@
+from hero_cad.features import BoxParameters
 from dataclasses import replace
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def add_extrusion(document, entity, *, distance=8, offset=None, **kwargs):
 
 
 def model(case):
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     if case == 'box':
         return doc, (box,)
@@ -188,7 +189,7 @@ def test_step_units_are_explicit_and_restore_occt_settings(tmp_path):
     try:
         assert Interface_Static.SetCVal_s(unit_key, 'INCH')
         assert Interface_Static.SetCVal_s(model_key, 'INCH')
-        path = export_document(Document(), tmp_path/'part', 'step')
+        path = export_document(Document(BoxParameters()), tmp_path/'part', 'step')
         assert Interface_Static.CVal_s(unit_key) == 'INCH'
         assert Interface_Static.CVal_s(model_key) == 'INCH'
         assert bounds(read_step(path)[0]) == pytest.approx((0, 40, 0, 30, 0, 20))
@@ -216,7 +217,7 @@ def test_export_does_not_touch_saved_document_or_history(tmp_path):
 
 
 def test_unresolved_history_and_consumed_ids_are_rejected(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     box = doc.features[0].id
     entity = Circle(15, 15, 4)
     result, sketch_id = add_extrusion(doc, entity, operation='cut', target_id=box, distance=20)
@@ -233,7 +234,7 @@ def test_unresolved_history_and_consumed_ids_are_rejected(tmp_path):
 
 @pytest.mark.parametrize('format_name', ['stl', 'step'])
 def test_rejects_empty_scope_and_invalid_geometry(tmp_path, format_name):
-    doc = Document()
+    doc = Document(BoxParameters())
     with pytest.raises(ValueError, match='no current solid bodies'):
         export_document(doc, tmp_path/'empty', format_name, body_ids=())
     box = doc.features[0].id
@@ -244,7 +245,7 @@ def test_rejects_empty_scope_and_invalid_geometry(tmp_path, format_name):
 
 
 def test_stl_float_precision_loss_is_rejected(tmp_path):
-    doc = Document()
+    doc = Document(BoxParameters())
     body, _ = add_extrusion(doc, Rectangle(99999, 99999, 0.001, 0.001))
     destination = tmp_path/'precision.stl'
     destination.write_bytes(b'previous')
@@ -256,7 +257,7 @@ def test_stl_float_precision_loss_is_rejected(tmp_path):
 
 @pytest.mark.parametrize('format_name', ['stl', 'step'])
 def test_bad_destination_and_write_failure_preserve_files(tmp_path, monkeypatch, format_name):
-    doc = Document()
+    doc = Document(BoxParameters())
     with pytest.raises(FileNotFoundError):
         export_document(doc, tmp_path/'missing'/'part', format_name)
     with pytest.raises(ValueError, match='extension'):
