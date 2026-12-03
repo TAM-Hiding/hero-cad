@@ -2781,3 +2781,64 @@ reports its action-runtime migration notice. Compilation and whitespace checks
 passed. Later commits record validation only; no source or artifact changes
 follow the verified candidate. The new PR remains draft, stacked on PR #52;
 neither PR #51 nor #52 was changed or merged.
+
+
+## Interactive modeling and adaptive viewport sprint — December 2, 2026
+
+Baseline: PR #53 head 3afe371bbd14fd15d55d32177b4cff77d581e7f5, including
+PRs #51/#52, verified by successful Actions run 296. The prior source candidate
+passed 1,287 tests on each Ubuntu version; no unnecessary baseline rerun was made.
+A separate feature/interactive-modeling branch is stacked on that head. Previous
+PRs are unchanged. No dependencies, native schema or paid services were added.
+
+Focused implementation groups overlap and are not a unique test total:
+- New sketch construction plus existing tools: 54 pure/kernel passes, 34 real Qt
+  cases and five strengthened rendered-pixel cases.
+- Island customization: 43 custom/existing cases; 65 overlapping custom/adaptive
+  dimension/native exposure checks, including Custom Slot overlays at 50/100%.
+- Appearance: 67 new/existing palette/preferences/opacity passes, eight shortcut/
+  portability checks, 23 legacy body-color/palette checks and one open-candidate
+  restoration case.
+- Revolve: exact geometry, actual widgets, context display, stale results and
+  lifecycle tested; final conversion/review-focused group 41 passed, followed
+  by four targeted retarget/isolation cases.
+- External curved To Face plus existing housing/document geometry: 80 passed.
+- Camera/plane loyalty: five focused passes. Combined camera/Revolve/presentation/
+  face-view group: 62 passed, eight upstream warnings.
+- The combined native fixture/exact exports and automated presentation acceptance
+  were verified. Timings/geometry details are in artifacts/interactive-modeling.
+
+One independent integrated review found four defects: fallible post-publication
+context reset; edited Revolve target masking/visibility; face colors overriding
+sketch selection; and old preview remaining active when another operation opens.
+All were corrected. The single targeted follow-up passed 51 cases and 11
+overlapping correction/residual cases. A legacy auto-hidden seed/modifier visibility
+mismatch was resolved within that follow-up. No remaining findings were reported.
+Root also preserved untouched angle precision beyond the nine displayed decimals,
+retained contexts across same-document refresh and suppressed misleading off-circle
+center-arc endpoint snap indicators. Those corrections have focused regressions.
+
+The old Debian face-view gesture test is intentionally updated because Shift+
+right-double-click inside a sketch now always recovers its plane, independent of
+a hovered solid. Outside-sketch face alignment remains tested. Preference tests
+use category labels and distinguish permanent normal mode from temporary contexts;
+no geometric assertions or export validation were weakened.
+
+Actual Qt/VTK pointer/keyboard input, dialogs and nonblank/pixel rendering checks
+ran under Linux xcb/Xvfb, not the operator workstation. Native desktop automation
+is unavailable; NVIDIA/physical interaction remains operator acceptance. No
+continuous repaint timer or concurrent kernel mutation was introduced.
+
+Controlled fixture timings are single representative synchronous callback samples
+including Render, excluding queued Qt repaint: High Vis 53.43/40.60 ms on/off;
+center/three-point arc/center-rectangle preview gestures 206.46/195.71/112.63 ms;
+Look at Sketch 35.96 ms; face candidates 5.29 ms; historical sphere 90/180/270-degree
+previews 151.34/280.13/402.30 ms, plus 120 ms request coalescing; cancel 0.51 ms. No
+document.regenerate spans occurred. Visibility changes still tessellate. These
+are not before/after or workstation latency claims. Runtime, phases and model
+dimensions are committed with the acceptance artifacts.
+
+Optional additional named X-Ray presets, island background opacity/configuration
+import/export and a viewport angular gizmo are deferred. Mandatory slider, core
+island customization and the conditional exterior collar capability are delivered.
+Complete regression results follow after consolidated verification.
