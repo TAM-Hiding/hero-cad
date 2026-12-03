@@ -382,6 +382,9 @@ class Viewport(QVTKRenderWindowInteractor):
         key = {'Orange':'xray.orange_highlight', 'Celadon':'xray.celadon_highlight'}.get(self.xray_mode, key)
         self.highlight_actor.GetProperty().SetColor(*self.palette_rgb(
             key, (1., .93, .65) if self.xray_mode == 'Orange' else (1., .65, .15)))
+        presentation = getattr(self, 'presentation', None)
+        if presentation is not None:
+            presentation.apply_actor_styles()
 
     def apply_display_mode(self):
         self.apply_solid_style()
@@ -452,6 +455,40 @@ class Viewport(QVTKRenderWindowInteractor):
         self._previous_view = previous
         self.previousViewAvailable.emit(True)
         self.viewFeedback.emit('View aligned perpendicular to planar face')
+        self.GetRenderWindow().Render()
+        return True
+
+    def look_at_sketch(self):
+        """Recover the active frame's view without consulting picked solids."""
+        feature = self.sketch.feature
+        if feature is None:
+            return False
+        frame = feature.parameters.frame
+        camera = self.renderer.GetActiveCamera()
+        previous = vtkCamera()
+        previous.DeepCopy(camera)
+        # Keep useful pan and zoom: project the existing focal point onto the
+        # mathematical sketch plane, independently of its supporting face.
+        target = frame.to_world(frame.to_local(camera.GetFocalPoint()))
+        distance = max(camera.GetDistance(), .001)
+        scale = camera.GetParallelScale()
+        if not camera.GetParallelProjection():
+            scale = distance*tan(radians(camera.GetViewAngle())/2)
+            if camera.GetUseHorizontalViewAngle():
+                width,height = self.GetRenderWindow().GetSize()
+                scale *= max(height,1)/max(width,1)
+        from hero_cad.ui.camera_alignment import deterministic_up
+        up = deterministic_up(frame.normal) if feature.parameters.attachment else frame.v
+        camera.SetFocalPoint(*target)
+        camera.SetPosition(*(target[i]+frame.normal[i]*distance for i in range(3)))
+        camera.SetViewUp(*up)
+        camera.ParallelProjectionOn()
+        camera.SetParallelScale(scale)
+        self._previous_view = previous
+        self.previousViewAvailable.emit(True)
+        self.sketch.clear_snap()
+        self.clamp_zoom()
+        self.viewFeedback.emit('View aligned to active sketch plane')
         self.GetRenderWindow().Render()
         return True
 
@@ -683,7 +720,10 @@ class Viewport(QVTKRenderWindowInteractor):
             self._right_press = self._press = None
             self._additive = False
             self._consume_right_release = True
-            self.align_face_at(*self.display_position(event))
+            if self.sketch.active_id:
+                self.look_at_sketch()
+            else:
+                self.align_face_at(*self.display_position(event))
             event.accept()
             return
         self.mousePressEvent(event)

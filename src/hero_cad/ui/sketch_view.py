@@ -1,5 +1,5 @@
 """Sketch display and planar input adapter; construction logic lives in tools.py."""
-from math import dist, frexp
+from math import dist, frexp, hypot
 from vtkmodules.vtkRenderingCore import vtkCamera
 from vtkmodules.vtkCommonCore import vtkPoints
 from vtkmodules.vtkCommonDataModel import vtkPolyData, vtkCellArray
@@ -7,7 +7,7 @@ from hero_cad.tools import ToolController, ToolEvent
 from hero_cad.ui.camera_alignment import deterministic_up
 from hero_cad.ui.display_geometry import paths_mesh, selected_mesh
 from hero_cad.ui.guides import ViewGuides
-from hero_cad.ui.snapping import snap_point
+from hero_cad.ui.snapping import snap_point, SnapResult
 from hero_cad.ui.model_references import ModelReferences, model_references, sketch_references
 from hero_cad.ui.snap_indicators import SnapIndicators
 from hero_cad.ui.curve_display import dashed_paths, display_points, segment_count
@@ -229,7 +229,7 @@ class SketchView:
         if self.feature and self.snap_result is not None:
             self.indicators.show(self.snap_result, self.feature.parameters.frame, self._references)
 
-    def enter(self, identifier):
+    def enter(self, identifier, *, context='edit_sketch'):
         self.viewport.profiles.clear()
         if not any(f.id == identifier for f in self.features):
             raise ValueError('Unknown sketch')
@@ -237,6 +237,10 @@ class SketchView:
             self.saved_camera = vtkCamera()
             self.saved_camera.DeepCopy(self.viewport.renderer.GetActiveCamera())
         self.active_id = identifier
+        presentation = getattr(self.viewport, 'presentation', None)
+        if presentation is not None:
+            presentation.pop_context(self)
+            presentation.push_context(context, owner=self)
         self.construction_mode = False
         self.set_tool('select')
         self.viewport.clear_selection(render=False)
@@ -258,6 +262,9 @@ class SketchView:
     def finish(self):
         self.viewport.profiles.clear()
         self.active_id = None
+        presentation = getattr(self.viewport, 'presentation', None)
+        if presentation is not None:
+            presentation.pop_context(self)
         self.construction_mode = False
         self.entity_id = None
         self.entity_ids.clear()
@@ -335,6 +342,16 @@ class SketchView:
                                       grid=self.guides.snap_grid, origin=self.guides.snap_origin,
                                       tolerance=8*scale, model=self._references, previous=self.snap_result,
                                       sketch_centers=self.guides.snap_center)
+        tool = self.controller.tool
+        if self.controller.name == 'center_arc' and tool.stage == 'sweep':
+            # The last point controls angle on a fixed circle. An off-circle
+            # reference cannot truthfully be advertised as an acquired endpoint.
+            acquired = self.snap_result.point
+            radius = hypot(acquired[0]-tool.a[0], acquired[1]-tool.a[1])
+            if abs(radius-tool.radius) > 1e-7:
+                length = hypot(point[0]-tool.a[0], point[1]-tool.a[1])
+                endpoint = tuple(tool.a[i]+tool.radius*(point[i]-tool.a[i])/length for i in range(2)) if length else point
+                self.snap_result = SnapResult(endpoint)
         point = self.snap_result.point
         self.show_snap(frame)
         entity = self.controller.handle(ToolEvent(phase, point, shift))

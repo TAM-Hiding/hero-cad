@@ -216,7 +216,7 @@ def test_plain_right_double_click_does_not_align(qtbot):
     assert v._previous_view is None and not w.previous_view_action.isEnabled()
 
 
-def test_gesture_rejection_preserves_active_shift_slot(qtbot):
+def test_active_sketch_recovery_preserves_unfinished_shift_slot(qtbot):
     from test_sketch_ui import enter
     w = window(qtbot)
     identifier = enter(w)
@@ -228,9 +228,9 @@ def test_gesture_rejection_preserves_active_shift_slot(qtbot):
     assert v.sketch.controller.tool.stage == 'center'
     previous = w.document.features
     double_click(qtbot, v, pixel(v, frame.to_world((0,0))))
-    assert 'No visible face' in w.statusBar().currentMessage()
+    assert 'active sketch plane' in w.statusBar().currentMessage()
     assert v.sketch.controller.tool.stage == 'center'
-    assert w.document.features == previous and v._previous_view is None
+    assert w.document.features == previous and v._previous_view is not None
 
 
 def test_angled_face_alignment_and_previous_view_render(qtbot):

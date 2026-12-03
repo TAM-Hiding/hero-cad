@@ -229,6 +229,10 @@ class OperationPanel(QDockWidget):
         return hint
 
     def present(self):
+        self.window.clear_operation_preview()
+        presentation = getattr(self.window, 'presentation', None)
+        if presentation is not None:
+            presentation.push_context('preview', owner=self)
         self.setFloating(True)
         self.setWindowModality(Qt.NonModal)
         self.show()
@@ -514,6 +518,9 @@ class OperationPanel(QDockWidget):
             return False
         self.preview_timer.stop()
         self.active = False
+        presentation = getattr(self.window, 'presentation', None)
+        if presentation is not None:
+            presentation.pop_context(self)
         self.candidate = None
         self.preview_surface = self._base_display = None
         self.apply_button.setEnabled(False)
@@ -556,6 +563,9 @@ class OperationPanel(QDockWidget):
         self.preview_timer.stop()
         self.actor.VisibilityOff()
         was_active,self.active = self.active,False
+        presentation = getattr(self.window, 'presentation', None)
+        if presentation is not None:
+            presentation.pop_context(self)
         self.candidate = None
         self.preview_surface = None
         self.mapper.SetInputData(None)
