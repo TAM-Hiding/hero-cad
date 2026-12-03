@@ -2841,4 +2841,67 @@ dimensions are committed with the acceptance artifacts.
 Optional additional named X-Ray presets, island background opacity/configuration
 import/export and a viewport angular gizmo are deferred. Mandatory slider, core
 island customization and the conditional exterior collar capability are delivered.
-Complete regression results follow after consolidated verification.
+The final consolidated matrix is recorded below.
+
+The local consolidated run was interrupted beyond 80% by an execution-environment
+restart. Its retained log showed one failure: the old Celadon preview-cancel test
+expected the temporary manual Orange state to persist. The test now requires
+restoration of the preceding mode and checks that the normal preference is
+unchanged; opacity, rendering and geometry assertions remain intact. Targeted
+X-Ray and recovered-remainder verification are recorded with final CI results.
+No completed local full-suite result is claimed for that interrupted process.
+
+The recovered remaining 25 test modules completed with 269 passed, two old
+color-transition expectation failures and 129 upstream warnings in 179.62 s. Those
+two tests now explicitly configure normal X-Ray before checking Finish/reentry
+colors and opacity; both pass in 3.97 s. The corrected complete X-Ray file passed
+all nine cases, six warnings, 11.61 s. No geometry/rendering assertions were removed.
+A targeted startup attempt encountered an occupied Xvfb display and aborted
+before test execution; a fresh display completed the two cases. This is recorded
+as an environment collision, not an application or geometry failure.
+
+### Consolidated corrections and native-pixel capture
+
+Initial Ubuntu 22.04 Actions run 299 completed with 1,424 passed, 13 failed and
+251 warnings in 483.44 s; fail-fast canceled its Ubuntu 24.04 sibling. Three
+failures were the old X-Ray state expectations corrected above. The other ten
+were Expanded-island native-pixel comparisons at the CI default 1280×1024 screen
+size. They were investigated rather than dismissed as rendering variability.
+
+The pixel difference was exactly 3,372 pixels in the Undo button: its hover-blue
+background changed to normal blue. The identical difference occurred with no
+dimension popup created at all. A pending hover paint had not settled after the
+island moved underneath Xvfb's initial pointer. No amber residue, geometry,
+action-state, scroll or layout change was involved. The capture helper now drains
+already-posted layout/update paint requests before grabbing the live native
+window. It keeps exact pixel equality, adds failure-only diagnostics, and does
+not force QWidget.grab(), repaint the viewport or change application repaint code.
+
+All 65 actual custom/adaptive/dimension-overlay cases passed at 1280×1024, plus
+one temporary diagnostic negative control (66 passes, one existing Qt warning,
+55.21 s). All 30 native-pixel cases passed at 1600×1100 in 36.06 s. Disabling the
+existing exposure repair still produced 11,074 retained amber pixels across the
+sketch hint and first two tool rows, proving that capture settling does not hide
+real overlay ghosting. The temporary diagnostic was removed. No additional
+independent review or full-suite rerun was claimed for these focused checks.
+
+### Final corrected Ubuntu matrix
+
+[Actions run 305](https://github.com/TAM-Hiding/hero-cad/actions/runs/47006483821)
+verified complete candidate `875f511dea0a7f1035e575dc4a47f2bac357c8eb`:
+
+| Environment | Complete suite | Duration |
+| --- | --- | --- |
+| Ubuntu 22.04 | 1,437 passed, 251 warnings | 653.24 s |
+| Ubuntu 24.04 | 1,437 passed, 251 warnings | 489.54 s |
+
+Both jobs passed locked clean editable installation and `pip check`. The unique
+suite contains the 1,287-test PR #53 baseline plus 150 additional cases. No failed
+tests remain in either corrected Ubuntu job. Test warnings are upstream VTK/NumPy
+shape-assignment and test-only Qt active-window deprecations; checkout separately
+emits Node/action-runtime deprecation notices. Compilation and whitespace checks
+passed. Source and acceptance artifacts are unchanged after this candidate;
+the final commit records documentation only. The interrupted local Debian full
+run is not represented as passing. Actual operator/NVIDIA workstation testing
+remains pending. PR #54 stays draft, stacked on PR #53, with preceding PRs
+unchanged and unmerged.

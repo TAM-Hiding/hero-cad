@@ -158,6 +158,23 @@ xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 \
   .venv/bin/python -m tools.build_interactive_acceptance /tmp/hero-interactive --qt
 ```
 
+## Verification
+
+The complete corrected candidate `875f511dea0a7f1035e575dc4a47f2bac357c8eb`
+passed [Actions run 305](https://github.com/TAM-Hiding/hero-cad/actions/runs/47006483821):
+**1,437 passed on both Ubuntu 22.04 and 24.04**, including 150 additional cases.
+Each job reported 251 Qt/VTK/NumPy deprecation warnings and passed the locked clean
+installation and `pip check`. One independent integrated review and one targeted
+follow-up are complete; all four findings were corrected. See [the validation
+record](../VALIDATION.md) for initial failures, their disposition, focused counts
+and the interrupted local run.
+
+Native popup-exposure checks retain exact pixel equality at both 1280×1024 and
+1600×1100. Settling already-queued hover paints corrected a premature test
+baseline; disabling the application repair still exposes actual amber ghosting.
+No product repaint change or continuous repaint loop was needed. Physical
+workstation/NVIDIA acceptance remains pending.
+
 ## Update and operator checklist
 
 Save work and close HERO before updating a clean checkout:
