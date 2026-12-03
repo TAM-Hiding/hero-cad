@@ -149,7 +149,8 @@ def test_xray_selection_and_preview_color_remain_distinct_render(qtbot, mode):
         assert (actor.GetProperty().GetColor(), actor.GetProperty().GetOpacity()) == style
         assert actor.GetVisibility() and v.mapper.GetInput().GetNumberOfPoints() == 0
     w.operation_panel.cancel()
-    assert v.actor.GetProperty().GetOpacity() == .85 and v.xray_mode == 'Orange'
+    assert v.actor.GetProperty().GetOpacity() == .85 and v.xray_mode == mode
+    assert w.preference_store.get('viewport/v1/xray') == mode
 
 
 def test_xray_and_navigation_reuse_display_meshes(qtbot, monkeypatch):
