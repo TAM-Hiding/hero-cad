@@ -1,4 +1,5 @@
 """Viewport-owned Qt overlay; only explicit user layout changes are persisted."""
+import json
 from PySide6.QtCore import Qt, QEvent, QPoint, QSize, QSettings, QTimer
 from PySide6.QtWidgets import (
     QFrame, QLabel, QToolButton, QComboBox, QScrollArea,
@@ -41,7 +42,8 @@ class IslandHeader(QFrame):
 
 
 class ToolIsland(QFrame):
-    PRESETS = {'Compact': QSize(212, 300), 'Medium': QSize(292, 352), 'Expanded': QSize(392, 408)}
+    PRESETS = {'Compact': QSize(212, 300), 'Medium': QSize(292, 352), 'Expanded': QSize(392, 408),
+               'Custom': QSize(292, 352)}
     PREFIX = 'tool_island/v1/'
 
     def __init__(self, viewport, registry, *, settings=None, preference_store=None):
@@ -53,6 +55,8 @@ class ToolIsland(QFrame):
         self.settings = settings if settings is not None else application_settings()
         from hero_cad.preferences import Preferences
         self.preference_store = preference_store if preference_store is not None else Preferences(self.settings, self)
+        from hero_cad.ui.island_configuration import read_layout
+        self.custom_layout = read_layout(self.settings, registry)
         self.context = 'model'
         self.buttons = {}
         self.visible_commands = ()
@@ -90,6 +94,13 @@ class ToolIsland(QFrame):
         title = QLabel('HERO Tools')
         title.setAttribute(Qt.WA_TransparentForMouseEvents)
         header_layout.addWidget(title, 1)
+        self.configure_button = QToolButton()
+        self.configure_button.setText('⋯')
+        self.configure_button.setFixedSize(26, 26)
+        self.configure_button.setToolTip('Customize HERO Tools visibility and order')
+        self.configure_button.setAccessibleName('Customize HERO Tools')
+        self.configure_button.clicked.connect(self.configure)
+        header_layout.addWidget(self.configure_button)
         self.collapse_button = QToolButton()
         self.collapse_button.setFixedSize(26, 26)
         self.collapse_button.clicked.connect(lambda: self.set_collapsed(not self.collapsed))
@@ -126,16 +137,7 @@ class ToolIsland(QFrame):
         self.scroll.setWidget(self.contents)
         body_layout.addWidget(self.scroll, 1)
         layout.addWidget(self.body, 1)
-        for identifier, command in registry.commands.items():
-            if not command.contexts:
-                continue
-            button = QToolButton(self.contents)
-            button.setDefaultAction(command.action)
-            button.setToolButtonStyle(Qt.ToolButtonTextOnly)
-            button.setMinimumSize(104, 30)
-            button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            self.buttons[identifier] = button
-            button.hide()
+        self._sync_buttons()
         viewport.installEventFilter(self)
         self._dimension_popup = viewport.dimensions
         self._dimension_rect = self._dimension_popup.geometry()
@@ -173,7 +175,9 @@ class ToolIsland(QFrame):
         viewport = self.parentWidget()
         if self.preferred_position is None and not viewport.isVisible():
             return
-        target = QSize(142, 40) if self.collapsed else self.PRESETS[self.preset]
+        target = QSize(142, 40) if self.collapsed else (
+            QSize(self.custom_layout['width'], self.custom_layout['height']) if self.preset == 'Custom'
+            else self.PRESETS[self.preset])
         self.setFixedSize(min(target.width(), max(1, viewport.width()-12)),
                           min(target.height(), max(1, viewport.height()-12)))
         if self.preferred_position is None:
@@ -212,14 +216,24 @@ class ToolIsland(QFrame):
     def reflow(self):
         while self.grid.count():
             self.grid.takeAt(0)
-        columns = max(1, min(3, (self.width()-34)//109))
+        spacing = self.custom_layout['spacing'] if self.preset == 'Custom' else 5
+        height = self.custom_layout['button_height'] if self.preset == 'Custom' else 30
+        self.grid.setSpacing(spacing)
+        columns = max(1, min(3, (self.width()-34+spacing)//(104+spacing)))
+        for button in self.buttons.values():
+            button.setMinimumHeight(height)
         for i in range(3):
             self.grid.setColumnStretch(i, 1 if i < columns else 0)
         for i, identifier in enumerate(self.visible_commands):
             self.grid.addWidget(self.buttons[identifier], i//columns, i % columns)
 
     def set_context(self, context, hint=''):
-        identifiers = self.registry.for_context(context)
+        self._sync_buttons()
+        if self.preset == 'Custom':
+            from hero_cad.ui.island_configuration import commands_for
+            identifiers = commands_for(self.custom_layout, self.registry, context)
+        else:
+            identifiers = self.registry.for_context(context)
         if identifiers != self.visible_commands:
             for identifier, button in self.buttons.items():
                 button.setVisible(identifier in identifiers)
@@ -237,11 +251,51 @@ class ToolIsland(QFrame):
         if self.size_choice.currentText() != name:
             self.size_choice.setCurrentText(name)
             return
+        self.set_context(self.context, self.context_hint.text())
         self.apply_geometry()
         self.save_layout()
 
+    def _sync_buttons(self):
+        """Discover new shared actions without maintaining another tool list."""
+        for identifier, command in self.registry.commands.items():
+            if not command.contexts or identifier in self.buttons:
+                continue
+            button = QToolButton(self.contents)
+            button.setDefaultAction(command.action)
+            button.setToolButtonStyle(Qt.ToolButtonTextOnly)
+            button.setMinimumSize(104, 30)
+            button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            self.buttons[identifier] = button
+            button.hide()
+
+    def configure(self):
+        from shiboken6 import isValid
+        dialog = getattr(self, 'configuration_dialog', None)
+        if dialog is None or not isValid(dialog):
+            from hero_cad.ui.island_configuration import IslandConfigurationDialog
+            dialog = self.configuration_dialog = IslandConfigurationDialog(self)
+        elif not dialog.isVisible():
+            dialog.populate(self.custom_layout)
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        return dialog
+
+    def set_custom_layout(self, value):
+        from hero_cad.ui.island_configuration import SETTINGS_KEY, validate_layout
+        value = validate_layout(value)
+        self.custom_layout = value
+        self.settings.setValue(SETTINGS_KEY, json.dumps(value, separators=(',', ':'), allow_nan=False))
+        self.settings.sync()
+        self.set_preset('Custom')
+
+    def reset_custom_layout(self):
+        from hero_cad.ui.island_configuration import defaults
+        self.set_custom_layout(defaults(self.registry))
+
     def apply_collapsed_state(self):
         self.body.setVisible(not self.collapsed)
+        self.configure_button.setVisible(not self.collapsed)
         self.collapse_button.setText('+' if self.collapsed else '−')
         self.collapse_button.setToolTip('Expand tool island' if self.collapsed else 'Collapse tool island')
         self.collapse_button.setAccessibleName('Expand tool island' if self.collapsed else 'Collapse tool island')

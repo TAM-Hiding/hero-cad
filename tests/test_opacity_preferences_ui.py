@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt, QSettings
 from PySide6.QtWidgets import QApplication, QPushButton
 from PySide6.QtTest import QSignalSpy
 from hero_cad.document import Document
-from hero_cad.preferences import Preferences
+from hero_cad.preferences import Preferences, CATEGORIES
 from hero_cad.ui.main_window import MainWindow
 from hero_cad.persistence import serialize
 from hero_cad.sketch import Circle
@@ -24,7 +24,7 @@ MODE = 'viewport/v1/xray'
 def settings(w):
     w.open_preferences()
     dialog = w.preferences_dialog
-    dialog.categories.setCurrentRow(2)
+    dialog.categories.setCurrentRow(CATEGORIES.index('Viewport'))
     return dialog
 
 
@@ -49,7 +49,7 @@ def forbidden(*a,**kw):
 @pytest.mark.parametrize('mode',['Orange','Celadon'])
 @pytest.mark.parametrize('key',[Qt.Key_Return,Qt.Key_Enter])
 def test_enter_never_implicitly_restores_viewport_defaults(qtbot,mode,key):
-    w=window(qtbot);enter(w);w.viewport.set_xray_mode(mode)
+    w=window(qtbot);normal_mode=w.preference_store.get(MODE);enter(w);w.viewport.set_xray_mode(mode)
     dialog=settings(w);spy=QSignalSpy(dialog.restore_button.clicked)
     # Model Qt's platform-dependent default assignment if this action opts in.
     # Existing code permits it; the repaired dialog opts out of implicit actions.
@@ -58,7 +58,7 @@ def test_enter_never_implicitly_restores_viewport_defaults(qtbot,mode,key):
     type_number(qtbot,dialog.controls[SKETCH],10,key)
     assert dialog.controls[SKETCH].value()==10
     assert w.preference_store.get(SKETCH)==10 and w.viewport.actor.GetProperty().GetOpacity()==.1
-    assert w.viewport.xray_mode==mode and w.preference_store.get(MODE)==mode
+    assert w.viewport.xray_mode==mode and w.preference_store.get(MODE)==normal_mode
     assert spy.count()==0 and dialog.isVisible()
     assert not any(button.isDefault() for button in dialog.findChildren(QPushButton))
 
@@ -66,6 +66,7 @@ def test_enter_never_implicitly_restores_viewport_defaults(qtbot,mode,key):
 @pytest.mark.parametrize('mode',['Orange','Celadon'])
 def test_all_sketch_values_visible_transitions_toggle_and_selection_isolation(qtbot,monkeypatch,mode):
     w=window(qtbot);sid=enter(w);w.tool_island.set_collapsed(True)
+    normal_mode=w.preference_store.get(MODE)
     w.document.add_entity(sid,Circle(10,10,3));w.refresh()
     w.viewport.set_xray_mode(mode)
     frame=w.document.feature(sid).parameters.frame
@@ -80,14 +81,14 @@ def test_all_sketch_values_visible_transitions_toggle_and_selection_isolation(qt
         type_number(qtbot,dialog.controls[SKETCH],value)
         assert dialog.controls[SKETCH].value()==value and w.preference_store.get(SKETCH)==value
         assert v.actor.GetProperty().GetOpacity()==value/100
-        assert v.xray_mode==mode and w.xray_choice.currentText()==mode and w.preference_store.get(MODE)==mode
+        assert v.xray_mode==mode and w.xray_choice.currentText()==mode and w.preference_store.get(MODE)==normal_mode
         assert v.actor.GetProperty().GetColor()==color and snapshot(w)==before
         frames[value]=capture(v)
     assert np.abs(frames[90]-frames[10]).sum()>10000
     assert np.abs(frames[100]-frames[0]).sum()>10000
     dialog.controls['viewport/v1/sketch_xray'].setChecked(False)
     assert v.actor.GetProperty().GetOpacity()==1 and not dialog.controls[SKETCH].isEnabled()
-    assert w.preference_store.get(SKETCH)==100 and w.preference_store.get(MODE)==mode
+    assert w.preference_store.get(SKETCH)==100 and w.preference_store.get(MODE)==normal_mode
     dialog.controls['viewport/v1/sketch_xray'].setChecked(True)
     assert v.actor.GetProperty().GetOpacity()==1 and dialog.controls[SKETCH].isEnabled()
     type_number(qtbot,dialog.controls[SKETCH],10)
@@ -132,6 +133,7 @@ def test_enter_finish_preserves_both_opacities_and_general_mode(qtbot,mode):
 
 def test_opacities_and_rgb_palette_remain_independent(qtbot,monkeypatch):
     w=window(qtbot);enter(w);v=w.viewport;c=w.palette_controller;dialog=settings(w)
+    normal_mode=w.preference_store.get(MODE)
     v.set_xray_mode('Orange');before=snapshot(w)
     monkeypatch.setattr(Document,'_regenerate',forbidden)
     monkeypatch.setattr(v,'prepare_shape',forbidden)
@@ -143,7 +145,7 @@ def test_opacities_and_rgb_palette_remain_independent(qtbot,monkeypatch):
         c.preset(custom)
         assert v.actor.GetProperty().GetOpacity()==.1
         assert w.preference_store.get(SKETCH)==10 and w.preference_store.get(GENERAL)==90
-        assert w.preference_store.get(MODE)=='Orange' and snapshot(w)==before
+        assert w.preference_store.get(MODE)==normal_mode and v.xray_mode=='Orange' and snapshot(w)==before
     assert c.colors()==colors
     type_number(qtbot,dialog.controls[SKETCH],90)
     assert c.colors()==colors and v.actor.GetProperty().GetOpacity()==.9
