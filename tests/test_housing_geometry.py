@@ -129,7 +129,7 @@ def test_spherical_to_face_from_cavity_plane_joins_shell_without_protrusion():
     assert volume(joined) == pytest.approx(volume(body)+sum(volume(t) for t in tools),rel=1e-8)
     assert bounds(joined) == pytest.approx(bounds(body),abs=1e-6)
     assert volume(run(BRepAlgoAPI_Cut,joined,outer)) == pytest.approx(0,abs=1e-7)
-    with pytest.raises(OperationError,match='inside'):extrude_to_face(circle(0,0,2,z=-60),(0,0,1),face)
+    with pytest.raises(OperationError,match='forward'):extrude_to_face(circle(0,0,2,z=-60),(0,0,-1),face)
     with pytest.raises(OperationError):extrude_to_face(circle(46,0,3),(0,0,1),face)
 
 
