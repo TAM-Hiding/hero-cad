@@ -82,8 +82,12 @@ def isolate(window):
     if not ids:
         window.statusBar().showMessage('Select current bodies to isolate.',5000)
         return False
+    window.clear_operation_preview()
     window._isolated_body_ids = frozenset(window.document.body_identity(i) for i in ids)
     window._isolation_document = window.document
+    presentation = getattr(window, 'presentation', None)
+    if presentation is not None:
+        presentation.set_context('isolation', True)
     window.clear_body_highlight()
     window.display_solids()
     window.rebuild_browser()
@@ -93,8 +97,12 @@ def isolate(window):
 
 
 def restore(window):
+    window.clear_operation_preview()
     window._isolated_body_ids = None
     window._isolation_document = None
+    presentation = getattr(window, 'presentation', None)
+    if presentation is not None:
+        presentation.set_context('isolation', False)
     window.clear_body_highlight()
     window.display_solids()
     window.rebuild_browser()

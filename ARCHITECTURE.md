@@ -629,3 +629,33 @@ Unique new housing faces have semantic source tokens for existing planar sketch/
 offset-plane references. Correct parameter handedness is scoped to new housing
 frames; legacy attachment conventions remain unchanged. Native schema 18 is used
 only for the new capabilities. See docs/MOBILE_HOUSING_SPRINT.md.
+
+
+## Interactive modeling and temporary presentation
+
+The existing Arc and Rectangle entities encode mouse-driven center/three-point
+construction; tool methods are transient and add no schema. The active PlaneFrame
+remains authoritative under camera rotation. Look at Sketch projects the current
+focal point onto that plane and restores its normal/upright view without picking
+supporting solids.
+
+`presentation_options.py` and `ui/presentation.py` layer global, typed settings
+and session-only context/High Vis state over existing VTK actors. Context owners
+allow nested or out-of-order restoration. Automatic X-Ray choices never become
+the stored normal preference. Colors and optional presentation settings use the
+existing version-1 palette, separately from native geometry. Island customization
+is bounded, validated optional QSettings JSON; actions remain in their existing
+controls. Appearance changes do not evaluate document features.
+
+`ui/temporary_preview.py` coalesces exact operation-only Revolve evaluation, copies
+display inputs and keeps temporary actors outside Document/history/export. It
+reuses unchanged target display cells and checks document/generation identity.
+Apply uses ordinary transactions and downstream regeneration. Extrude retains its
+existing candidate path and shares presentation policies. Preview teardown and
+context restoration respect the document publication boundary.
+
+External spherical/cylindrical To Face extends the existing analytic half-space
+method. Only a unique, fully source-connected near component is retained; support
+clipping precedes selected-trim coverage checks. No destructive sketch splitting,
+new kernel, geometric approximation or penetration offset is introduced.
+See docs/INTERACTIVE_MODELING.md and docs/ADAPTIVE_VIEWPORT.md.

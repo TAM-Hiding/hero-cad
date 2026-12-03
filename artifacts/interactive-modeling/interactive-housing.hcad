@@ -1,0 +1,297 @@
+{
+  "format": "hero-cad",
+  "version": 19,
+  "units": "mm",
+  "features": [
+    {
+      "id": "062ae385-04d5-45d5-bc5f-042830e8e12e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XZ",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            0,
+            1
+          ]
+        },
+        "entities": [
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 0,
+              "y": 0,
+              "radius": 50.8,
+              "start": -90.0,
+              "sweep": 180.0,
+              "id": "f50721e6-aef3-49d6-b104-b58372295118"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 3.110602869834277e-15,
+              "y1": -50.8,
+              "x2": 3.110602869834277e-15,
+              "y2": 50.8,
+              "id": "6d2f6fff-faa9-4f96-b52c-ce69cb8b2280"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XZ"
+      ]
+    },
+    {
+      "id": "f2433640-5288-4218-8dfb-477261755098",
+      "type": "revolve",
+      "parameters": {
+        "sketch_id": "062ae385-04d5-45d5-bc5f-042830e8e12e",
+        "profile": {
+          "outer_id": "52affab7-0834-5d6f-8d19-6ae9a964842b",
+          "hole_ids": [],
+          "line_ids": [],
+          "region_sources": [
+            "6d2f6fff-faa9-4f96-b52c-ce69cb8b2280",
+            "f50721e6-aef3-49d6-b104-b58372295118"
+          ]
+        },
+        "axis_id": "6d2f6fff-faa9-4f96-b52c-ce69cb8b2280",
+        "angle": 360,
+        "operation": "new",
+        "target_id": null
+      },
+      "references": [
+        "062ae385-04d5-45d5-bc5f-042830e8e12e"
+      ],
+      "body_name": "Housing and Collar"
+    },
+    {
+      "id": "ea3de922-8421-4201-931d-c253630a3d6b",
+      "type": "shell",
+      "parameters": {
+        "target_id": "f2433640-5288-4218-8dfb-477261755098",
+        "thickness": 2.4,
+        "removed_faces": []
+      },
+      "references": [
+        "f2433640-5288-4218-8dfb-477261755098"
+      ]
+    },
+    {
+      "id": "87e9cd8d-39b5-4808-9f56-1ede368fabed",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": 52
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "06e50e1b-9da4-4305-a928-d6f6772b8d69",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            52
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 0,
+              "y": 0,
+              "radius": 20,
+              "id": "3d9f16b3-e663-480e-bf7c-cf3adec3b969"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 0,
+              "y": 0,
+              "radius": 15,
+              "id": "d16e38c6-0a30-4d03-8202-d70d54644209"
+            }
+          }
+        ],
+        "plane_id": "87e9cd8d-39b5-4808-9f56-1ede368fabed"
+      },
+      "references": [
+        "87e9cd8d-39b5-4808-9f56-1ede368fabed"
+      ]
+    },
+    {
+      "id": "63346aa4-8788-46d4-9fa4-d4502c4cbb61",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "06e50e1b-9da4-4305-a928-d6f6772b8d69",
+        "outer_id": "3d9f16b3-e663-480e-bf7c-cf3adec3b969",
+        "hole_ids": [
+          "d16e38c6-0a30-4d03-8202-d70d54644209"
+        ],
+        "distance": 10.0,
+        "operation": "join",
+        "target_id": "ea3de922-8421-4201-931d-c253630a3d6b",
+        "extent": "to_face",
+        "direction": -1,
+        "termination": {
+          "parent_id": "ea3de922-8421-4201-931d-c253630a3d6b",
+          "surface": "sphere",
+          "outward": true,
+          "normal": []
+        }
+      },
+      "references": [
+        "06e50e1b-9da4-4305-a928-d6f6772b8d69",
+        "ea3de922-8421-4201-931d-c253630a3d6b"
+      ]
+    },
+    {
+      "id": "5c1800b4-241d-4e7a-9d3b-56ee10b5549f",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": -12
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "14bdad80-e319-4f6a-8a87-1dc5474fefb3",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            -12
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 0.0,
+              "y": 0.0,
+              "radius": 12.0,
+              "start": -90.0,
+              "sweep": 180.0,
+              "id": "7f0d14f4-a53e-48fa-b7f4-b9df5d842768",
+              "construction": true
+            }
+          },
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": -4.0,
+              "y": -2.0,
+              "width": 8.0,
+              "height": 4.0,
+              "angle": 0.0,
+              "id": "e6f6942f-f079-48c8-840c-3e5939810a8f",
+              "construction": true
+            }
+          }
+        ],
+        "plane_id": "5c1800b4-241d-4e7a-9d3b-56ee10b5549f"
+      },
+      "references": [
+        "5c1800b4-241d-4e7a-9d3b-56ee10b5549f"
+      ]
+    },
+    {
+      "id": "4793cfe9-c93e-48c4-91c1-87922c76281b",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 70.0,
+              "y": -10.0,
+              "width": 30.0,
+              "height": 20.0,
+              "angle": 0.0,
+              "id": "f59cede4-03b7-4be7-8c4f-fff3e0580c9b"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "c2fd1ec6-98ad-4062-8c1a-91e4aa33ecba",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "4793cfe9-c93e-48c4-91c1-87922c76281b",
+        "outer_id": "f59cede4-03b7-4be7-8c4f-fff3e0580c9b",
+        "hole_ids": [],
+        "distance": 6
+      },
+      "references": [
+        "4793cfe9-c93e-48c4-91c1-87922c76281b"
+      ],
+      "body_name": "Centered Mounting Sample"
+    }
+  ]
+}

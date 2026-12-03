@@ -23,8 +23,13 @@ def bind_preferences(w):
             ('viewport/v1/auto_hide_sketches', w.auto_hide_sketches),
             ('tool_island/v1/visible', w.island_action)):
         bind(key, action, action.toggled, action.setChecked)
-    for key, widget in (('grid/v1/color', w.grid_color), ('viewport/v1/xray', w.xray_choice)):
+    for key, widget in (('grid/v1/color', w.grid_color),):
         bind(key, widget, widget.currentTextChanged, widget.setCurrentText)
+    def xray(value):
+        presentation=getattr(w,'presentation',None)
+        if presentation is not None:presentation.normal_preference_changed(value)
+        else:w.xray_choice.setCurrentText(value)
+    setters['viewport/v1/xray']=xray
     for key, widget in (('grid/v1/manual_spacing', w.manual_grid_spacing),
                         ('viewport/v1/edge_tolerance', w.pick_radius),
                         ('interface/v1/dimension_opacity', w.dimension_opacity)):
@@ -73,7 +78,8 @@ def bind_preferences(w):
                     'tool_island/v1/size': w.tool_island.set_preset,
                     'tool_island/v1/collapsed': w.tool_island.set_collapsed,
                     'tool_island/v1/x': position, 'tool_island/v1/y': position})
-    w.viewport.xrayChanged.connect(lambda value: store.set('viewport/v1/xray', value))
+    w.viewport.xrayChanged.connect(lambda value: store.set('viewport/v1/xray', value)
+                                   if getattr(w,'presentation',None) is None else None)
     w.viewport.displayModeChanged.connect(lambda value: store.set('viewport/v1/display_mode', value))
     applying = set()
 

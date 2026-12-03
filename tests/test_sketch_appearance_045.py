@@ -241,6 +241,9 @@ def test_sketch_finish_reenter_preserves_context_colors_and_opacity(qtbot,mode):
         c.set_color(f'sketch.{mode.lower()}.{role}',value)
     w.preference_store.set('viewport/v1/sketch_opacity',10)
     w.preference_store.set('viewport/v1/xray_opacity',90)
+    # Configure the persistent normal mode; manual choices within a sketch are
+    # temporary under context X-Ray and restore that normal mode on Finish.
+    w.preference_store.set('viewport/v1/xray',mode)
     v.set_xray_mode(mode)
     definitions=w.document.features;history=tuple(w.document._undo)
     assert v.sketch.foreground_actor.GetProperty().GetColor()==rgb('#22BB99')

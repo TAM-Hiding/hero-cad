@@ -7,8 +7,9 @@ from math import isfinite, sqrt, radians
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut
-from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
+from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform, BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace
 from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepOffsetAPI import BRepOffsetAPI_MakeThickSolid
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeHalfSpace, BRepPrimAPI_MakePrism, BRepPrimAPI_MakeRevol
@@ -18,7 +19,7 @@ from OCP.TopAbs import TopAbs_FACE, TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopTools import TopTools_ListOfShape
 from OCP.TopoDS import TopoDS
-from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
+from OCP.gp import gp_Ax1, gp_Ax2, gp_Circ, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
 from hero_cad.booleans import OperationError, bounds, one_solid, run
 from hero_cad.geometry import volume
 
@@ -173,9 +174,10 @@ def shell(target, thickness, removed_faces=()):
 def extrude_to_face(profile_face, direction, termination_face):
     """Exact planar/spherical/cylindrical termination with complete coverage.
 
-    Curved support currently requires a source inside the analytic sphere or
-    cylinder, giving one forward exit for every ray. The entire generated cap
-    must belong to the selected trimmed face, never another part of its surface.
+    Inside sources use their unique forward exit. For outside curved sources,
+    retain only the connected near-side portion sharing the complete source
+    profile; the far-side exterior is not an eligible continuation. The entire
+    generated cap must belong to the selected trimmed face.
     """
     plane = _planar(profile_face)
     direction = _vector(direction)
@@ -185,15 +187,45 @@ def extrude_to_face(profile_face, direction, termination_face):
     if surface.GetType() not in (GeomAbs_Plane,GeomAbs_Cylinder,GeomAbs_Sphere):
         raise OperationError('To Face supports planar, cylindrical and spherical surfaces only')
     origin = _center(profile_face)
+    outside = False
     if surface.GetType() == GeomAbs_Sphere:
-        if gp_Pnt(*origin).Distance(surface.Sphere().Location()) >= surface.Sphere().Radius()-TOLERANCE:
-            raise OperationError('Curved To Face requires a sketch inside the spherical surface')
+        distance = gp_Pnt(*origin).Distance(surface.Sphere().Location())
+        radius = surface.Sphere().Radius()
+        if abs(distance-radius) <= TOLERANCE:
+            raise OperationError('To Face begins on the selected spherical surface')
+        outside = distance > radius
+        if outside:
+            # The silhouette is an exact circle in the source plane. Refuse
+            # grazing boundary rays rather than accepting a zero-angle cap seam.
+            center = _xyz(surface.Sphere().Location())
+            depth = _dot(tuple(a-b for a,b in zip(center,origin)),direction)
+            projected = tuple(a-depth*b for a,b in zip(center,direction))
+            rim = BRepBuilderAPI_MakeEdge(gp_Circ(gp_Ax2(gp_Pnt(*projected),gp_Dir(*direction)),radius)).Edge()
+            clearance = BRepExtrema_DistShapeShape(profile_face,rim)
+            if not clearance.IsDone() or clearance.Value() <= TOLERANCE:
+                raise OperationError('External To Face profile crosses or grazes the spherical silhouette')
     elif surface.GetType() == GeomAbs_Cylinder:
         cylinder = surface.Cylinder()
         delta = tuple(a-b for a,b in zip(origin,_xyz(cylinder.Location())))
         axial = _dot(delta,_xyz(cylinder.Axis().Direction()))
-        if sum(v*v for v in delta)-axial*axial >= (cylinder.Radius()-TOLERANCE)**2:
-            raise OperationError('Curved To Face requires a sketch inside the cylindrical surface')
+        distance = sqrt(max(0,sum(v*v for v in delta)-axial*axial))
+        if abs(distance-cylinder.Radius()) <= TOLERANCE:
+            raise OperationError('To Face begins on the selected cylindrical surface')
+        outside = distance > cylinder.Radius()
+        if outside:
+            axis = _xyz(cylinder.Axis().Direction())
+            across = (axis[1]*direction[2]-axis[2]*direction[1],axis[2]*direction[0]-axis[0]*direction[2],axis[0]*direction[1]-axis[1]*direction[0])
+            if sum(v*v for v in across) <= 1e-20:
+                raise OperationError('External To Face direction is parallel to the cylindrical surface')
+            across = _vector(across)
+            along = (direction[1]*across[2]-direction[2]*across[1],direction[2]*across[0]-direction[0]*across[2],direction[0]*across[1]-direction[1]*across[0])
+            center = _xyz(cylinder.Location())
+            transform = gp_Trsf()
+            transform.SetValues(*across,-_dot(across,center),*along,-_dot(along,center),*direction,-_dot(direction,center))
+            local = BRepBuilderAPI_Transform(profile_face,transform,True).Shape()
+            extent = bounds(local)
+            if extent[0] <= -cylinder.Radius()+TOLERANCE or extent[1] >= cylinder.Radius()-TOLERANCE:
+                raise OperationError('External To Face profile crosses or grazes the cylindrical silhouette')
     else:
         normal = _xyz(surface.Plane().Axis().Direction())
         denominator = _dot(direction,normal)
@@ -203,14 +235,36 @@ def extrude_to_face(profile_face, direction, termination_face):
         if travel <= TOLERANCE:
             raise OperationError('To Face points away from or begins on the selected face')
     try:
-        halfspace = BRepPrimAPI_MakeHalfSpace(termination_face,gp_Pnt(*origin)).Solid()
+        support = termination_face
+        if outside:
+            # A trimmed patch can make OCCT's half-space skip an earlier
+            # intersection with its supporting analytic surface. Clip against
+            # that full surface first, then require the near cap in the trim.
+            support = BRepBuilderAPI_MakeFace(surface.Sphere() if surface.GetType() == GeomAbs_Sphere else surface.Cylinder()).Face()
+        halfspace = BRepPrimAPI_MakeHalfSpace(support,gp_Pnt(*origin)).Solid()
         source_area = _area(profile_face)
         if abs(_area(run(BRepAlgoAPI_Common,profile_face,halfspace))-source_area) > max(1e-8,source_area*1e-8):
             raise OperationError('Termination surface crosses or incompletely covers the source profile')
         b = bounds(termination_face)
         length = 2*(sqrt(sum((b[i+1]-b[i])**2 for i in (0,2,4)))+sqrt(sum((origin[i]-(b[2*i]+b[2*i+1])/2)**2 for i in range(3)))+1)
         builder = BRepPrimAPI_MakePrism(profile_face,gp_Vec(*(length*d for d in direction)),True)
-        result = one_solid(run(BRepAlgoAPI_Common,builder.Shape(),halfspace))
+        clipped = run(BRepAlgoAPI_Common,builder.Shape(),halfspace)
+        if outside:
+            # An exterior half-space can produce both the near and far prism
+            # portions. OCCT connected solids and exact source-face overlap
+            # identify the intended portion without ray samples or face order.
+            candidates, explorer = [], TopExp_Explorer(clipped,TopAbs_SOLID)
+            while explorer.More():
+                solid = TopoDS.Solid_s(explorer.Current())
+                contact = _area(run(BRepAlgoAPI_Common,profile_face,solid))
+                if abs(contact-source_area) <= max(1e-8,source_area*1e-8):
+                    candidates.append(solid)
+                explorer.Next()
+            if len(candidates) != 1:
+                raise OperationError('No unique complete near-side termination from the source profile')
+            result = one_solid(candidates[0])
+        else:
+            result = one_solid(clipped)
         if _area(run(BRepAlgoAPI_Common,builder.LastShape(),result)) > max(1e-8,source_area*1e-8):
             raise OperationError('No unique complete forward termination on the selected face')
         cap_faces = [face for face in _faces(result) if _same_surface(face,termination_face)]

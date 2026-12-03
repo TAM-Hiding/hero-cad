@@ -2781,3 +2781,127 @@ reports its action-runtime migration notice. Compilation and whitespace checks
 passed. Later commits record validation only; no source or artifact changes
 follow the verified candidate. The new PR remains draft, stacked on PR #52;
 neither PR #51 nor #52 was changed or merged.
+
+
+## Interactive modeling and adaptive viewport sprint — December 2, 2026
+
+Baseline: PR #53 head 3afe371bbd14fd15d55d32177b4cff77d581e7f5, including
+PRs #51/#52, verified by successful Actions run 296. The prior source candidate
+passed 1,287 tests on each Ubuntu version; no unnecessary baseline rerun was made.
+A separate feature/interactive-modeling branch is stacked on that head. Previous
+PRs are unchanged. No dependencies, native schema or paid services were added.
+
+Focused implementation groups overlap and are not a unique test total:
+- New sketch construction plus existing tools: 54 pure/kernel passes, 34 real Qt
+  cases and five strengthened rendered-pixel cases.
+- Island customization: 43 custom/existing cases; 65 overlapping custom/adaptive
+  dimension/native exposure checks, including Custom Slot overlays at 50/100%.
+- Appearance: 67 new/existing palette/preferences/opacity passes, eight shortcut/
+  portability checks, 23 legacy body-color/palette checks and one open-candidate
+  restoration case.
+- Revolve: exact geometry, actual widgets, context display, stale results and
+  lifecycle tested; final conversion/review-focused group 41 passed, followed
+  by four targeted retarget/isolation cases.
+- External curved To Face plus existing housing/document geometry: 80 passed.
+- Camera/plane loyalty: five focused passes. Combined camera/Revolve/presentation/
+  face-view group: 62 passed, eight upstream warnings.
+- The combined native fixture/exact exports and automated presentation acceptance
+  were verified. Timings/geometry details are in artifacts/interactive-modeling.
+
+One independent integrated review found four defects: fallible post-publication
+context reset; edited Revolve target masking/visibility; face colors overriding
+sketch selection; and old preview remaining active when another operation opens.
+All were corrected. The single targeted follow-up passed 51 cases and 11
+overlapping correction/residual cases. A legacy auto-hidden seed/modifier visibility
+mismatch was resolved within that follow-up. No remaining findings were reported.
+Root also preserved untouched angle precision beyond the nine displayed decimals,
+retained contexts across same-document refresh and suppressed misleading off-circle
+center-arc endpoint snap indicators. Those corrections have focused regressions.
+
+The old Debian face-view gesture test is intentionally updated because Shift+
+right-double-click inside a sketch now always recovers its plane, independent of
+a hovered solid. Outside-sketch face alignment remains tested. Preference tests
+use category labels and distinguish permanent normal mode from temporary contexts;
+no geometric assertions or export validation were weakened.
+
+Actual Qt/VTK pointer/keyboard input, dialogs and nonblank/pixel rendering checks
+ran under Linux xcb/Xvfb, not the operator workstation. Native desktop automation
+is unavailable; NVIDIA/physical interaction remains operator acceptance. No
+continuous repaint timer or concurrent kernel mutation was introduced.
+
+Controlled fixture timings are single representative synchronous callback samples
+including Render, excluding queued Qt repaint: High Vis 53.43/40.60 ms on/off;
+center/three-point arc/center-rectangle preview gestures 206.46/195.71/112.63 ms;
+Look at Sketch 35.96 ms; face candidates 5.29 ms; historical sphere 90/180/270-degree
+previews 151.34/280.13/402.30 ms, plus 120 ms request coalescing; cancel 0.51 ms. No
+document.regenerate spans occurred. Visibility changes still tessellate. These
+are not before/after or workstation latency claims. Runtime, phases and model
+dimensions are committed with the acceptance artifacts.
+
+Optional additional named X-Ray presets, island background opacity/configuration
+import/export and a viewport angular gizmo are deferred. Mandatory slider, core
+island customization and the conditional exterior collar capability are delivered.
+The final consolidated matrix is recorded below.
+
+The local consolidated run was interrupted beyond 80% by an execution-environment
+restart. Its retained log showed one failure: the old Celadon preview-cancel test
+expected the temporary manual Orange state to persist. The test now requires
+restoration of the preceding mode and checks that the normal preference is
+unchanged; opacity, rendering and geometry assertions remain intact. Targeted
+X-Ray and recovered-remainder verification are recorded with final CI results.
+No completed local full-suite result is claimed for that interrupted process.
+
+The recovered remaining 25 test modules completed with 269 passed, two old
+color-transition expectation failures and 129 upstream warnings in 179.62 s. Those
+two tests now explicitly configure normal X-Ray before checking Finish/reentry
+colors and opacity; both pass in 3.97 s. The corrected complete X-Ray file passed
+all nine cases, six warnings, 11.61 s. No geometry/rendering assertions were removed.
+A targeted startup attempt encountered an occupied Xvfb display and aborted
+before test execution; a fresh display completed the two cases. This is recorded
+as an environment collision, not an application or geometry failure.
+
+### Consolidated corrections and native-pixel capture
+
+Initial Ubuntu 22.04 Actions run 299 completed with 1,424 passed, 13 failed and
+251 warnings in 483.44 s; fail-fast canceled its Ubuntu 24.04 sibling. Three
+failures were the old X-Ray state expectations corrected above. The other ten
+were Expanded-island native-pixel comparisons at the CI default 1280×1024 screen
+size. They were investigated rather than dismissed as rendering variability.
+
+The pixel difference was exactly 3,372 pixels in the Undo button: its hover-blue
+background changed to normal blue. The identical difference occurred with no
+dimension popup created at all. A pending hover paint had not settled after the
+island moved underneath Xvfb's initial pointer. No amber residue, geometry,
+action-state, scroll or layout change was involved. The capture helper now drains
+already-posted layout/update paint requests before grabbing the live native
+window. It keeps exact pixel equality, adds failure-only diagnostics, and does
+not force QWidget.grab(), repaint the viewport or change application repaint code.
+
+All 65 actual custom/adaptive/dimension-overlay cases passed at 1280×1024, plus
+one temporary diagnostic negative control (66 passes, one existing Qt warning,
+55.21 s). All 30 native-pixel cases passed at 1600×1100 in 36.06 s. Disabling the
+existing exposure repair still produced 11,074 retained amber pixels across the
+sketch hint and first two tool rows, proving that capture settling does not hide
+real overlay ghosting. The temporary diagnostic was removed. No additional
+independent review or full-suite rerun was claimed for these focused checks.
+
+### Final corrected Ubuntu matrix
+
+[Actions run 305](https://github.com/TAM-Hiding/hero-cad/actions/runs/47006483821)
+verified complete candidate `875f511dea0a7f1035e575dc4a47f2bac357c8eb`:
+
+| Environment | Complete suite | Duration |
+| --- | --- | --- |
+| Ubuntu 22.04 | 1,437 passed, 251 warnings | 653.24 s |
+| Ubuntu 24.04 | 1,437 passed, 251 warnings | 489.54 s |
+
+Both jobs passed locked clean editable installation and `pip check`. The unique
+suite contains the 1,287-test PR #53 baseline plus 150 additional cases. No failed
+tests remain in either corrected Ubuntu job. Test warnings are upstream VTK/NumPy
+shape-assignment and test-only Qt active-window deprecations; checkout separately
+emits Node/action-runtime deprecation notices. Compilation and whitespace checks
+passed. Source and acceptance artifacts are unchanged after this candidate;
+the final commit records documentation only. The interrupted local Debian full
+run is not represented as passing. Actual operator/NVIDIA workstation testing
+remains pending. PR #54 stays draft, stacked on PR #53, with preceding PRs
+unchanged and unmerged.

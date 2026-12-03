@@ -1,9 +1,9 @@
 """Small numerical forms for exact housing operations; document owns all geometry."""
 from dataclasses import replace
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QDialog, QFormLayout, QLabel, QPushButton, QHBoxLayout,
-                               QWidget, QComboBox, QCheckBox, QListWidget, QAbstractItemView)
+                               QWidget, QComboBox, QCheckBox, QListWidget, QAbstractItemView, QSlider)
 from hero_cad.sketch import Line
 from hero_cad.ui.dimension_spinbox import DimensionSpinBox
 from hero_cad.ui.operation_appearance import OPERATION_STYLE
@@ -15,6 +15,7 @@ HOUSING_TYPES = ('revolve', 'shell', 'split', 'split_part')
 
 class HousingDialog(QDialog):
     def __init__(self, window, title):
+        window.clear_operation_preview()
         super().__init__(window)
         self.window = window
         self.setWindowTitle(title)
@@ -62,6 +63,21 @@ class HousingDialog(QDialog):
         return self
 
     def apply(self):
+        self._applying = True
+        try:
+            return self._apply()
+        finally:
+            self._applying = False
+
+    def _apply(self):
+        preview = getattr(self, 'live_preview', None)
+        if preview is not None:
+            if not preview.current() or preview.state != 'valid' or preview.timer.isActive():
+                if not preview.evaluate_now():
+                    return False
+            # Return the retained committed mappings before the ordinary atomic
+            # publication path prepares its final exact result.
+            preview.clear_display()
         try:
             identifier = self.window.edit_document(self.callback, fit=True)
             if self.finish_sketch and self.window.viewport.sketch.active_id:
@@ -76,6 +92,8 @@ class HousingDialog(QDialog):
             self.feedback.setText(str(error))
             self.feedback.setProperty('paletteDiagnostic','error')
             return False
+        if preview is not None:
+            preview.cancel(render=False)
         self.accept()
         return True
 
@@ -158,7 +176,16 @@ def revolve(window, feature=None):
     if feature:
         dialog.axis.setCurrentIndex(dialog.axis.findData(p.axis_id))
     dialog.form.addRow('Rotation axis',dialog.axis)
-    dialog.number('angle','Revolution angle',p.angle if feature else 360,-360,360,True)
+    angle = dialog.number('angle','Revolution angle',p.angle if feature else 360,-360,360,True)
+    shown_angle = angle.value()
+    angle.setKeyboardTracking(True)
+    dialog.angle_slider = QSlider(Qt.Horizontal)
+    dialog.angle_slider.setRange(-360,360)
+    dialog.angle_slider.setPageStep(10)
+    dialog.angle_slider.setValue(round(angle.value()))
+    dialog.angle_slider.setAccessibleName('Interactive revolution angle')
+    dialog.angle_slider.setToolTip('Drag in whole degrees; numerical entry above retains fractional degrees. Zero is invalid.')
+    dialog.form.addRow('Drag angle',dialog.angle_slider)
     dialog.operation = QComboBox()
     for name,key in (('New Body','new'),('Join','join'),('Cut','cut')):
         dialog.operation.addItem(name,key)
@@ -168,17 +195,74 @@ def revolve(window, feature=None):
         dialog.operation.setCurrentIndex(dialog.operation.findData(p.operation))
     dialog.operation.currentIndexChanged.connect(lambda _:dialog.target.setEnabled(dialog.operation.currentData() != 'new'))
     dialog.target.setEnabled(dialog.operation.currentData() != 'new')
-    def commit(document):
+    def parameters():
         operation = dialog.operation.currentData()
-        options = dict(angle=dialog.fields['angle'].value(),operation=operation,
+        value = angle.value()
+        if feature and value == shown_angle:
+            value = p.angle  # Preserve untouched stored precision beyond the editor's decimals.
+        options = dict(angle=value,operation=operation,
                        target_id=None if operation == 'new' else dialog.target.currentData())
         if feature:
             value = replace(p,axis_id=dialog.axis.currentData(),**options)
+            earlier = {f.id for f in window.document.features[:window.document.features.index(feature)]}
+            if not set(value.dependencies).issubset(earlier):
+                raise ValueError('Operation references must precede the edited Revolve in history.')
+            return value
+        from hero_cad.features import RevolveParameters
+        return RevolveParameters(sid,profile,dialog.axis.currentData(),**options)
+    def commit(document):
+        value = parameters()
+        if feature:
             document.replace_feature(replace(feature,parameters=value,references=value.dependencies))
             return feature.id
-        return document.add_revolve(sid,profile,dialog.axis.currentData(),**options)
+        return document.add_revolve(sid,profile,value.axis_id,angle=value.angle,
+                                   operation=value.operation,target_id=value.target_id)
     dialog.callback = commit
-    return dialog.present()
+    from hero_cad.ui.temporary_preview import TemporaryPreview, revolve_result
+    preview = dialog.live_preview = TemporaryPreview(window,
+        lambda value:revolve_result(window.document,value,editing_id=feature.id if feature else None,
+                                   visible_ids=window.current_visible_body_ids(),
+                                   legacy_box_visible=window.show_base_box.isChecked(),
+                                   isolated_owners=window._isolated_body_ids
+                                   if getattr(window,'_isolation_document',None) is window.document else None),parent=dialog)
+    def feedback(state, message):
+        dialog.feedback.setText(message)
+        dialog.feedback.setProperty('paletteDiagnostic','error' if state in ('invalid','unavailable') else '')
+        # Apply during a pending slider update flushes the latest exact request;
+        # it never commits the previous slider position.
+        dialog.apply_button.setEnabled(state in ('valid','pending'))
+    preview.stateChanged.connect(feedback)
+    dialog.finished.connect(lambda _:preview.cancel())
+    def changed(*_):
+        if preview._closed:
+            return
+        if not preview.current():
+            preview.timer.stop()
+            preview.clear_display()
+            preview._state('unavailable','Document changed; reopen the operation to preview its current references.')
+            return
+        try:
+            preview.request(parameters())
+        except ValueError as error:
+            preview.timer.stop()
+            preview.payload = None
+            preview.clear_display()
+            preview._state('invalid',str(error))
+    def number_changed(value):
+        with QSignalBlocker(dialog.angle_slider):
+            dialog.angle_slider.setValue(round(value))
+        changed()
+    angle.valueChanged.connect(number_changed)
+    dialog.angle_slider.valueChanged.connect(angle.setValue)
+    for control in (dialog.axis,dialog.operation,dialog.target):
+        control.currentIndexChanged.connect(changed)
+    note = QLabel('Colored translucent geometry is temporary. Downstream features regenerate on Apply; numerical angles retain fractional precision.')
+    note.setWordWrap(True)
+    dialog.form.addRow(note)
+    dialog.present()
+    changed()
+    preview.evaluate_now()
+    return dialog
 
 
 def shell(window, feature=None):

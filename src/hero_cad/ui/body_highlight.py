@@ -61,6 +61,9 @@ class BodyHighlight:
         color = self.window.viewport.palette_rgb('viewport.faces',(1.,.65,.15))
         self.actor.GetProperty().SetColor(*color)
         self.actor.GetProperty().SetEdgeColor(*color)
+        presentation = getattr(self.window, 'presentation', None)
+        if presentation is not None:
+            presentation.body_style(self.actor)
         self.actor.VisibilityOn()
         self.window.viewport.GetRenderWindow().Render()
 

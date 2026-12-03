@@ -67,21 +67,24 @@ class ConstructionDimensions(QWidget):
         if not values:
             self.reset()
             return
-        self.label.setText(' | '.join(f'{n}: {format_dimension(tool.dimensions.get(n, v), self.locale())} mm' + (' 🔒' if self.parameter_name(n) in tool.dimensions else '')
+        self.label.setText(' | '.join(f'{n}: {format_dimension(tool.dimensions.get(n, v), self.locale())} {self.unit(n)}' + (' 🔒' if self.parameter_name(n) in tool.dimensions else '')
                                       for n, v in values.items()) + '\nTab to edit · Ctrl-click field · Enter place · Esc cancel')
         if stage_changed or self.width() > self.viewport.width():
             # Reserve one stable readout footprint for the stage. Changing digit
             # widths must not make the editor oscillate against a viewport edge.
             width = min(360,self.viewport.width())
             margins = self.layout().contentsMargins()
-            text = ' | '.join(n+': 1000000.999999999 mm 🔒' for n in names)
+            text = ' | '.join(n+': '+('-359.999999999' if self.unit(n)=='°' else
+                                      '-1000000.999999999' if n.startswith('Through ') else '1000000.999999999')+
+                              ' '+self.unit(n)+' 🔒' for n in names)
             text += '\nTab to edit · Ctrl-click field · Enter place · Esc cancel'
             available = max(1,width-margins.left()-margins.right())
             height = self.label.fontMetrics().boundingRect(QRect(0,0,available,10000),Qt.TextWordWrap,text).height()
             self.setFixedSize(width,height+self.input.sizeHint().height()+self.layout().spacing()+margins.top()+margins.bottom())
         self.input.show()
         if not self.editing:
-            self.input.setPlaceholderText(self.names[self.index] + ' (mm) — click or type to enter')
+            name=self.names[self.index]
+            self.input.setPlaceholderText(name+' ('+self.unit(name)+') — click or type to enter')
         # Re-anchor per stage, then move only when the drawing cursor approaches.
         # Tab/typing enters stationary numeric mode; Ctrl permits a mouse entry.
         if position is not None and self.anchor_pending and not self.editing:
@@ -139,7 +142,8 @@ class ConstructionDimensions(QWidget):
             return False
         self.editing = True
         self.input.show()
-        self.input.setPlaceholderText(self.names[self.index] + ' (mm)')
+        name=self.names[self.index]
+        self.input.setPlaceholderText(name+' ('+self.unit(name)+')')
         self.input.setText(text)
         self.input.setFocus()
         self.input.setCursorPosition(len(text))
@@ -162,6 +166,10 @@ class ConstructionDimensions(QWidget):
     def parameter_name(name):
         return 'Radius' if name == 'Diameter' else name
 
+    @staticmethod
+    def unit(name):
+        return '°' if name=='Sweep' else 'mm'
+
     def set_value(self, tool, value):
         name = self.names[self.index]
         tool.set_dimension(self.parameter_name(name), value/2 if name == 'Diameter' else value)
@@ -174,7 +182,7 @@ class ConstructionDimensions(QWidget):
             if self.input.text().strip():
                 self.set_value(tool, float(self.input.text()))
             elif self.parameter_name(self.names[self.index]) not in tool.dimensions:
-                raise ValueError('Enter a positive dimension in mm')
+                raise ValueError('Enter a valid dimension or coordinate')
         except (ValueError, OverflowError) as error:
             self.viewport.viewFeedback.emit(str(error))
             self.input.selectAll()
@@ -210,7 +218,8 @@ class ConstructionDimensions(QWidget):
                 # before a number is entered. Invalid text still blocks a switch.
                 if not self.input.text().strip() or self.accept_value():
                     self.index = (self.index + ( -1 if event.key() == Qt.Key_Backtab else 1)) % len(self.names)
-                    self.input.setPlaceholderText(self.names[self.index] + ' (mm)')
+                    name=self.names[self.index]
+                    self.input.setPlaceholderText(name+' ('+self.unit(name)+')')
                     tool = self.viewport.sketch.controller.tool
                     if self.names[self.index] in ('Radius', 'Diameter') and 'Radius' in tool.dimensions:
                         value = tool.dimensions['Radius'] * (2 if self.names[self.index] == 'Diameter' else 1)

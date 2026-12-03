@@ -25,6 +25,10 @@ Creation and edits support Undo/Redo and save/reopen. Missing or ambiguous edges
 make the whole feature unresolved. Unselected OCCT contour edges are refused;
 there is no hidden propagation. See [CHAMFERS.md](docs/CHAMFERS.md) for scope.
 
+### Interactive modeling and presentation
+
+Mouse-driven Center Arc, Three-Point Arc and Center Rectangle now complement numerical construction. Revolve has an exact live preview and signed angle slider. Look at Sketch recovers the active plane; configurable context X-Ray, High Vis and Custom HERO Tools layouts keep presentation under operator control. Exterior sphere/cylinder To Face is supported for clearly separated, fully covered sources. See [workflow, limits, installation and acceptance checklist](docs/INTERACTIVE_MODELING.md).
+
 ### Sketch workflow
 
 1. Expand **Origin**, select **XY**, **XZ** or **YZ Plane**, then choose **New Sketch**.

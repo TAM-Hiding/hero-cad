@@ -1,13 +1,51 @@
 """Immediate, categorized views of the same preferences used by quick controls."""
 from PySide6.QtCore import Qt, QSignalBlocker
-from PySide6.QtGui import QPalette, QColor
+from PySide6.QtGui import QPalette, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QDialog, QListWidget, QStackedWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
     QCheckBox, QComboBox, QSpinBox, QWidget, QLabel,
-    QDialogButtonBox, QPushButton, QScrollArea,
+    QDialogButtonBox, QPushButton, QScrollArea, QLineEdit, QColorDialog, QKeySequenceEdit,
 )
 from hero_cad.preferences import CATEGORIES, PREFERENCES
+from hero_cad.palette import COLORS, PREFIX, ENABLED, hex_color
 from hero_cad.ui.dimension_spinbox import DimensionSpinBox
+
+
+class PreferenceColor(QWidget):
+    """Optional RGB override, shared with the existing palette catalogue."""
+    def __init__(self, preferences, key):
+        super().__init__()
+        self.preferences,self.key=preferences,key
+        self.field=QLineEdit()
+        self.field.setMaxLength(7)
+        self.field.setPlaceholderText(COLORS[key[len(PREFIX):]].default or 'Inherit')
+        self.field.setAccessibleName(PREFERENCES[key].label+' hexadecimal RGB')
+        self.field.editingFinished.connect(self.commit_text)
+        picker=QPushButton('Color…')
+        picker.clicked.connect(self.pick)
+        reset=QPushButton('Inherit')
+        reset.clicked.connect(lambda:self.commit(None))
+        row=QHBoxLayout(self);row.setContentsMargins(0,0,0,0)
+        row.addWidget(self.field,1);row.addWidget(picker);row.addWidget(reset)
+
+    def set_value(self,value):
+        with QSignalBlocker(self.field):
+            self.field.setText(value or '')
+
+    def commit(self,value):
+        self.preferences.set_many({self.key:value,ENABLED:True})
+        self.set_value(value)
+
+    def commit_text(self):
+        try:
+            self.commit(hex_color(self.field.text()) if self.field.text() else None)
+        except ValueError:
+            self.set_value(self.preferences.get(self.key))
+
+    def pick(self):
+        current=self.preferences.get(self.key) or COLORS[self.key[len(PREFIX):]].default or '#FFFFFF'
+        color=QColorDialog.getColor(QColor(current),self,'Choose '+PREFERENCES[self.key].label)
+        if color.isValid():self.commit(color.name().upper())
 
 
 class PreferencesDialog(QDialog):
@@ -40,7 +78,19 @@ class PreferencesDialog(QDialog):
             for key, spec in PREFERENCES.items():
                 if spec.category != category or not spec.exposed:
                     continue
-                if spec.kind is bool:
+                if spec.color:
+                    control=PreferenceColor(preferences,key)
+                    form.addRow(spec.label,control)
+                elif key.endswith('/high_vis_shortcut'):
+                    control=QKeySequenceEdit()
+                    control.setMaximumSequenceLength(1)
+                    def shortcut_changed(sequence,name=key,control=control):
+                        try:preferences.set(name,sequence.toString(QKeySequence.PortableText))
+                        except ValueError:
+                            with QSignalBlocker(control):control.setKeySequence(QKeySequence(preferences.get(name)))
+                    control.keySequenceChanged.connect(shortcut_changed)
+                    form.addRow(spec.label,control)
+                elif spec.kind is bool:
                     control = QCheckBox(spec.label)
                     control.toggled.connect(lambda value, name=key: preferences.set(name, value))
                     form.addRow(control)
@@ -65,9 +115,19 @@ class PreferencesDialog(QDialog):
                 note.setWordWrap(True)
                 form.addRow(note)
             if category == 'Viewport':
-                note = QLabel('Sketch editing uses Sketch X-Ray opacity when enabled; otherwise solids are opaque.\nOutside sketch editing, Orange/Celadon use General X-Ray opacity; Off is opaque.\nOpacity changes preserve the selected X-Ray color mode.\n\nNavigation: Shift-right drag pans; Shift-right double-click aligns to a planar face.')
+                note = QLabel('This page stores ordinary viewport preferences. Context X-Ray can override them temporarily.\nInherited sketch editing uses Sketch X-Ray opacity when enabled; otherwise solids are opaque.\nOutside sketch editing, Orange/Celadon use General X-Ray opacity; Off is opaque.\n\nNavigation: Shift-right drag pans; Shift-right double-click returns to the active sketch, or aligns to a face outside sketch mode.')
                 note.setWordWrap(True)
                 form.addRow(note)
+            if category == 'Context X-Ray':
+                note=QLabel('Automatic settings establish initial appearance. Manual changes last for the current context.\nLeaving restores its outer context; ordinary manual X-Ray is remembered.\nFace selection here means the overlapping-face candidate chooser.\nInherit retains outer state, including existing Sketch X-Ray behavior.')
+                note.setWordWrap(True);form.addRow(note)
+            if category == 'High Visibility':
+                note=QLabel('High Vis is a temporary presentation override. It never reveals hidden bodies or changes geometry.\nUse the View menu or its modified keyboard shortcut. Colors also appear in the palette editor.')
+                note.setWordWrap(True);form.addRow(note)
+            if category == 'Interface' and parent is not None and hasattr(parent,'tool_island'):
+                button=QPushButton('Customize HERO Tools…')
+                button.clicked.connect(lambda:parent.tool_island.configure())
+                form.addRow(button)
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
             scroll.setWidget(page)
@@ -85,7 +145,7 @@ class PreferencesDialog(QDialog):
         layout.addWidget(buttons)
         # Enter in a numeric editor must not invoke an implicit category reset
         # (or close the live editor). Explicit clicks/Space still activate buttons.
-        for button in buttons.buttons():
+        for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
             button.setDefault(False)
         preferences.changed.connect(self.update_control)
@@ -96,7 +156,11 @@ class PreferencesDialog(QDialog):
         if control is None:
             return
         with QSignalBlocker(control):
-            if isinstance(control, QCheckBox):
+            if isinstance(control, PreferenceColor):
+                control.set_value(value)
+            elif isinstance(control,QKeySequenceEdit):
+                control.setKeySequence(QKeySequence(value))
+            elif isinstance(control, QCheckBox):
                 control.setChecked(value)
             elif isinstance(control, QComboBox):
                 control.setCurrentText(value)

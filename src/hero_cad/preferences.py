@@ -4,6 +4,7 @@ from math import isfinite
 from PySide6.QtCore import QObject, Signal
 from hero_cad.palette import COLORS, PREFIX, ENABLED, CONTRAST, hex_color
 from hero_cad.snap_appearance import OPTIONS, PREFIX as SNAP_PREFIX
+from hero_cad.presentation_options import OPTIONS as PRESENTATION_OPTIONS, PREFIX as PRESENTATION_PREFIX, shortcut
 
 
 @dataclass(frozen=True)
@@ -17,8 +18,11 @@ class Preference:
     maximum: float = 100
     exposed: bool = True
     color: bool = False
+    validator: object = None
 
     def validated(self, value, *, stored=False):
+        if self.validator is not None:
+            return self.validator(value)
         if value is None and self.default is None:
             return None
         if self.kind is bool:
@@ -43,7 +47,7 @@ class Preference:
         raise ValueError('Invalid preference value: '+self.label)
 
 
-CATEGORIES = ('Appearance', 'Grid & Snapping', 'Viewport', 'Sketching', 'Interface')
+CATEGORIES = ('Appearance', 'Context X-Ray', 'High Visibility', 'Grid & Snapping', 'Viewport', 'Sketching', 'Interface')
 PREFERENCES = {
     'viewport/v1/sketch_xray': Preference('Viewport', 'Enable Sketch X-Ray', True, bool),
     'viewport/v1/xray_opacity': Preference('Viewport', 'General X-Ray Opacity (%)', 85, int),
@@ -66,7 +70,7 @@ PREFERENCES = {
     'viewport/v1/auto_hide_sketches': Preference('Sketching', 'Auto-Hide Consumed Sketches', True, bool),
     'interface/v1/dimension_opacity': Preference('Sketching', 'Dimension popup opacity (%)', 100, int),
     'tool_island/v1/visible': Preference('Interface', 'Show floating tool island', True, bool),
-    'tool_island/v1/size': Preference('Interface', 'Tool island size', 'Medium', str, ('Compact', 'Medium', 'Expanded')),
+    'tool_island/v1/size': Preference('Interface', 'Tool island size', 'Medium', str, ('Compact', 'Medium', 'Expanded', 'Custom')),
     'tool_island/v1/collapsed': Preference('Interface', 'Collapse tool island', False, bool),
     'tool_island/v1/x': Preference('Interface', 'Island horizontal position', None, int, minimum=-10000000, maximum=10000000, exposed=False),
     'tool_island/v1/y': Preference('Interface', 'Island vertical position', None, int, minimum=-10000000, maximum=10000000, exposed=False),
@@ -75,10 +79,18 @@ PREFERENCES = {
 PREFERENCES.update({SNAP_PREFIX+key: Preference('Appearance', label, default, kind, choices,
                                              minimum=minimum, maximum=maximum)
                     for key, (label, default, kind, choices, minimum, maximum) in OPTIONS.items()})
+PREFERENCES.update({PRESENTATION_PREFIX+key: Preference(category,label,default,kind,choices,
+                    minimum=minimum,maximum=maximum,validator=shortcut if key=='high_vis_shortcut' else None)
+                    for key,(category,label,default,kind,choices,minimum,maximum) in PRESENTATION_OPTIONS.items()})
 PREFERENCES[CONTRAST] = Preference('Experimental Palette', 'Text Contrast', 'Automatic', str, ('Automatic', 'Manual'), exposed=False)
 PREFERENCES[ENABLED] = Preference('Experimental Palette', 'Use Custom palette', False, bool, exposed=False)
 PREFERENCES.update({PREFIX+key:Preference('Experimental Palette', spec.label, None, str, exposed=False, color=True)
                     for key, spec in COLORS.items()})
+for key in ('viewport.body','viewport.faces','viewport.selected_edges','sketch.support','sketch.active',
+            'operation.preview','xray.orange','xray.celadon','xray.orange_highlight','xray.celadon_highlight',
+            'highvis.active','highvis.plane','highvis.selection','highvis.preview','highvis.snap'):
+    PREFERENCES[PREFIX+key] = Preference('High Visibility' if key.startswith('highvis.') else 'Appearance',
+                                        COLORS[key].label,None,str,exposed=True,color=True)
 
 
 class Preferences(QObject):

@@ -1,0 +1,55 @@
+{
+  "format": "hero-tool-island",
+  "version": 1,
+  "width": 292,
+  "height": 352,
+  "button_height": 30,
+  "spacing": 5,
+  "contexts": {
+    "model": {
+      "order": [
+        "sketch.new",
+        "sketch.edit",
+        "profile.select",
+        "model.extrude",
+        "model.combine",
+        "model.chamfer",
+        "view.fit",
+        "view.previous",
+        "view.high_vis",
+        "view.axes",
+        "edit.undo",
+        "edit.redo"
+      ],
+      "hidden": []
+    },
+    "sketch": {
+      "order": [
+        "sketch.finish",
+        "view.look_sketch",
+        "tool.select",
+        "tool.line",
+        "tool.rectangle",
+        "tool.center_rectangle",
+        "tool.circle",
+        "tool.slot",
+        "tool.center_arc",
+        "tool.three_point_arc",
+        "profile.select",
+        "model.extrude",
+        "view.fit",
+        "view.high_vis",
+        "view.axes",
+        "sketch.grid",
+        "sketch.snap_grid",
+        "sketch.snap_origin",
+        "sketch.snap_center",
+        "edit.undo",
+        "edit.redo"
+      ],
+      "hidden": [
+        "sketch.grid"
+      ]
+    }
+  }
+}

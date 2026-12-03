@@ -5,16 +5,53 @@ import numpy as np
 import pytest
 from PySide6.QtCore import QPoint, Qt, QCoreApplication, QEvent
 from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 from test_sketch_ui import window, pixel, hover
 from test_model_references_ui import attached
 
 
 def native_pixels(w):
     # QWidget.grab() repaints into a new image and can conceal stale native
-    # contents. Capture the live X window after its ordinary paint events.
+    # contents. Settle already-posted layout/hover paint requests instead, then
+    # capture the live X window. One processEvents can itself post a hover
+    # repaint after moving/reflowing the island under Xvfb's initial pointer.
+    QCoreApplication.sendPostedEvents(None,QEvent.LayoutRequest)
+    QApplication.processEvents()
+    QCoreApplication.sendPostedEvents(None,QEvent.UpdateRequest)
+    QApplication.processEvents()
     image = w.screen().grabWindow(w.winId()).toImage().convertToFormat(QImage.Format_RGBA8888)
     return np.frombuffer(image.bits(),np.uint8).reshape(image.height(),image.width(),4).copy()
+
+
+def assert_restored_island_pixels(w, before, after, rect):
+    """Keep exact native-pixel equality and make CI-only exposure failures useful."""
+    crop = (slice(rect.y()+35,rect.bottom()-10),slice(rect.x()+5,rect.right()-5))
+    old, new = before[crop], after[crop]
+    if np.array_equal(new, old):
+        return
+    changed = np.any(new != old, axis=2)
+    ys, xs = np.where(changed)
+    x0, y0 = rect.x()+5+int(xs.min()), rect.y()+35+int(ys.min())
+    x1, y1 = rect.x()+5+int(xs.max()), rect.y()+35+int(ys.max())
+    from PySide6.QtCore import QRect
+    damaged = QRect(QPoint(x0,y0),QPoint(x1,y1))
+    widgets = []
+    for widget in w.tool_island.findChildren(QWidget):
+        bounds = QRect(widget.mapTo(w,QPoint(0,0)),widget.size())
+        if widget.isVisible() and bounds.intersects(damaged):
+            text = getattr(widget,'text',lambda:'')()
+            widgets.append((widget.metaObject().className(),text[:70],bounds.getRect()))
+    def colors(image):
+        values, counts = np.unique(image[changed],axis=0,return_counts=True)
+        return [(values[i].tolist(),int(counts[i])) for i in np.argsort(counts)[-5:][::-1]]
+    summary = {
+        'changed_pixels': int(changed.sum()), 'window_bbox': (x0,y0,x1,y1),
+        'before_colors': colors(old), 'after_colors': colors(new),
+        'intersecting_widgets': widgets,
+    }
+    import json
+    print('ISLAND_PIXEL_DIFF '+json.dumps(summary),flush=True)
+    assert np.array_equal(new, old), summary
 
 
 @pytest.mark.parametrize('preset',['Compact','Medium','Expanded'])
@@ -45,8 +82,7 @@ def test_numeric_overlay_restores_island_native_pixels(qtbot,preset,tool,opacity
     popup.hide()
     QApplication.processEvents()
     actual = native_pixels(w)
-    crop = (slice(rect.y()+35,rect.bottom()-10),slice(rect.x()+5,rect.right()-5))
-    assert np.array_equal(actual[crop],baseline[crop])
+    assert_restored_island_pixels(w,baseline,actual,rect)
     assert (w.document.features,tuple(w.document._undo)) == before
     v.sketch.set_tool('select')
     assert not popup.isVisible()

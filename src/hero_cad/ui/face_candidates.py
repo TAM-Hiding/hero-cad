@@ -62,10 +62,15 @@ def open_face_candidates(window,position):
         window.statusBar().showMessage('No visible-body faces intersect this cursor ray.',6000)
         return None
     menu=QMenu('Faces under cursor',window)
+    presentation=getattr(window,'presentation',None)
+    if presentation is not None:
+        presentation.push_context('face_selection',owner=menu)
     mapper,actor=v.add_actor(v.highlight_actor.GetProperty().GetColor())
     actor.PickableOff();actor.UseBoundsOff();actor.GetProperty().SetOpacity(.55)
     actor.VisibilityOff();v.sketch_foreground(actor,True)
     def preview(hit):
+        if presentation is not None:
+            presentation.selection_style(actor,'face')
         mapper.SetInputData(selected_mesh(v.mapper.GetInput(),'face_id',hit.index))
         actor.VisibilityOn();v.GetRenderWindow().Render()
     def choose(hit):
@@ -90,6 +95,8 @@ def open_face_candidates(window,position):
         if cleaned:
             return
         cleaned=True
+        if presentation is not None:
+            presentation.pop_context(menu)
         actor.VisibilityOff();v.sketch_foreground(actor,False);v.renderer.RemoveActor(actor)
         # Hiding a popup can also occur during window teardown, after VTK's
         # native context is finalized. Let Qt schedule a repaint when visible.

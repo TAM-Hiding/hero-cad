@@ -1,7 +1,7 @@
 """UI-independent construction state machines; Shift is sampled only at initiation."""
 from dataclasses import dataclass, replace
-from math import hypot, atan2, degrees, isfinite
-from hero_cad.sketch import Circle, Line, Slot, diagonal_rectangle, edge_rectangle
+from math import hypot, atan2, degrees, isfinite, radians, cos, sin
+from hero_cad.sketch import Arc, Circle, Line, Rectangle, Slot, diagonal_rectangle, edge_rectangle
 
 
 @dataclass(frozen=True)
@@ -196,6 +196,204 @@ class CircleTool(ConstructionTool):
                 self.preview_entity = None
 
 
+class CenterRectangleTool(RectangleTool):
+    """One acquired center and full overall dimensions, stored as Rectangle."""
+    def dimension_values(self):
+        if self.a is None or self.last_point is None:
+            return {}
+        return dict(Width=2*abs(self.last_point[0]-self.a[0]),
+                    Depth=2*abs(self.last_point[1]-self.a[1]))
+
+    def constrained(self, point):
+        if self.a is None:
+            return point
+        return tuple(self.a[i]+(-1 if point[i] < self.a[i] else 1)*
+                     self.dimensions.get(name,2*abs(point[i]-self.a[i]))/2
+                     for i,name in enumerate(('Width','Depth')))
+
+    def rectangle(self, point):
+        width=self.dimensions.get('Width',2*abs(point[0]-self.a[0]))
+        height=self.dimensions.get('Depth',2*abs(point[1]-self.a[1]))
+        return Rectangle(self.a[0]-width/2,self.a[1]-height/2,width,height,
+                         construction=self.construction)
+
+    @property
+    def hint(self):
+        return 'CENTER RECTANGLE | '+('Press center, drag to corner' if self.stage=='start'
+                                     else 'Release corner · Width/Depth are full dimensions')+' | Esc: Cancel'
+
+    def handle(self,event):
+        # Center-first is one unambiguous gesture; rotation remains editable in
+        # the existing Rectangle parameters rather than changing Shift's meaning.
+        return super().handle(ToolEvent(event.phase,event.point,False))
+
+
+def three_point_arc(start,end,through,*,construction=False):
+    """Exact circumcircle through three local points, traversing the third point.
+
+    Coordinates are translated/scaled before solving so large world offsets do
+    not enter the determinant. The relative collinearity guard rejects unstable
+    circles; display polylines never participate in the calculation.
+    """
+    bx,by=end[0]-start[0],end[1]-start[1]
+    cx,cy=through[0]-start[0],through[1]-start[1]
+    scale=max(hypot(bx,by),hypot(cx,cy),hypot(cx-bx,cy-by))
+    if not isfinite(scale) or hypot(bx,by)<1e-6 or min(hypot(cx,cy),hypot(cx-bx,cy-by))<1e-7:
+        raise ValueError('Arc requires three distinct points and a nonzero chord')
+    bx,by,cx,cy=(value/scale for value in (bx,by,cx,cy))
+    determinant=2*(bx*cy-by*cx)
+    if abs(determinant)<=2e-12:
+        raise ValueError('Arc points are collinear or too close to collinear')
+    b2,c2=bx*bx+by*by,cx*cx+cy*cy
+    ux,uy=(b2*cy-c2*by)/determinant,(bx*c2-cx*b2)/determinant
+    center=start[0]+scale*ux,start[1]+scale*uy
+    angle=lambda point:degrees(atan2(point[1]-center[1],point[0]-center[0]))
+    first,last,middle=map(angle,(start,end,through))
+    sweep=(last-first)%360
+    if (middle-first)%360>sweep:
+        sweep-=360
+    return Arc(*center,hypot(scale*ux,scale*uy),first,sweep,construction=construction)
+
+
+class ThreePointArcTool(ConstructionTool):
+    def dimension_values(self):
+        if self.a is None or self.last_point is None:
+            return {}
+        if self.stage=='end':
+            return {'Chord length':hypot(self.last_point[0]-self.a[0],self.last_point[1]-self.a[1])}
+        if self.stage=='through':
+            return {'Through U':self.last_point[0],'Through V':self.last_point[1]}
+        return {}
+
+    def set_dimension(self,name,value):
+        if name in ('Through U','Through V') and name in self.dimension_values():
+            if not isfinite(value) or not -1e6<=value<=1e6:
+                raise ValueError('Through-point coordinate must be finite and within ±1000000 mm')
+            self.dimensions[name]=value
+        else:
+            super().set_dimension(name,value)
+
+    def constrained(self,point):
+        if self.stage=='end':
+            return directed_point(self.a,point,self.dimensions.get('Chord length'))
+        if self.stage=='through':
+            return tuple(self.dimensions.get(name,point[i]) for i,name in enumerate(('Through U','Through V')))
+        return point
+
+    @property
+    def hint(self):
+        return 'THREE-POINT ARC | '+{'start':'Click start point','end':'Click end point',
+                                    'through':'Click a point on the intended arc · either side selects curvature'}[self.stage]+' | Esc: Cancel'
+
+    def handle(self,event):
+        if event.phase=='press':
+            if self.stage=='start':
+                self.a=event.point
+                self.stage='end'
+            elif self.stage=='end':
+                Line(*self.a,*event.point)
+                self.b=event.point
+                self.stage='through'
+                self.preview=(self.a,self.b)
+                self.preview_entity=None
+            elif self.stage=='through':
+                self.preview=()
+                self.preview_entity=None
+                return self.finish(three_point_arc(self.a,self.b,event.point,construction=self.construction))
+        elif event.phase=='move' and self.stage!='start':
+            self.preview_entity=None
+            self.preview=()
+            if self.stage=='end':
+                self.preview=(self.a,event.point)
+            else:
+                arc=three_point_arc(self.a,self.b,event.point,construction=self.construction)
+                self.preview_entity=arc
+                self.preview=arc.points
+
+
+class CenterArcTool(ConstructionTool):
+    """Center/start/end with continuously tracked signed pointer sweep."""
+    def cancel(self):
+        super().cancel()
+        self.radius=None
+        self.start_angle=None
+        self.previous_angle=None
+        self.sweep=0.
+
+    def dimension_values(self):
+        if self.a is None or self.last_point is None:
+            return {}
+        if self.stage=='radius':
+            return {'Radius':hypot(self.last_point[0]-self.a[0],self.last_point[1]-self.a[1])}
+        if self.stage=='sweep':
+            return {'Sweep':self.sweep}
+        return {}
+
+    def set_dimension(self,name,value):
+        if name=='Sweep' and name in self.dimension_values():
+            if not isfinite(value) or not 1e-6<=abs(value)<360:
+                raise ValueError('Arc sweep must be nonzero and within ±360 degrees; use Circle for a full circle')
+            self.dimensions[name]=value
+        else:
+            super().set_dimension(name,value)
+
+    def constrained(self,point):
+        if self.stage=='radius':
+            return directed_point(self.a,point,self.dimensions.get('Radius'))
+        if self.stage=='sweep' and 'Sweep' in self.dimensions:
+            angle=radians(self.start_angle+self.dimensions['Sweep'])
+            return self.a[0]+self.radius*cos(angle),self.a[1]+self.radius*sin(angle)
+        return point
+
+    @property
+    def hint(self):
+        return 'CENTER ARC | '+{'start':'Click center','radius':'Click radius and start direction',
+                               'sweep':'Move around center, then click endpoint · signed Sweep sets CW/CCW'}[self.stage]+' | Esc: Cancel'
+
+    def arc(self,point):
+        if 'Sweep' not in self.dimensions:
+            if hypot(point[0]-self.a[0],point[1]-self.a[1])<1e-12:
+                raise ValueError('Move away from the arc center to define its endpoint direction')
+            angle=degrees(atan2(point[1]-self.a[1],point[0]-self.a[0]))
+            delta=(angle-self.previous_angle+180)%360-180
+            if delta==-180:
+                delta=180.
+            self.sweep+=delta
+            self.previous_angle=angle
+        return Arc(*self.a,self.radius,self.start_angle,self.dimensions.get('Sweep',self.sweep),
+                   construction=self.construction)
+
+    def handle(self,event):
+        if event.phase=='press':
+            if self.stage=='start':
+                self.a=event.point
+                self.stage='radius'
+            elif self.stage=='radius':
+                circle=Circle(*self.a,self.dimensions.get('Radius',hypot(event.point[0]-self.a[0],event.point[1]-self.a[1])))
+                self.radius=circle.radius
+                self.start_angle=degrees(atan2(event.point[1]-self.a[1],event.point[0]-self.a[0]))
+                self.previous_angle=self.start_angle
+                self.stage='sweep'
+                self.preview_entity=None
+                self.preview=(self.a,event.point)
+            elif self.stage=='sweep':
+                self.preview=()
+                self.preview_entity=None
+                return self.finish(self.arc(event.point))
+        elif event.phase=='move' and self.stage!='start':
+            self.preview_entity=None
+            self.preview=()
+            if self.stage=='radius':
+                radius=self.dimensions.get('Radius',hypot(event.point[0]-self.a[0],event.point[1]-self.a[1]))
+                if radius>=1e-6:
+                    self.preview_entity=Circle(*self.a,radius,construction=self.construction)
+                    self.preview=self.preview_entity.points
+            else:
+                arc=self.arc(event.point)
+                self.preview_entity=arc
+                self.preview=arc.points
+
+
 class ToolController:
     """The viewport forwards events here, regardless of the active tool's stages.
 
@@ -208,7 +406,9 @@ class ToolController:
 
     def set_tool(self, name):
         factory = {'select': None, 'line': LineTool, 'rectangle': RectangleTool,
-                   'circle': CircleTool, 'slot': lambda: CircleTool(slot_mode=True)}
+                   'circle': CircleTool, 'slot': lambda: CircleTool(slot_mode=True),
+                   'center_rectangle':CenterRectangleTool,'center_arc':CenterArcTool,
+                   'three_point_arc':ThreePointArcTool}
         if name not in factory:
             raise ValueError('Unknown tool')
         self.name = name

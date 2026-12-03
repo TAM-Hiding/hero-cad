@@ -1,0 +1,399 @@
+{
+  "purpose": "Illustrative software acceptance geometry, not a qualified fabrication design.",
+  "dimensions_mm": {
+    "sphere_diameter": 101.6,
+    "wall": 2.4,
+    "collar_outer_radius": 20,
+    "collar_inner_radius": 15,
+    "outside_plane_z": 52,
+    "inside_plane_z": -12,
+    "centered_pad_width": 30,
+    "centered_pad_depth": 20,
+    "pad_height": 6
+  },
+  "feature_count": 10,
+  "metadata": {
+    "sphere_profile": "062ae385-04d5-45d5-bc5f-042830e8e12e",
+    "axis": "6d2f6fff-faa9-4f96-b52c-ce69cb8b2280",
+    "layout": "14bdad80-e319-4f6a-8a87-1dc5474fefb3",
+    "housing": "63346aa4-8788-46d4-9fa4-d4502c4cbb61",
+    "shell": "ea3de922-8421-4201-931d-c253630a3d6b",
+    "outside_plane": "87e9cd8d-39b5-4808-9f56-1ede368fabed",
+    "pad": "c2fd1ec6-98ad-4062-8c1a-91e4aa33ecba",
+    "expected_shell_mm3": 74211.15405244018,
+    "expected_collar_mm3": 2406.909569684354
+  },
+  "bodies": [
+    {
+      "name": "Centered Mounting Sample",
+      "logical_id": "c2fd1ec6-98ad-4062-8c1a-91e4aa33ecba",
+      "volume_mm3": 3600.0
+    },
+    {
+      "name": "Housing and Collar",
+      "logical_id": "f2433640-5288-4218-8dfb-477261755098",
+      "volume_mm3": 76618.06362212513
+    }
+  ],
+  "exports": [
+    "Housing and Collar.stl",
+    "Centered Mounting Sample.stl"
+  ],
+  "qt": {
+    "verification": "Automated real Qt/VTK callbacks under Linux xcb/Xvfb, not operator workstation interaction.",
+    "timing": "Single representative synchronous callback samples including Render; queued repaint excluded.",
+    "operations": [
+      {
+        "operation": "High Vis on",
+        "elapsed_ms": 53.43429200001992,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 52.71313900084351,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "High Vis off",
+        "elapsed_ms": 40.59537300054217,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 39.94716400120524,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "edit sketch entry",
+        "elapsed_ms": 179.46914899948752,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 36.187897001582314,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 71.78454499990039,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 27.738491999116377,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 26.33554200110666,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "center_arc uncommitted pointer preview",
+        "elapsed_ms": 206.46108300024935,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 32.362572999772965,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 35.50388300027407,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 29.879040999730933,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 33.309165000900975,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 22.946811999645433,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 26.5892219995294,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "three_point_arc uncommitted pointer preview",
+        "elapsed_ms": 195.71023200114723,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 30.61905299909995,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 30.30555999976059,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 29.477149999365793,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 33.017308998751105,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 30.040109999390552,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 26.187034000031417,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "center_rectangle uncommitted pointer preview",
+        "elapsed_ms": 112.63270800009195,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 30.875237000145717,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 33.99249399990367,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 37.860865999391535,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "Look at Sketch",
+        "elapsed_ms": 35.958697999376454,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 33.17567500016594,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "sketch exit",
+        "elapsed_ms": 158.2943270004762,
+        "phases": [
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 48.729911000918946,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 58.06201700033853,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 47.48247499992431,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "body isolation",
+        "elapsed_ms": 486.5643690009165,
+        "phases": [
+          {
+            "phase": "display.tessellate",
+            "elapsed_ms": 429.297126000165,
+            "outcome": "ok"
+          },
+          {
+            "phase": "display.edge_mesh",
+            "elapsed_ms": 0.929739000639529,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 50.57700099860085,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.browser",
+            "elapsed_ms": 1.8208250003226567,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "restore body visibility",
+        "elapsed_ms": 389.87619999898016,
+        "phases": [
+          {
+            "phase": "display.tessellate",
+            "elapsed_ms": 322.5569109999924,
+            "outcome": "ok"
+          },
+          {
+            "phase": "display.edge_mesh",
+            "elapsed_ms": 1.0243690012430307,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 60.752806999516906,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.browser",
+            "elapsed_ms": 1.4082620000408497,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "overlapping face candidates",
+        "elapsed_ms": 5.293104000884341,
+        "phases": [
+          {
+            "phase": "attachment.identify",
+            "elapsed_ms": 0.07430299956467934,
+            "outcome": "error"
+          },
+          {
+            "phase": "attachment.identify",
+            "elapsed_ms": 0.017819998902268708,
+            "outcome": "error"
+          }
+        ]
+      },
+      {
+        "operation": "Revolve preview 90 degrees",
+        "elapsed_ms": 151.33612899990112,
+        "phases": [
+          {
+            "phase": "profile.resolve",
+            "elapsed_ms": 0.04035100027977023,
+            "outcome": "ok"
+          },
+          {
+            "phase": "preview.revolve",
+            "elapsed_ms": 2.032072001384222,
+            "outcome": "ok"
+          },
+          {
+            "phase": "display.tessellate",
+            "elapsed_ms": 116.79688799995347,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 27.990431000944227,
+            "outcome": "ok"
+          },
+          {
+            "phase": "preview.evaluate",
+            "elapsed_ms": 151.3165839987778,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "Revolve preview 180 degrees",
+        "elapsed_ms": 280.13026299959165,
+        "phases": [
+          {
+            "phase": "profile.resolve",
+            "elapsed_ms": 0.03153199941152707,
+            "outcome": "ok"
+          },
+          {
+            "phase": "preview.revolve",
+            "elapsed_ms": 1.5780350004206412,
+            "outcome": "ok"
+          },
+          {
+            "phase": "display.tessellate",
+            "elapsed_ms": 242.90029099938693,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 33.77390400055447,
+            "outcome": "ok"
+          },
+          {
+            "phase": "preview.evaluate",
+            "elapsed_ms": 280.11471399986476,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "Revolve preview 270 degrees",
+        "elapsed_ms": 402.29753099993104,
+        "phases": [
+          {
+            "phase": "profile.resolve",
+            "elapsed_ms": 0.04609700044966303,
+            "outcome": "ok"
+          },
+          {
+            "phase": "preview.revolve",
+            "elapsed_ms": 1.852154000516748,
+            "outcome": "ok"
+          },
+          {
+            "phase": "display.tessellate",
+            "elapsed_ms": 359.40692400072294,
+            "outcome": "ok"
+          },
+          {
+            "phase": "ui.render",
+            "elapsed_ms": 38.05969900167838,
+            "outcome": "ok"
+          },
+          {
+            "phase": "preview.evaluate",
+            "elapsed_ms": 402.2772919997806,
+            "outcome": "ok"
+          }
+        ]
+      },
+      {
+        "operation": "preview cancellation",
+        "elapsed_ms": 0.5118489989399677,
+        "phases": []
+      }
+    ],
+    "document_and_history_unchanged": true
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "kernel": "6.18.64",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus": 9,
+    "pyside6": "6.8.3",
+    "vtk": "9.6.2",
+    "ocp": "7.9.3.1.1",
+    "rendering": "xcb/Xvfb 1600x1100x24, software GL, LP_NUM_THREADS=4"
+  }
+}

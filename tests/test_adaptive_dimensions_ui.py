@@ -90,8 +90,7 @@ def test_numeric_popup_remains_accessible_after_viewport_resize(qtbot):
 @pytest.mark.parametrize('preset',['Compact','Expanded'])
 @pytest.mark.parametrize('opacity',[50,100])
 def test_adaptive_moves_restore_island_native_pixels(qtbot,preset,opacity):
-    import numpy as np
-    from test_dimension_overlay_ui import native_pixels
+    from test_dimension_overlay_ui import native_pixels, assert_restored_island_pixels
     w = window(qtbot)
     sid = enter(w)
     v,popup,island = w.viewport,w.viewport.dimensions,w.tool_island
@@ -116,5 +115,4 @@ def test_adaptive_moves_restore_island_native_pixels(qtbot,preset,opacity):
     popup.hide()
     QApplication.processEvents()
     actual = native_pixels(w)
-    crop = (slice(rect.y()+35,rect.bottom()-10),slice(rect.x()+5,rect.right()-5))
-    assert np.array_equal(actual[crop],baseline[crop])
+    assert_restored_island_pixels(w,baseline,actual,rect)

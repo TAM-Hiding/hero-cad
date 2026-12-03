@@ -34,6 +34,10 @@ from hero_cad.perf import timed
 LAST_DOCUMENT_DIRECTORY = 'documents/last_directory'
 LAST_EXPORT_DIRECTORY = 'exports/last_directory'
 UNTITLED_FILENAME = f'Untitled{DOCUMENT_EXTENSION}'
+TOOL_LABELS = {'select':'Select', 'line':'Line', 'rectangle':'Rectangle',
+               'center_rectangle':'Center Rectangle', 'circle':'Circle', 'slot':'Slot',
+               'center_arc':'Center Arc', 'three_point_arc':'Three-Point Arc'}
+TOOL_NAMES = {label:name for name,label in TOOL_LABELS.items()}
 
 
 class MainWindow(QMainWindow):
@@ -130,6 +134,13 @@ class MainWindow(QMainWindow):
         self.viewport.previousViewAvailable.connect(lambda _: self.update_actions())
         self.viewport.viewFeedback.connect(lambda text: self.statusBar().showMessage(text, 4000))
         toolbar.addAction(self.previous_view_action)
+        self.look_sketch_action = QAction('Look at Sketch', self)
+        self.look_sketch_action.triggered.connect(self.viewport.look_at_sketch)
+        self.look_sketch_action.setEnabled(False)
+        toolbar.addAction(self.look_sketch_action)
+        self.high_vis_action = QAction('High Vis', self)
+        self.high_vis_action.setCheckable(True)
+        toolbar.addAction(self.high_vis_action)
         self.selection_choice = QComboBox()
         self.selection_choice.addItems(["Select faces", "Select edges"])
         self.selection_choice.setToolTip("Click to select; drag to orbit; Escape clears selection")
@@ -168,17 +179,17 @@ class MainWindow(QMainWindow):
         self.addToolBarBreak()
         self.sketch_toolbar = self.addToolBar("Sketch construction")
         self.tool_choice = QComboBox()
-        self.tool_choice.addItems(["Select", "Line", "Rectangle", "Circle", "Slot"])
+        self.tool_choice.addItems(list(TOOL_LABELS.values()))
         self.tool_actions = {}
         self.tool_group = QActionGroup(self)
-        for name in ('select', 'line', 'rectangle', 'circle', 'slot'):
-            action = QAction(name.title(), self)
+        for name,label in TOOL_LABELS.items():
+            action = QAction(label, self)
             action.setCheckable(True)
             self.tool_group.addAction(action)
             action.triggered.connect(lambda checked, tool=name: self.activate_tool(tool))
             self.commands.register('tool.'+name, action, contexts=('sketch',))
             self.tool_actions[name] = action
-        self.tool_choice.currentTextChanged.connect(lambda name: self.commands.execute('tool.'+name.lower()))
+        self.tool_choice.currentTextChanged.connect(lambda label: self.commands.execute('tool.'+TOOL_NAMES[label]))
         self.sketch_toolbar.addWidget(self.tool_choice)
         self.construction_action = QAction('Construction', self)
         self.construction_action.setCheckable(True)
@@ -377,15 +388,23 @@ class MainWindow(QMainWindow):
         self.island_action.setCheckable(True)
         self.island_action.setChecked(self.tool_island.requested_visible)
         self.island_action.toggled.connect(self.tool_island.set_user_visible)
+        self.customize_island_action = view_menu.addAction('Customize HERO Tools…')
+        self.customize_island_action.triggered.connect(lambda:self.tool_island.configure())
+        view_menu.addAction(self.look_sketch_action)
+        view_menu.addAction(self.high_vis_action)
         self.refresh(fit=True)
         self.operation_panel = OperationPanel(self)
-        from hero_cad.ui.preference_bindings import bind_preferences
-        bind_preferences(self)
         settings_menu.addSeparator()
         self.preferences_action = settings_menu.addAction('Preferences…')
         self.preferences_action.triggered.connect(self.open_preferences)
         from hero_cad.ui.palette_controller import PaletteController
         self.palette_controller = PaletteController(self)
+        from hero_cad.ui.presentation import PresentationController
+        self.presentation = PresentationController(self)
+        self.high_vis_action.toggled.connect(self.presentation.set_high_vis)
+        self.presentation.highVisChanged.connect(self.high_vis_action.setChecked)
+        from hero_cad.ui.preference_bindings import bind_preferences
+        bind_preferences(self)
         self.palette_editor = None
         experimental = settings_menu.addMenu('Experimental')
         self.palette_action = experimental.addAction('UI Palette')
@@ -438,6 +457,8 @@ class MainWindow(QMainWindow):
             ('sketch.finish', self.finish_sketch_action, sketch),
             ('view.fit', self.fit_action, both),
             ('view.previous', self.previous_view_action, model),
+            ('view.look_sketch', self.look_sketch_action, sketch),
+            ('view.high_vis', self.high_vis_action, both),
             ('view.axes', self.axes_action, both),
             ('sketch.grid', self.grid_action, sketch),
             ('sketch.snap_grid', self.snap_grid_action, sketch),
@@ -450,6 +471,7 @@ class MainWindow(QMainWindow):
             self.commands.register(identifier, action, contexts=contexts)
 
     def activate_tool(self, name):
+        self.clear_operation_preview()
         # Toolbar and island share one action; Slot uses the existing CircleTool
         # slot stages, not a separate construction implementation.
         if hasattr(self, 'profile_action'):
@@ -505,6 +527,7 @@ class MainWindow(QMainWindow):
         self.commands.enable('sketch.edit', not active and editable and valid,
                              'Finish the current sketch first.' if active else 'Select a resolved sketch or extrusion in the browser.')
         self.commands.enable('sketch.finish', active, 'No sketch is being edited.')
+        self.commands.enable('view.look_sketch', active, 'Enter a sketch first.')
         self.commands.enable('model.extrude', self.viewport.profiles.selection is not None,
                              'Use Select Profile and click inside an enclosed material region.')
         self.commands.enable('model.combine', not active and len(self.selected_body_ids()) >= 2,
@@ -636,6 +659,7 @@ class MainWindow(QMainWindow):
             self.update_commands()
 
     def base_box_visibility_changed(self, checked):
+        self.clear_operation_preview()
         previous = getattr(self, '_displayed_solid_state', None)
         try:
             self.display_solids()
@@ -713,6 +737,7 @@ class MainWindow(QMainWindow):
     def publish_document_display(self, candidate, prepared, *, replacement=False):
         """One synchronous reference swap; no regeneration, conversion or render."""
         old_document = self.document
+        old_features = old_document.features
         old_state = old_document.__dict__
         v = self.viewport
         old_solid, old_sketch = v.solid_state(), v.sketch.display_state()
@@ -720,8 +745,12 @@ class MainWindow(QMainWindow):
         old_planes = self.construction_planes.state
         old_support = (v.support_mapper, getattr(v, '_support_key', None),
                        getattr(v, '_support_available', False), v.support_actor.GetVisibility())
+        presentation = getattr(self, 'presentation', None)
+        old_presentation = (list(presentation.contexts), v.xray_mode, presentation._effective_override) if presentation else None
         stage = 'document_publication'
         try:
+            if replacement and candidate is not old_document and presentation is not None:
+                presentation.reset_contexts()
             if replacement:
                 self.document = candidate
             else:
@@ -739,6 +768,9 @@ class MainWindow(QMainWindow):
         except Exception as error:
             self.document = old_document
             old_document.__dict__ = old_state
+            if old_presentation is not None:
+                presentation.contexts, v.xray_mode, presentation._effective_override = old_presentation
+                self.sync_xray(v.xray_mode)
             v.install_shape(old_solid)
             v.sketch.install_display(old_sketch)
             v.sketch.features = old_sketches
@@ -758,6 +790,18 @@ class MainWindow(QMainWindow):
         if prepared['solid'] is not None:
             self._displayed_solid_state = (self.document, self.document.shape, prepared['checked'], prepared['body_ids'])
             self.viewport.clear_selection(render=False)
+        if self.document is not old_document or self.document.features != old_features:
+            # The model/display transaction has committed. Optional feedback
+            # teardown cannot turn that valid publication into a reported
+            # failed edit after the old document has already been replaced.
+            try:
+                self.clear_operation_preview()
+            except Exception as error:
+                preview = getattr(self, 'temporary_preview', None)
+                if preview is not None:
+                    preview.timer.stop()
+                    preview.actor.VisibilityOff()
+                self.statusBar().showMessage('Document updated; preview cleanup unavailable: '+str(error),6000)
 
     def edit_document(self, edit, *, fit=False, reuse_unchanged_solids=False):
         candidate = self.document.candidate()
@@ -882,6 +926,7 @@ class MainWindow(QMainWindow):
 
     def cancel_interaction(self, *, history=False, restore=True):
         """End temporary input routing without changing camera or preferences."""
+        self.clear_operation_preview()
         self.clear_body_highlight()
         self.profile_action.setChecked(False)
         self.viewport.profiles.set_mode(False)
@@ -893,6 +938,7 @@ class MainWindow(QMainWindow):
         self.update_actions()
 
     def undo(self):
+        self.clear_operation_preview()
         try:
             # Undo first cancels uncommitted property edits.
             if not self.has_pending_edits():
@@ -906,6 +952,7 @@ class MainWindow(QMainWindow):
     def redo(self):
         if self.has_pending_edits():
             return
+        self.clear_operation_preview()
         try:
             self.edit_document(lambda d: d.redo())
         except Exception as error:
@@ -993,6 +1040,7 @@ class MainWindow(QMainWindow):
     def new_document(self):
         if not self.confirm_replace():
             return
+        self.clear_operation_preview()
         try:
             replacement = Document()
             prepared = self.prepare_document_display(replacement, fit=True)
@@ -1021,6 +1069,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot open document", str(error))
             return
         try:
+            self.clear_operation_preview()
             prepared = self.prepare_document_display(replacement, fit=True)
             self.publish_document_display(replacement, prepared, replacement=True)
         except Exception as error:
@@ -1327,6 +1376,9 @@ class MainWindow(QMainWindow):
         self._context_menu = menu
 
     def choose_face_candidates(self, position):
+        self.clear_operation_preview()
+        if self.operation_panel.active:
+            self.operation_panel.cancel()
         from hero_cad.ui.face_candidates import open_face_candidates
         return open_face_candidates(self,position)
 
@@ -1340,7 +1392,7 @@ class MainWindow(QMainWindow):
             return
         self.browser_key, self.entity_context = ('sketch', identifier), None
         self.refresh()
-        self.viewport.sketch.enter(identifier)
+        self.viewport.sketch.enter(identifier, context='create_sketch')
         self.update_actions()
         self.update_status()
 
@@ -1402,7 +1454,7 @@ class MainWindow(QMainWindow):
             return
         self.browser_key = ('sketch', identifier)
         self.refresh()
-        self.viewport.sketch.enter(identifier)
+        self.viewport.sketch.enter(identifier, context='create_sketch')
         self.update_actions()
         self.update_status()
 
@@ -1422,6 +1474,7 @@ class MainWindow(QMainWindow):
         self.update_status()
 
     def finish_sketch(self):
+        self.clear_operation_preview()
         if self.has_pending_edits() and not self.apply_dimensions():
             return
         self.viewport.sketch.finish()
@@ -1432,7 +1485,7 @@ class MainWindow(QMainWindow):
         if name != 'select' and hasattr(self, 'profile_action'):
             self.profile_action.setChecked(False)
         with QSignalBlocker(self.tool_choice):
-            self.tool_choice.setCurrentText(name.title())
+            self.tool_choice.setCurrentText(TOOL_LABELS.get(name,name.title()))
         self.update_actions()
 
     def set_construction_mode(self, enabled):
@@ -1600,6 +1653,21 @@ class MainWindow(QMainWindow):
     def current_visible_body_ids(self, *, document=None, checked=None):
         from hero_cad.ui.body_management import visible_ids
         return visible_ids(self,document,checked)
+
+    def clear_operation_preview(self):
+        """End disposable feedback before changing its document or tools."""
+        preview = getattr(self, 'temporary_preview', None)
+        if preview is None:
+            return
+        dialog = getattr(self, 'housing_dialog', None)
+        if (dialog is not None and getattr(dialog, 'live_preview', None) is preview
+                and getattr(dialog, '_applying', False)):
+            return
+        preview.cancel(render=False)
+        if dialog is not None and getattr(dialog, 'live_preview', None) is preview:
+            from shiboken6 import isValid
+            if isValid(dialog):
+                dialog.reject()
 
     def highlight_bodies(self, identifiers):
         self.body_highlight.show(identifiers)
@@ -1823,6 +1891,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.tool_island.save_layout()
+        self.clear_operation_preview()
         self.clear_body_highlight(render=False)
         menu = getattr(self, 'face_candidate_menu', None)
         if menu is not None:

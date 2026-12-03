@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import json
 import re
 from hero_cad.snap_appearance import validated_options
+from hero_cad.presentation_options import validated_options as validated_presentation
 
 PREFIX = 'palette/v1/'
 ENABLED = PREFIX+'enabled'
@@ -100,6 +101,15 @@ for key, base in MODE_COLORS.items():
     mode = key.split('.')[1].title()
     COLORS[key] = Color('Sketch', mode+' X-Ray · '+COLORS[base].label, None)
 COLORS['sketch.finish'] = Color('Sketch', 'Finish Sketch Highlight', '#E6A04B')
+PRESENTATION_COLORS={'viewport.body':'viewport.faces'}
+for key,label,default in (
+        ('viewport.body','Body target selection',None),
+        ('highvis.active','High Vis active sketch','#40FF70'),
+        ('highvis.plane','High Vis active sketch plane','#55FF99'),
+        ('highvis.selection','High Vis selected references','#FFF23F'),
+        ('highvis.preview','High Vis operation preview','#4DFFFF'),
+        ('highvis.snap','High Vis snap indicators','#FFEA00')):
+    COLORS[key] = Color('Viewport',label,default)
 CATEGORIES = tuple(dict.fromkeys(c.category for c in COLORS.values()))
 
 
@@ -114,7 +124,7 @@ def rgb(value):
     return tuple(int(value[i:i+2], 16)/255 for i in (1, 3, 5))
 
 
-def decode_palette(text, *, include_contrast=False, include_snap=False):
+def decode_palette(text, *, include_contrast=False, include_snap=False, include_presentation=False):
     """Strict complete v1 snapshots; validate everything before publishing anything."""
     def unique(pairs):
         result = {}
@@ -128,7 +138,7 @@ def decode_palette(text, *, include_contrast=False, include_snap=False):
     data = json.loads(text, object_pairs_hook=unique)
     required = {'format', 'version', 'colors'}
     if (not isinstance(data, dict) or not required.issubset(data)
-            or not set(data).issubset(required | {'overrides', 'text_contrast', 'snap_indicators'})
+            or not set(data).issubset(required | {'overrides', 'text_contrast', 'snap_indicators', 'presentation'})
             or data['format'] != 'hero-ui-palette' or type(data['version']) is not int or data['version'] != 1):
         raise ValueError('Expected hero-ui-palette version 1 with known fields')
     if (not isinstance(data['colors'], dict) or not BASE_COLORS.issubset(data['colors'])
@@ -144,18 +154,23 @@ def decode_palette(text, *, include_contrast=False, include_snap=False):
         raise ValueError('Overrides must be unique known color property names')
     result = {key:colors.get(key) if key in overrides else None for key in COLORS}
     indicators = validated_options(data.get('snap_indicators', {}))
+    presentation = validated_presentation(data.get('presentation', {}))
+    if include_presentation:
+        return result, text_contrast, indicators, presentation
     if include_snap:
         return result, text_contrast, indicators
     return (result, text_contrast) if include_contrast else result
 
 
-def encode_palette(colors, overrides=None, *, text_contrast='Automatic', snap_indicators=None):
+def encode_palette(colors, overrides=None, *, text_contrast='Automatic', snap_indicators=None, presentation=None):
     data = {'format':'hero-ui-palette', 'version':1, 'colors':dict(sorted(colors.items())),
             'text_contrast':text_contrast}
     if overrides is not None:
         data['overrides'] = sorted(overrides)
     if snap_indicators is not None:
         data['snap_indicators'] = validated_options(snap_indicators)
+    if presentation is not None:
+        data['presentation'] = validated_presentation(presentation)
     text = json.dumps(data, indent=2)+'\n'
     decode_palette(text)
     return text

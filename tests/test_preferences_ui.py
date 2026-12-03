@@ -55,7 +55,7 @@ def test_all_dialog_controls_sync_both_ways_and_restore_only_category(qtbot):
     state=w.document.features,len(w.document._undo),w.document.shape
     camera=w.viewport.renderer.GetActiveCamera();camera_state=(camera.GetPosition(),camera.GetParallelScale())
     w.preferences_action.trigger();dialog=w.preferences_dialog
-    assert dialog.isVisible() and tuple(dialog.categories.item(i).text() for i in range(5))==CATEGORIES
+    assert dialog.isVisible() and tuple(dialog.categories.item(i).text() for i in range(dialog.categories.count()))==CATEGORIES
     assert len(dialog.controls)==sum(spec.exposed for spec in PREFERENCES.values())
     controls=dialog.controls
     controls['grid/v1/grid_visible'].setChecked(False)
@@ -72,7 +72,8 @@ def test_all_dialog_controls_sync_both_ways_and_restore_only_category(qtbot):
     controls['grid/v1/manual_spacing'].setValue(.125);assert w.viewport.sketch.guides.spacing==.125
     controls['viewport/v1/xray'].setCurrentText('Orange')
     assert w.viewport.xray_mode=='Orange' and w.xray_choice.currentText()=='Orange'
-    w.xray_actions['Celadon'].trigger();assert controls['viewport/v1/xray'].currentText()=='Celadon'
+    w.xray_actions['Celadon'].trigger()
+    assert w.viewport.xray_mode=='Celadon' and controls['viewport/v1/xray'].currentText()=='Orange'
     controls['viewport/v1/contrast'].setCurrentText('Off');assert w.contrast_actions['Off'].isChecked() and not w.viewport.high_contrast()
     w.contrast_actions['Always'].trigger();assert controls['viewport/v1/contrast'].currentText()=='Always'
     controls['viewport/v1/edge_tolerance'].setValue(10);assert w.pick_radius.value()==10 and w.viewport.edge_tolerance_px==10
@@ -86,7 +87,7 @@ def test_all_dialog_controls_sync_both_ways_and_restore_only_category(qtbot):
     controls['tool_island/v1/size'].setCurrentText('Compact');assert w.tool_island.preset=='Compact'
     w.tool_island.set_preset('Expanded');assert controls['tool_island/v1/size'].currentText()=='Expanded'
     w.tool_island.set_collapsed(True);assert controls['tool_island/v1/collapsed'].isChecked()
-    dialog.categories.setCurrentRow(1);qtbot.mouseClick(dialog.restore_button,Qt.LeftButton)
+    dialog.categories.setCurrentRow(CATEGORIES.index('Grid & Snapping'));qtbot.mouseClick(dialog.restore_button,Qt.LeftButton)
     for key,spec in PREFERENCES.items():
         if spec.category=='Grid & Snapping':assert w.preference_store.get(key)==spec.default
     assert w.viewport.xray_mode=='Celadon' and w.tool_island.preset=='Expanded'
@@ -122,7 +123,7 @@ def test_interface_restore_keeps_other_categories_and_document(qtbot):
     w.pick_radius.setValue(9);w.tool_island.set_preset('Expanded');w.tool_island.set_collapsed(True)
     w.tool_island.place(QPoint(20,45));w.tool_island.save_layout();w.island_action.setChecked(False)
     state=w.document.features,len(w.document._undo),w.document.dirty
-    dialog.categories.setCurrentRow(4);dialog.restore_category()
+    dialog.categories.setCurrentRow(CATEGORIES.index('Interface'));dialog.restore_category()
     assert w.tool_island.preset=='Medium' and not w.tool_island.collapsed and w.tool_island.requested_visible
     assert w.island_action.isChecked() and w.tool_island.y()==16
     assert w.pick_radius.value()==9 and (w.document.features,len(w.document._undo),w.document.dirty)==state
