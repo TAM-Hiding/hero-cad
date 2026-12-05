@@ -26,7 +26,7 @@ def open_quick(qtbot,face=False,hide_body=False):
     p=w.operation_panel
     qtbot.waitUntil(lambda:QApplication.focusWidget() is p.quick_distance)
     assert p.isFloating() and p.isVisible() and p.quick_mode
-    assert p.quick_distance.selectedText()=='10'
+    assert p.quick_distance.selectedText()=='0'
     return w,p,sid,c
 
 
@@ -79,16 +79,18 @@ def test_invalid_input_stays_open_and_never_substitutes_old_value(qtbot,monkeypa
 def test_debounced_preview_escape_cancellation_and_shared_command_state(qtbot,monkeypatch):
     w,p,sid,c=open_quick(qtbot)
     before=w.document.features;count=len(w.document._undo)
-    qtbot.waitUntil(lambda:p.candidate is not None,timeout=4000)
-    assert p.actor.GetVisibility()
+    assert p.candidate is None and p.transient is None
+    p.quick_distance.setText('1')
+    qtbot.waitUntil(lambda:p.transient is not None and p.transient.state == 'valid',timeout=4000)
+    assert p.transient.actor.GetVisibility()
     from hero_cad.document import Document
     # Candidate copies no longer call the constructor; count actual evaluations.
     calls=[];real=Document._regenerate
     def counted(*a,**kw):calls.append(1);return real(*a,**kw)
     monkeypatch.setattr(Document,'_regenerate',counted)
     for text in ('2','2.','2.125'):p.quick_distance.setText(text)
-    qtbot.waitUntil(lambda:p.candidate is not None,timeout=4000)
-    assert calls==[1] and p.candidate.features[-1].parameters.distance==2.125
+    qtbot.waitUntil(lambda:p.transient is not None and p.transient.state == 'valid',timeout=4000)
+    assert calls==[] and p.transient.payload.distance==2.125
     assert w.document.features==before and len(w.document._undo)==count
     qtbot.keyClick(p.quick_distance,Qt.Key_Escape)
     assert not p.active and not p.isVisible() and not p.actor.GetVisibility()
@@ -106,8 +108,8 @@ def test_face_profile_all_operations_use_existing_target_and_preview(qtbot,opera
     p.operation.setCurrentIndex(p.operation.findData(operation))
     assert p.target.currentData()==target
     p.quick_distance.setText(distance)
-    qtbot.waitUntil(lambda:p.candidate is not None,timeout=4000)
-    assert p.actor.GetVisibility() and w.document.features==before
+    qtbot.waitUntil(lambda:p.transient is not None and p.transient.state == 'valid',timeout=4000)
+    assert p.transient.actor.GetVisibility() and w.document.features==before
     qtbot.keyClick(p.quick_distance,Qt.Key_Return)
     f=w.document.features[-1]
     assert f.parameters.operation==operation and f.parameters.distance==float(distance)

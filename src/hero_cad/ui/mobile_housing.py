@@ -7,9 +7,9 @@ from PySide6.QtWidgets import (QDialog, QFormLayout, QLabel, QPushButton, QHBoxL
 from hero_cad.sketch import Line
 from hero_cad.ui.dimension_spinbox import DimensionSpinBox
 from hero_cad.ui.operation_appearance import OPERATION_STYLE
+from hero_cad.document import SOLID_TYPES
 
 
-SOLID_TYPES = ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part')
 HOUSING_TYPES = ('revolve', 'shell', 'split', 'split_part')
 
 

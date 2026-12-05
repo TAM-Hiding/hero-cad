@@ -413,6 +413,16 @@ class MainWindow(QMainWindow):
         install(self)
         from hero_cad.ui.body_management import install as install_bodies
         install_bodies(self)
+        from hero_cad.ui.body_transform import install as install_move
+        install_move(self)
+        self.commands.register('model.move', self.move_body_action, contexts=('model', 'face'))
+        from hero_cad.ui.input_policy import install_input_policy
+        from hero_cad.ui.shortcut_config import ShortcutController
+        self.input_policy = install_input_policy(self)
+        self.shortcuts = ShortcutController(self)
+        self.shortcuts_action = settings_menu.addAction('Keyboard Shortcuts…')
+        self.shortcuts_action.triggered.connect(self.shortcuts.show_dialog)
+        self.update_actions()
 
     def open_palette(self):
         from hero_cad.ui.palette_editor import PaletteEditor
@@ -549,6 +559,9 @@ class MainWindow(QMainWindow):
                                  'No previous face-aligned view.' if identifier == 'view.previous' else 'No history step available.')
         if hasattr(self, 'create_box_action'):
             from hero_cad.ui.body_management import update_actions
+            update_actions(self)
+        if hasattr(self, 'move_body_action'):
+            from hero_cad.ui.body_transform import update_actions
             update_actions(self)
         if hasattr(self, 'arc_action'):
             from hero_cad.ui.mobile_housing import update_actions
@@ -1096,7 +1109,7 @@ class MainWindow(QMainWindow):
     @timed('ui.properties')
     def show_properties(self):
         self.update_history_inspector()
-        self.edit_operation_button.setVisible(bool(self.browser_key and (self.browser_key[0] in ('extrude','boolean','chamfer',*HOUSING_TYPES) or self.browser_key[0] == 'body' and self.document.feature(self.browser_key[1]).type != 'box')))
+        self.edit_operation_button.setVisible(bool(self.browser_key and (self.browser_key[0] in ('extrude','extrude_part','transform','boolean','chamfer',*HOUSING_TYPES) or self.browser_key[0] == 'body' and self.document.feature(self.browser_key[1]).type != 'box')))
         if self.entity_context:
             while self.entity_form.rowCount():
                 self.entity_form.removeRow(0)
@@ -1113,24 +1126,27 @@ class MainWindow(QMainWindow):
                 info.setWordWrap(True)
                 self.entity_form.addRow(info)
             for parameter in data_fields(entity):
-                if parameter.name in ('id', 'construction') or (solid_operation and parameter.name != 'distance'):
+                editable_distances = ('distance', 'distance2') if extrusion and entity.extent == 'two_sides' else ('distance',)
+                if parameter.name in ('id', 'construction') or (solid_operation and parameter.name not in editable_distances):
                     continue
                 name = parameter.name
                 field = DimensionSpinBox()
                 field.setDecimals(9)
                 field.setRange(0.000001 if name in ('width', 'height', 'radius', 'distance') else -1000000, 1000000)
                 if extrusion:
-                    field.setRange(-100000, 100000)
+                    field.setRange(0 if entity.extent == 'two_sides' else .000001 if entity.extent == 'symmetric' else -100000, 100000)
                 elif chamfer:
                     field.setRange(0.000001, 100000)
                 field.setSuffix(" °" if name in ('angle','start','sweep') else " mm")
                 field.setValue(getattr(entity, name))
                 field.setToolTip(f"Stored: {getattr(entity, name):.17g}")
-                field.setEnabled(not extrusion or entity.extent == 'distance')
+                field.setEnabled(not extrusion or entity.extent in ('distance', 'symmetric', 'two_sides'))
                 field.setKeyboardTracking(False)
                 field.valueChanged.connect(self.update_actions)
                 self.entity_fields[name] = field
-                self.entity_form.addRow(name.replace('_', ' ').title(), field)
+                label = ('Total thickness' if entity.extent == 'symmetric' else
+                         'Along normal (+)' if name == 'distance' else 'Opposite normal (−)') if extrusion and entity.extent in ('symmetric', 'two_sides') else name.replace('_', ' ').title()
+                self.entity_form.addRow(label, field)
             self.entity_shown = {n: f.value() for n, f in self.entity_fields.items()}
             self.entity_apply = QPushButton('Apply chamfer distance' if chamfer else "Apply extrusion distance" if extrusion else "Apply entity parameters")
             self.entity_apply.clicked.connect(self.apply_dimensions)
@@ -1160,6 +1176,9 @@ class MainWindow(QMainWindow):
                 status = self.document.statuses[feature.id]
                 from hero_cad.ui.mobile_housing import description
                 self.property_info.setText(description(self, feature) + ('\n' + status.error if not status.valid else '\nUse Edit Operation to change dimensions.'))
+            elif self.browser_key[0] in ('transform', 'extrude_part'):
+                feature = self.document.feature(self.browser_key[1])
+                self.property_info.setText(feature_history_text(self.document, feature.id))
             elif self.browser_key[0] == 'sketch':
                 feature = self.document.feature(self.browser_key[1])
                 status = self.document.statuses[feature.id]
@@ -1248,7 +1267,7 @@ class MainWindow(QMainWindow):
                     number = len([k for k in self.browser_items if k[0] == 'chamfer']) + 1
                     item = QTreeWidgetItem(history, [f'Chamfer {number} · {feature.parameters.distance:g} mm'])
                     key = ('chamfer', feature.id)
-                elif feature.type in HOUSING_TYPES:
+                elif feature.type in (*HOUSING_TYPES, 'transform', 'extrude_part'):
                     item = QTreeWidgetItem(history, [feature.type.replace('_', ' ').title()])
                     key = (feature.type, feature.id)
                 else:
@@ -1351,7 +1370,7 @@ class MainWindow(QMainWindow):
         if not ref:
             return feature.parameters.plane
         parent = self.document.feature(ref.parent_id)
-        label = 'Box' if parent.type == 'box' else 'Combine' if parent.type == 'boolean' else self.body_label(parent.id) if parent.type in ('chamfer',*HOUSING_TYPES) else 'Extrusion ' + str(
+        label = 'Box' if parent.type == 'box' else 'Combine' if parent.type == 'boolean' else self.body_label(parent.id) if parent.type in ('chamfer',*HOUSING_TYPES,'transform','extrude_part') else 'Extrusion ' + str(
             [f.id for f in self.document.features if f.type == 'extrude'].index(parent.id)+1)
         face = {'start': 'Start Face', 'end': 'End Face', 'side': 'Side Face', 'evaluated': 'Evaluated Planar Face'}.get(ref.face, ref.face)
         return f'{label} / {face}' + (f' / {ref.boundary_id} / {ref.segment}' if ref.face == 'side' else '')
@@ -1592,11 +1611,12 @@ class MainWindow(QMainWindow):
         if not keys:
             return
         keys = {(self.document.feature(k[1]).type,k[1]) if k[0] == 'body' else k for k in keys}
-        if any(k[0] not in ('entity', 'box', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', *HOUSING_TYPES) for k in keys):
+        feature_types = (*SOLID_TYPES, 'sketch', 'offset_plane')
+        if any(k[0] not in ('entity', *feature_types) for k in keys):
             self.statusBar().showMessage('Select sketch entities or unreferenced model features to delete', 4000)
             return
         try:
-            self.edit_document(lambda d: d.delete(features=[k[1] for k in keys if k[0] in ('box', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', *HOUSING_TYPES)],
+            self.edit_document(lambda d: d.delete(features=[k[1] for k in keys if k[0] in feature_types],
                                                  entities=[k[1:] for k in keys if k[0] == 'entity']))
         except Exception as error:
             self.statusBar().showMessage(str(error), 5000)
@@ -1619,6 +1639,7 @@ class MainWindow(QMainWindow):
             feature = self.document.feature(key[1])
             menu.addAction('Edit Parameters' if feature.type == 'box' else 'Edit Operation…',
                            lambda: self.edit_body_parameters(feature.id))
+            menu.addAction(self.move_body_action)
             menu.addAction('Delete Body',self.delete_selected)
         elif key and key[0] == 'box':
             menu.addAction('Delete Body',self.delete_selected)
@@ -1633,9 +1654,9 @@ class MainWindow(QMainWindow):
             menu.addAction('Delete', self.delete_selected)
         if key and key[0] == 'entity' and self.selected_construction_curves():
             menu.addAction('Toggle Construction', self.convert_construction)
-        if key and key[0] in ('extrude','boolean','chamfer',*HOUSING_TYPES):
+        if key and key[0] in ('extrude','extrude_part','transform','boolean','chamfer',*HOUSING_TYPES):
             menu.addAction('Edit Operation…',self.edit_operation)
-        if key and key[0] in ('boolean','chamfer',*HOUSING_TYPES):
+        if key and key[0] in ('extrude_part','transform','boolean','chamfer',*HOUSING_TYPES):
             menu.addAction('Delete',self.delete_selected)
         if key and key[0] in ('entity', 'box', 'extrude', 'chamfer'):
             menu.addAction('Edit Parameters', self.focus_parameters)
@@ -1654,8 +1675,17 @@ class MainWindow(QMainWindow):
         from hero_cad.ui.body_management import visible_ids
         return visible_ids(self,document,checked)
 
-    def clear_operation_preview(self):
+    def clear_operation_preview(self, *, exclude=None):
         """End disposable feedback before changing its document or tools."""
+        panel = getattr(self, 'operation_panel', None)
+        if (panel is not None and panel is not exclude and panel.active
+                and not getattr(panel, '_applying', False)):
+            panel.cancel()
+        move = getattr(self, 'body_transform_dialog', None)
+        if move is not None and move is not exclude and not getattr(move, '_applying', False):
+            from shiboken6 import isValid
+            if isValid(move):
+                move.reject()
         preview = getattr(self, 'temporary_preview', None)
         if preview is None:
             return
@@ -1737,11 +1767,16 @@ class MainWindow(QMainWindow):
         key = self.browser_key
         if key and key[0] == 'body':
             key = (self.document.feature(key[1]).type,key[1])
-        if not key or key[0] not in ('extrude','boolean','chamfer',*HOUSING_TYPES):
+        if not key or key[0] not in ('extrude','extrude_part','transform','boolean','chamfer',*HOUSING_TYPES):
             return
         if self.has_pending_edits() and not self.apply_dimensions():
             return
         feature = self.document.feature(key[1])
+        if feature.type == 'extrude_part':
+            feature = self.document.feature(feature.parameters.extrude_id)
+        if feature.type == 'transform':
+            from hero_cad.ui.body_transform import move
+            return move(self, feature=feature)
         p = feature.parameters
         if feature.type in HOUSING_TYPES:
             from hero_cad.ui import mobile_housing
