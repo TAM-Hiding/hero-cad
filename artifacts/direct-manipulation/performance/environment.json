@@ -7,5 +7,7 @@
   "baseline_source": "frozen detached worktree",
   "rendering": "xcb/Xvfb 1600x1100x24 software GL, LP_NUM_THREADS=2",
   "samples": 3,
-  "limitations": "Shared execution host; baseline/initial profiling processes overlapped and other tenants may contend. After-only final placement samples were taken after corrections. Not physical workstation acceptance or isolated hardware benchmarks. Fixed idle wait is not activation latency; phases are inclusive. The fixture has 47 sketches and three simple solids, not the operator's complex housing."
+  "limitations": "Shared execution host; baseline/initial profiling processes overlapped and other tenants may contend. After-only final placement samples were taken after corrections. Not physical workstation acceptance or isolated hardware benchmarks. Fixed idle wait is not activation latency; phases are inclusive. The fixture has 47 sketches and three simple solids, not the operator's complex housing.",
+  "measured_after_commit": "445ca1249bbb6c81a0c7e4460aad56f42e6609af",
+  "later_changes": "Final late-command island synchronization and shorter button labels were not remeasured; geometry, poses and export algorithms are unchanged."
 }

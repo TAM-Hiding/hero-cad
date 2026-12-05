@@ -2992,3 +2992,45 @@ diagnostics are excluded from final verification. Group movement, duplication,
 custom reference pivots, rotation rings and shortcut import/export are deferred.
 Curved bayonet chamfer and partial-sphere shell limitations remain in the backlog.
 Complete corrected Ubuntu results follow after the consolidated matrix finishes.
+
+### Consolidated CI findings and corrections
+
+Initial candidate `445ca1249bbb6c81a0c7e4460aad56f42e6609af`, Actions run 310,
+completed Ubuntu 24.04 with 1,590 passed, eight failed and 256 warnings in
+1,088.69 s; fail-fast canceled Ubuntu 22.04. Every failure was investigated.
+Five were obsolete extrusion expectations: four tests opened a new operation
+and expected a valid default 10 mm preview, and one expected disconnected New
+Body to fail. Tests now explicitly enter valid distances or exercise invalid
+zero distance, retaining geometry, nonblank/color rendering, native display,
+history and selection assertions. The seven targeted parameter cases passed
+at CI's 1280×1024 size, six upstream warnings, in 12.25 s.
+
+Three were product regressions from registering Move/Construction after island
+initialization. Late commands were displayed but missing from the editable
+custom order, defeating Hide All; the full Move menu label clipped Medium and
+Expanded buttons. Discovery now synchronizes the in-memory order without
+rewriting saved settings or prior hidden/order choices. Action iconText provides
+short island labels while preserving descriptive menu/shortcut names. Existing
+late-future-command behavior remains supported. Correction-specific results are
+recorded with the final matrix; no extra independent review was performed.
+
+Island correction checks passed 44 custom/island cases in 18.14 s (one old
+extrusion-default case was explicitly deselected and separately corrected above),
+31 cases at 1280×1024 including all 30 native exposure cases in 79.92 s, and
+28 native cases at 1600×1100 in 71.09 s. The two Custom native cases also passed
+in the 44-case group. Exact pixel assertions were unchanged. A new legacy-layout
+test verifies settings bytes, hidden/order choices and short/full labels;
+the corrected complete suite collects 1,599 cases. These groups overlap.
+
+A local diagnostic run with per-test progress and a 60 s stack-dump threshold
+was started when unfinished CI logs were unavailable. It reached the same first
+custom-island failure after 378 passes, 20 warnings and 205.77 s, stopping at
+the first failure; it is not represented as a completed local full suite.
+The CI status connection briefly disconnected and then reconnected to the
+original run. Browser fallback confirmed the active run but required separate
+sign-in for live logs, so completed archives remained the verification source.
+No tests were restarted merely because status/log retrieval was unavailable.
+
+Performance records identify measured candidate 445ca124. Later island label/
+configuration corrections were not remeasured; geometry/pose/export algorithms
+are unchanged. Timing regressions and shared-host limitations remain explicit.
