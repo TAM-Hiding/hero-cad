@@ -108,6 +108,7 @@ class ShortcutController(QObject):
                     break
         if 'sketch.construction' not in self.registry.commands:
             action = QAction('Toggle Construction', window)
+            action.setIconText('Construction')
             action.triggered.connect(window.construction_key)
             self.registry.register('sketch.construction', action, contexts=('sketch',),
                                    description='Convert selected geometry or toggle construction drawing.')

@@ -538,6 +538,7 @@ def move(window, identifier=None, *, feature=None):
 
 def install(window):
     action = QAction('Move / Rotate Body…', window)
+    action.setIconText('Move / Rotate')
     action.setObjectName('moveBodyAction')
     action.triggered.connect(lambda checked=False: move(window))
     window.move_body_action = action
