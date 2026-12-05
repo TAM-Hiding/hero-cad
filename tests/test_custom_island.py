@@ -176,6 +176,35 @@ def test_custom_reset_resize_and_new_registry_command(qtbot):
     assert island.visible_commands == window.commands.for_context('model')
 
 
+def test_loaded_layout_discovers_late_commands_without_rewriting_user_choices(qtbot, tmp_path):
+    original = custom_window(qtbot)
+    value = deepcopy(original.tool_island.custom_layout)
+    late = {'model.move', 'sketch.construction'}
+    for scope, hidden in (('model', 'sketch.new'), ('sketch', 'tool.circle')):
+        config = value['contexts'][scope]
+        config['order'] = [key for key in reversed(config['order']) if key not in late]
+        config['hidden'] = [hidden]
+    settings = QSettings(str(tmp_path/'earlier-layout.ini'), QSettings.IniFormat)
+    stored = json.dumps(value)
+    settings.setValue(SETTINGS_KEY, stored)
+    settings.setValue('tool_island/v1/size', 'Custom')
+    restored = custom_window(qtbot, settings)
+    island = restored.tool_island
+    for scope, identifier in (('model', 'model.move'), ('sketch', 'sketch.construction')):
+        expected = value['contexts'][scope]
+        actual = island.custom_layout['contexts'][scope]
+        assert actual['order'][:len(expected['order'])] == expected['order']
+        assert actual['hidden'] == expected['hidden'] and identifier in actual['order']
+        island.set_context(scope)
+        assert identifier in island.visible_commands
+        assert expected['hidden'][0] not in island.visible_commands
+    assert settings.value(SETTINGS_KEY) == stored
+    assert island.buttons['model.move'].text() == 'Move / Rotate'
+    assert restored.move_body_action.text() == 'Move / Rotate Body…'
+    assert island.buttons['sketch.construction'].text() == 'Construction'
+    assert restored.commands.commands['sketch.construction'].action.text() == 'Toggle Construction'
+
+
 @pytest.mark.parametrize('opacity', [50, 100])
 def test_custom_layout_preserves_native_popup_exposure_cleanup(qtbot, monkeypatch, opacity):
     import test_dimension_overlay_ui as overlay

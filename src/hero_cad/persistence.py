@@ -1,8 +1,9 @@
 """Strict versioned parameter serialization; no native shapes or transient selection."""
 from dataclasses import asdict
 from hero_cad.perf import timed
-from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, ProfileReference, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, SurfaceReference, Feature
+from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, ProfileReference, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, ExtrudePartParameters, SurfaceReference, Feature
 from hero_cad.chamfers import EdgeReference
+from hero_cad.transforms import serialize_spatial, deserialize_spatial, serialize_transform, deserialize_transform
 from hero_cad.sketch import Arc, Circle, Line, Rectangle, SketchParameters, Slot, PlaneFrame, FaceReference, FaceSupport, FaceSnapshot
 
 
@@ -24,7 +25,11 @@ def fields(data, expected):
 def serialize(features):
     result, version = [], 3 if sum(f.type == 'box' for f in features) == 1 else 19
     for feature in features:
-        if feature.type in ('revolve','shell','split','split_part'):
+        if feature.type in ('transform', 'extrude_part'):
+            version = max(version,20)
+            parameters = (serialize_transform(feature.parameters) if feature.type == 'transform' else
+                          {'extrude_id':feature.parameters.extrude_id,'profile_ids':list(feature.parameters.profile_ids)})
+        elif feature.type in ('revolve','shell','split','split_part'):
             version = max(version,18)
             parameters = asdict(feature.parameters)
             if feature.type in ('revolve','split'):
@@ -45,6 +50,15 @@ def serialize(features):
                     version = max(version, 14)
                     parameters['edges'] = [serialize_edge(edge) for edge in edges]
             if feature.type == 'extrude':
+                distance2 = parameters.pop('distance2')
+                component_profiles = parameters.pop('component_profiles')
+                if feature.parameters.extent in ('symmetric','two_sides'):
+                    version = max(version,20)
+                if feature.parameters.extent == 'two_sides':
+                    parameters['distance2'] = distance2
+                if component_profiles:
+                    version = max(version,20)
+                    parameters['component_profiles'] = list(component_profiles)
                 termination = parameters.pop('termination')
                 if feature.parameters.termination:
                     version = max(version,18)
@@ -69,7 +83,7 @@ def serialize(features):
                 else:
                     parameters.pop('line_ids')
                 parameters['hole_ids'] = list(parameters['hole_ids'])
-                if feature.parameters.operation == 'new' and feature.parameters.termination is None:
+                if feature.parameters.operation == 'new' and feature.parameters.termination is None and feature.parameters.extent == 'distance':
                     for key in ('operation', 'target_id', 'extent', 'direction'):
                         parameters.pop(key)
             if feature.type == 'boolean':
@@ -109,6 +123,8 @@ def serialize(features):
                 if entity['parameters'].pop('construction', False):
                     version = max(version, 16)
                     entity['parameters']['construction'] = True
+        if feature.body_spatial is not None:
+            version = max(version,20)
         if feature.body_name is not None or not feature.body_visible:
             version = max(version,19)
         if any(isinstance(e,(Rectangle,Slot)) and e.construction for e in getattr(feature.parameters,'entities',())):
@@ -120,7 +136,8 @@ def serialize(features):
                        **({'sketch_visible': False} if not feature.sketch_visible else {}),
                        **({'plane_visible': False} if not feature.plane_visible else {}),
                        **({'body_name':feature.body_name} if feature.body_name is not None else {}),
-                       **({'body_visible':False} if not feature.body_visible else {})})
+                       **({'body_visible':False} if not feature.body_visible else {}),
+                       **({'body_spatial':serialize_spatial(feature.body_spatial)} if feature.body_spatial is not None else {})})
     return {'format': DOCUMENT_FORMAT, 'version': version, 'units': 'mm', 'features': result}
 
 
@@ -130,7 +147,7 @@ def deserialize(data):
     if data.get('units') != 'mm':
         raise ValueError('Expected a HERO-CAD document in millimetres')
     version = data.get('version')
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20):
         raise ValueError('Unsupported document version')
     if version == 1:
         fields(data, ('format', 'version', 'units', 'box'))
@@ -141,13 +158,13 @@ def deserialize(data):
         raise ValueError('Expected 1–1000 ordered features')
     result = []
     for item in data['features']:
-        body_fields = tuple(k for k in ('body_name','body_visible') if isinstance(item,dict) and k in item)
+        body_fields = tuple(k for k in ('body_name','body_visible','body_spatial') if isinstance(item,dict) and k in item)
         visibility = isinstance(item, dict) and 'sketch_visible' in item
         plane_visibility = isinstance(item, dict) and 'plane_visible' in item
         fields(item, ('id', 'type', 'parameters', 'references')
                + (('sketch_visible',) if visibility and version >= 11 else ())
                + (('plane_visible',) if plane_visibility and version >= 16 else ())
-               + (body_fields if version >= 19 else ()))
+               + (tuple(k for k in body_fields if k != 'body_spatial' or version >= 20) if version >= 19 else ()))
         if visibility and (item['type'] != 'sketch' or type(item['sketch_visible']) is not bool):
             raise ValueError('Invalid sketch visibility')
         if plane_visibility and (item['type'] != 'offset_plane' or type(item['plane_visible']) is not bool):
@@ -158,6 +175,13 @@ def deserialize(data):
         if item['type'] == 'box':
             fields(parameters, ('width', 'depth', 'height'))
             value = BoxParameters(**parameters)
+        elif item['type'] == 'transform' and version >= 20:
+            value = deserialize_transform(parameters)
+        elif item['type'] == 'extrude_part' and version >= 20:
+            fields(parameters, ('extrude_id','profile_ids'))
+            if not isinstance(parameters['profile_ids'],list):
+                raise ValueError('Extrusion output profiles must be a list')
+            value = ExtrudePartParameters(parameters['extrude_id'],tuple(parameters['profile_ids']))
         elif item['type'] in ('revolve','shell','split','split_part') and version >= 18:
             cls = {'revolve':RevolveParameters,'shell':ShellParameters,'split':SplitParameters,'split_part':SplitPartParameters}[item['type']]
             fields(parameters,tuple(cls.__dataclass_fields__))
@@ -229,6 +253,8 @@ def deserialize(data):
             termination = version >= 18 and isinstance(parameters,dict) and 'termination' in parameters
             if termination:
                 expected += ('termination',)
+            if version >= 20 and isinstance(parameters,dict):
+                expected += tuple(k for k in ('distance2','component_profiles') if k in parameters)
             fields(parameters, expected)
             if not isinstance(parameters['hole_ids'], list):
                 raise ValueError('Profile holes must be a list')
@@ -257,8 +283,14 @@ def deserialize(data):
                     additional.append(ProfileReference(record['outer_id'], tuple(record['hole_ids']),
                                                        tuple(record['line_ids']), tuple(sources)))
                 values['additional_profiles'] = tuple(additional)
+            if 'component_profiles' in values:
+                if not isinstance(values['component_profiles'],list) or not values['component_profiles']:
+                    raise ValueError('Primary extrusion output must have a nonempty profile list')
+                values['component_profiles'] = tuple(values['component_profiles'])
             if termination:
                 values['termination'] = deserialize_surface(values['termination'])
+            if version < 20 and values.get('extent') in ('symmetric','two_sides'):
+                raise ValueError('Bilateral extrusion requires schema 20')
             value = ExtrudeParameters(**values)
         elif item['type'] == 'boolean' and version >= 6:
             fields(parameters, ('operation', 'target_id', 'tool_ids'))
@@ -280,7 +312,8 @@ def deserialize(data):
         else:
             raise ValueError('Unsupported feature type')
         result.append(Feature(item['type'], value, tuple(item['references']), item['id'], item.get('sketch_visible', True),
-                              item.get('plane_visible', True),item.get('body_name'),item.get('body_visible',True)))
+                              item.get('plane_visible', True),item.get('body_name'),item.get('body_visible',True),
+                              deserialize_spatial(item['body_spatial']) if 'body_spatial' in item else None))
     if version < 19 and sum(f.type == 'box' for f in result) != 1:
         raise ValueError('Legacy document versions require exactly one box')
     return tuple(result)

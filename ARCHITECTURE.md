@@ -659,3 +659,44 @@ method. Only a unique, fully source-connected near component is retained; suppor
 clipping precedes selected-trim coverage checks. No destructive sketch splitting,
 new kernel, geometric approximation or penetration offset is introduced.
 See docs/INTERACTIVE_MODELING.md and docs/ADAPTIVE_VIEWPORT.md.
+
+## Direct manipulation and mechanical consolidation
+
+`extrusion_geometry.py` shares exact operation evaluation between document
+regeneration and temporary previews. Finite extents expose a signed interval:
+One Side retains its legacy sign, Symmetric stores total thickness and Two Sides
+stores independent positive/negative-normal amounts. Translated analytic tools
+retain exact cap/side reference frames. Potentially touching New Body prisms use
+native Fuse/Common; conservative exact B-rep AABBs skip clearly disjoint pairs.
+
+The existing paired-output history pattern now represents disconnected extrusion
+solids with `extrude_part`. Canonical contributing profile IDs identify outputs;
+there is no traversal-index matching. `Document.plan_extrusion` prepares all rows
+for one transaction. Names, visibility and logical identities persist independently;
+incompatible topology becomes unresolved rather than being reassigned.
+
+`transforms.py` stores absolute rigid body poses and creator-owned Saved Positions.
+The initial creator frame is immutable after capture; changes that would fool
+metadata-only reuse are rejected before publication. A transform evaluates the
+exact delta from its historical input and transports semantic face roots through
+OCCT history. Current body identity remains separate from historical feature
+identity. Later attached sketches follow transformed local frames; older source
+sketches are not rewritten. Unnamed or ambiguous moved faces are refused safely.
+
+Schema 20 is selected only for bilateral extents, disconnected output definitions,
+body poses or saved-position metadata. Older records retain their applicable
+version/fields. Global entry IDs and all dependency checks cover metadata fast
+paths too. Body metadata edits reuse geometry; recall adds one transform feature.
+
+`ui/direct_manipulation.py` provides disposable, screen-sized axis handles and a
+world ray/axis drag calculation with an explicit near-parallel rejection. Extrude
+starts neutral, draws cached wire extensions during movement and coalesces exact
+operation-only previews. Apply retains the existing candidate/prepared-publication
+transaction. Move previews transform copied display triangles by a matrix.
+Neither interaction evaluates downstream history during dragging.
+
+`ui/input_policy.py` protects unfocused controls from wheel edits. The shortcut
+controller edits the existing QAction registry, validates contextual conflicts
+and claims shortcut overrides before native window shortcuts can interrupt text
+entry. Preferences remain separate from native manufacturing state. See
+docs/DIRECT_MANIPULATION.md for numerical conventions and conservative ownership.

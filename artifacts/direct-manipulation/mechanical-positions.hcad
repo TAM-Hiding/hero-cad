@@ -1,0 +1,432 @@
+{
+  "format": "hero-cad",
+  "version": 20,
+  "units": "mm",
+  "features": [
+    {
+      "id": "9b7c9116-499b-4594-b4c6-e531f286760c",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": -35,
+              "y": -25,
+              "width": 70,
+              "height": 50,
+              "angle": 0.0,
+              "id": "c5d96edd-3d7e-48aa-a5ad-15cc16eba8b9"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "1194899e-f8cb-4726-aacf-d1a631458fda",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "9b7c9116-499b-4594-b4c6-e531f286760c",
+        "outer_id": "c5d96edd-3d7e-48aa-a5ad-15cc16eba8b9",
+        "hole_ids": [],
+        "distance": 4,
+        "operation": "new",
+        "target_id": null,
+        "extent": "symmetric",
+        "direction": 1
+      },
+      "references": [
+        "9b7c9116-499b-4594-b4c6-e531f286760c"
+      ],
+      "body_name": "Base Plate"
+    },
+    {
+      "id": "e1b7c10a-1106-45ba-babe-fce205c08984",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": 10
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "530f2172-6b28-4bcd-8e06-1f1677897314",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            10
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -20,
+              "y": 0,
+              "radius": 7,
+              "id": "b4f10351-0cae-42c4-8665-40e4c31c25f7"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -20,
+              "y": 0,
+              "radius": 3,
+              "id": "b50d4844-eca5-4700-99b5-1edd1f611679"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 20,
+              "y": 0,
+              "radius": 7,
+              "id": "e9b96433-6e3e-4e35-af3e-e86c1bac6982"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 20,
+              "y": 0,
+              "radius": 3,
+              "id": "7e8b3fbe-29a8-4b37-b0d8-147c623d4be1"
+            }
+          }
+        ],
+        "plane_id": "e1b7c10a-1106-45ba-babe-fce205c08984"
+      },
+      "references": [
+        "e1b7c10a-1106-45ba-babe-fce205c08984"
+      ]
+    },
+    {
+      "id": "c77838a9-b600-486e-b05c-b98b119596e9",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "530f2172-6b28-4bcd-8e06-1f1677897314",
+        "outer_id": "b4f10351-0cae-42c4-8665-40e4c31c25f7",
+        "hole_ids": [
+          "b50d4844-eca5-4700-99b5-1edd1f611679"
+        ],
+        "distance": 10,
+        "operation": "new",
+        "target_id": null,
+        "extent": "two_sides",
+        "direction": 1,
+        "distance2": 4,
+        "component_profiles": [
+          "b4f10351-0cae-42c4-8665-40e4c31c25f7"
+        ],
+        "additional_profiles": [
+          {
+            "outer_id": "e9b96433-6e3e-4e35-af3e-e86c1bac6982",
+            "hole_ids": [
+              "7e8b3fbe-29a8-4b37-b0d8-147c623d4be1"
+            ],
+            "line_ids": []
+          }
+        ]
+      },
+      "references": [
+        "530f2172-6b28-4bcd-8e06-1f1677897314"
+      ],
+      "body_name": "Left Bearing Support"
+    },
+    {
+      "id": "bdfda414-855d-471c-81ed-ed8033488c15",
+      "type": "extrude_part",
+      "parameters": {
+        "extrude_id": "c77838a9-b600-486e-b05c-b98b119596e9",
+        "profile_ids": [
+          "e9b96433-6e3e-4e35-af3e-e86c1bac6982"
+        ]
+      },
+      "references": [
+        "c77838a9-b600-486e-b05c-b98b119596e9"
+      ],
+      "body_name": "Right Bearing Support"
+    },
+    {
+      "id": "98435f0f-989b-4b43-8547-0d4bc78959a9",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": 4
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "acf9c3f9-c32d-4e67-bb78-99af8c80ec4f",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            4
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": -8,
+              "y": -4,
+              "width": 16,
+              "height": 8,
+              "angle": 0.0,
+              "id": "4742f689-368b-4099-95e7-a0018b847125"
+            }
+          }
+        ],
+        "plane_id": "98435f0f-989b-4b43-8547-0d4bc78959a9"
+      },
+      "references": [
+        "98435f0f-989b-4b43-8547-0d4bc78959a9"
+      ]
+    },
+    {
+      "id": "6bb584a0-5ebe-4b03-b285-1f218cba7488",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "acf9c3f9-c32d-4e67-bb78-99af8c80ec4f",
+        "outer_id": "4742f689-368b-4099-95e7-a0018b847125",
+        "hole_ids": [],
+        "distance": 10
+      },
+      "references": [
+        "acf9c3f9-c32d-4e67-bb78-99af8c80ec4f"
+      ],
+      "body_name": "Sliding Carriage",
+      "body_spatial": {
+        "initial_pose": {
+          "translation": [
+            0,
+            0,
+            4
+          ],
+          "rotation": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "positions": [
+          {
+            "id": "d8644b22-cb8a-4684-a2e4-e99a420f4f72",
+            "name": "Installed",
+            "pose": {
+              "translation": [
+                0,
+                0,
+                4
+              ],
+              "rotation": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          {
+            "id": "b8da3c0b-7461-4aca-8965-019718945115",
+            "name": "Disengaged",
+            "pose": {
+              "translation": [
+                0.0,
+                12.0,
+                4.0
+              ],
+              "rotation": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          {
+            "id": "5dba9398-74b5-4955-8cc8-f433f836c904",
+            "name": "Maximum travel",
+            "pose": {
+              "translation": [
+                0.0,
+                24.0,
+                4.0
+              ],
+              "rotation": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          {
+            "id": "4a315406-51e1-4e5b-a98e-e6835a7af1b4",
+            "name": "Service position",
+            "pose": {
+              "translation": [
+                0.0,
+                0.0,
+                34.0
+              ],
+              "rotation": [
+                0.9659258262890683,
+                0.0,
+                0.0,
+                0.25881904510252074
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "a8e28b19-ff8b-46c8-9437-70b7ceb2de71",
+      "type": "transform",
+      "parameters": {
+        "target_id": "6bb584a0-5ebe-4b03-b285-1f218cba7488",
+        "pose": {
+          "translation": [
+            0.0,
+            12.0,
+            4.0
+          ],
+          "rotation": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "references": [
+        "6bb584a0-5ebe-4b03-b285-1f218cba7488"
+      ]
+    },
+    {
+      "id": "a8de0243-13f2-4c93-ad10-eebf7c51fd3e",
+      "type": "transform",
+      "parameters": {
+        "target_id": "a8e28b19-ff8b-46c8-9437-70b7ceb2de71",
+        "pose": {
+          "translation": [
+            0.0,
+            24.0,
+            4.0
+          ],
+          "rotation": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "references": [
+        "a8e28b19-ff8b-46c8-9437-70b7ceb2de71"
+      ]
+    },
+    {
+      "id": "84006e3d-1b9e-4a1a-900b-8aac44b17b18",
+      "type": "transform",
+      "parameters": {
+        "target_id": "a8de0243-13f2-4c93-ad10-eebf7c51fd3e",
+        "pose": {
+          "translation": [
+            0.0,
+            0.0,
+            34.0
+          ],
+          "rotation": [
+            0.9659258262890683,
+            0.0,
+            0.0,
+            0.25881904510252074
+          ]
+        }
+      },
+      "references": [
+        "a8de0243-13f2-4c93-ad10-eebf7c51fd3e"
+      ]
+    },
+    {
+      "id": "90496634-8589-469b-bea8-9f71760cb08e",
+      "type": "transform",
+      "parameters": {
+        "target_id": "84006e3d-1b9e-4a1a-900b-8aac44b17b18",
+        "pose": {
+          "translation": [
+            0,
+            0,
+            4
+          ],
+          "rotation": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "references": [
+        "84006e3d-1b9e-4a1a-900b-8aac44b17b18"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "before_median_ms": {
+    "extrude_activation_sync": 15.734532999886142,
+    "initial_idle_260ms": 260.1242620003177,
+    "explicit_exact_preview": 94.60252100006983,
+    "extrusion_commit": 82.18721399998685,
+    "undo": 99.7622049999336,
+    "redo": 146.95788699964396
+  },
+  "after_median_ms": {
+    "extrude_activation_sync": 53.00338099959845,
+    "initial_idle_260ms": 260.69556999982524,
+    "explicit_exact_preview": 157.74705800004085,
+    "extrusion_commit": 119.70921400006773,
+    "undo": 119.75684500021089,
+    "redo": 138.42677399998138
+  },
+  "placement_after_only_median_ms": {
+    "move_activation": 158.47710599973652,
+    "translation_matrix_preview": 31.95836099985172,
+    "rotation_matrix_preview": 36.61401299996214,
+    "move_commit": 114.89383100024497,
+    "store_position_metadata": 86.92024299989498,
+    "saved_position_recall": 139.1328279996742,
+    "placement_undo": 112.64978999997766,
+    "placement_redo": 94.89688299981935,
+    "body_isolation": 60.173873999701755,
+    "restore_body_visibility": 54.31830799989257
+  },
+  "initial_idle_work": {
+    "before": "3/3 automatically created a 10mm Join candidate; extrusion, Boolean and document-regeneration phases ran.",
+    "after": "3/3 remained zero and produced no candidate or kernel/document-regeneration phases."
+  },
+  "assessment": "Neutral activation removes unrequested geometric evaluation. Synchronous setup, explicit preview and commitment are slower in these shared software-GL samples; no general speedup or operator-workstation latency claim. Fixed260ms idle is not latency. Further UI/render optimization remains debt."
+}

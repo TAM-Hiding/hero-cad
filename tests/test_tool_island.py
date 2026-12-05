@@ -247,6 +247,7 @@ def test_profile_and_extrude_island_actions_share_existing_preview_and_commit(qt
     before, count = d.features, len(d._undo)
     press(qtbot, w, 'model.extrude')
     assert spy.count() == 1 and w.operation_panel.active and d.features == before
+    w.operation_panel.distance.setValue(10)
     assert w.operation_panel.preview() and w.operation_panel.commit()
     assert len(d.features) == len(before)+1 and len(d._undo) == count+1
 

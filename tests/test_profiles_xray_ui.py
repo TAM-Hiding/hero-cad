@@ -65,6 +65,7 @@ def test_independent_profile_picks_open_chains_and_live_line_vertex_edits(qtbot)
     assert len(set(keys)) == 2
     click(qtbot, v, frame, (3, 2))
     w.extrude_action.trigger()
+    w.operation_panel.distance.setValue(10)
     assert w.operation_panel.preview() and w.operation_panel.commit()
     eid = d.features[-1].id
     w.browser.setCurrentItem(w.browser_items[('sketch', sid)])
@@ -141,6 +142,7 @@ def test_xray_selection_and_preview_color_remain_distinct_render(qtbot, mode):
     w.document = d2; w.refresh(fit=True)
     r, = regions(d2.feature(sid).parameters)
     w.operation_panel.open(source=(sid, r.outer_id, r.hole_ids))
+    w.operation_panel.distance.setValue(10)
     assert w.operation_panel.preview()
     actor = w.operation_panel.actor
     style = actor.GetProperty().GetColor(), actor.GetProperty().GetOpacity()

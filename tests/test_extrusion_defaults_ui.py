@@ -33,8 +33,14 @@ def test_attached_join_preview_commit_undo_redo_and_reopen(qtbot,tmp_path,quick)
     p.open(source=source,quick=quick)
     assert p.operation.currentData() == 'join'
     assert p.target.currentData() == owner and p.target.isEnabled()
+    assert p.operation.isVisible()
+    p.advanced.setChecked(True)
     assert not p.target.isHidden()
-    assert p.distance.value() == 10 and p.direction.currentData() == -1
+    assert p.distance.value() == 0 and p.direction.currentData() == -1
+    if quick:
+        p.quick_distance.setText('10')
+    else:
+        p.distance.setValue(10)
     assert p.preview() and d.features == before and len(d._undo) == count
     assert p.commit()
     result = d.features[-1]
@@ -63,7 +69,9 @@ def test_origin_plane_has_no_inferred_target(qtbot,extra_body):
     w.refresh()
     p = w.operation_panel; p.open(source=(sid,c.id,()))
     assert p.target.count() == (2 if extra_body else 1)
-    assert p.operation.currentData() == 'new' and p.definition().parameters.target_id is None
+    assert p.operation.currentData() == 'new'
+    p.distance.setValue(10)
+    assert p.definition().parameters.target_id is None
     choose(p.operation,'join')
     assert p.target.isEnabled()
 
@@ -78,6 +86,7 @@ def test_explicit_owner_wins_over_other_eligible_bodies(qtbot):
     p = w.operation_panel; p.open(source=(sid,c.id,()))
     assert p.target.count() == 2 and p.target.itemData(0) != owner
     assert p.operation.currentData() == 'join' and p.target.currentData() == owner
+    p.distance.setValue(10)
     assert p.preview() and p.commit()
 
 
@@ -113,6 +122,7 @@ def test_invalid_auto_join_never_commits_and_can_be_changed_manually(qtbot):
     before,count = d.features,len(d._undo)
     p.open(source=source,quick=True)
     assert p.operation.currentData() == 'join'
+    p.quick_distance.setText('10')
     assert not p.preview() and not p.apply_input()
     assert p.candidate is None and not p.apply_button.isEnabled()
     assert p.feedback.text() and d.features == before and len(d._undo) == count

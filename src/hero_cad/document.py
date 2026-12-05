@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 from hero_cad.perf import timed, timing
-from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, SurfaceReference, ProfileReference, Feature, FeatureError, FeatureStatus
+from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, ExtrudePartParameters, SurfaceReference, ProfileReference, Feature, FeatureError, FeatureStatus
 from hero_cad.geometry import make_box, make_sketch, compound
 from hero_cad.profiles import extrude_region, resolve_region, regions, legacy_regions, ProfileError
 from hero_cad.persistence import deserialize, require_document_extension, serialize
@@ -16,14 +16,51 @@ from hero_cad.face_history import primitive_lineage, evaluated_faces
 from hero_cad.chamfers import edge_reference, resolve_edges, make_chamfer, tangent_chain
 from hero_cad.surface_references import resolve_surface, targets as surface_targets, housing_faces, housing_sources
 
-SOLID_TYPES = ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part')
+SOLID_TYPES = ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part', 'extrude_part', 'transform')
+
+
+def _validate_position_ids(features):
+    positions = [position.id for row in features if row.body_spatial is not None
+                 for position in row.body_spatial.positions]
+    reserved = {row.id for row in features} | {entity.id for row in features
+                if row.type == 'sketch' for entity in row.parameters.entities}
+    if len(set(positions)) != len(positions) or set(positions).intersection(reserved):
+        raise FeatureError('document', 'Saved position identifiers must be globally unique')
+
+
+def _validate_extrusion_outputs(features):
+    """Check persistent output structure independently of evaluated-shape reuse.
+
+    A cached primary may keep its native solid, but that cannot make a missing,
+    duplicate or overlapping output definition valid. The complete selected
+    profile set must be owned exactly once before any publication fast path.
+    """
+    definitions = {row.id:row for row in features}
+    parts = {}
+    for row in features:
+        if row.type != 'extrude_part':
+            continue
+        p = row.parameters
+        parent = definitions.get(p.extrude_id)
+        if (parent is None or parent.type != 'extrude' or parent.parameters.operation != 'new'
+                or not parent.parameters.component_profiles or row.references != (p.extrude_id,)):
+            raise FeatureError(row.id, 'Extrusion output must reference its explicit originating New Body operation')
+        parts.setdefault(p.extrude_id, []).append(p.profile_ids)
+    for row in features:
+        if row.type != 'extrude' or not row.parameters.component_profiles:
+            continue
+        groups = (row.parameters.component_profiles, *parts.get(row.id, ()))
+        identifiers = [identifier for group in groups for identifier in group]
+        if (len(set(identifiers)) != len(identifiers)
+                or set(identifiers) != {profile.outer_id for profile in row.parameters.profiles}):
+            raise FeatureError(row.id, 'Extrusion output definitions must retain every selected profile exactly once')
 
 
 class Document:
     # Candidate publication copies evaluated state and the existing history,
     # never widgets, persisted metadata or a second set of feature definitions.
     _evaluation_fields = ('features', 'shape', 'sketch_shapes', 'statuses', 'solid_shapes',
-                          'active_body_ids', '_regenerated_features', 'face_maps',
+                          'active_body_ids', '_extrusion_outputs', '_regenerated_features', 'face_maps',
                           'face_lineages', 'source_faces', 'plane_frames', 'plane_centers', 'last_failure', '_undo', '_redo')
 
     def candidate(self):
@@ -133,6 +170,7 @@ class Document:
     def _regenerate(self, features, *, restoring=False):
         if not 0 <= len(features) <= 1000:
             raise FeatureError('document', 'Expected 0–1000 features')
+        _validate_extrusion_outputs(features)
         origin_frames = {f'plane:{name}': frame for name, frame in PLANES.items()}
         known = set(origin_frames)
         plane_frames, plane_centers = {}, {}
@@ -143,14 +181,16 @@ class Document:
         existing = {f.id for f in self.features} if hasattr(self, 'statuses') and not restoring else None
         face_maps, lineages, resolved, source_faces = {}, {}, [], {}
         inputs = {f.id: f for f in features}
-        split_outputs = {}
+        split_outputs, extrusion_outputs = {}, {}
         previous = {f.id:f for f in getattr(self,'features',())} if hasattr(self,'statuses') else {}
         changed = set()
         from hero_cad.bodies import body_owners
         owners = body_owners(features)
         for row in features:
-            if (row.body_name is not None or not row.body_visible) and owners.get(row.id) != row.id:
+            if (row.body_name is not None or not row.body_visible or row.body_spatial is not None) and owners.get(row.id) != row.id:
                 raise FeatureError(row.id,'Body metadata must belong to its logical creation feature')
+
+        _validate_position_ids(features)
 
         def face_options(reference, previous_frame):
             parent = definitions[reference.parent_id]
@@ -198,6 +238,14 @@ class Document:
                         source = definitions.get(feature.parameters.sketch_id)
                         if source is None or source.type != 'sketch':
                             raise ValueError('Extrusion source must be an earlier sketch')
+                    if feature.type == 'extrude_part':
+                        p = feature.parameters
+                        parent = definitions.get(p.extrude_id)
+                        if (feature.references != (p.extrude_id,) or parent is None or parent.type != 'extrude'
+                                or parent.parameters.operation != 'new' or not parent.parameters.component_profiles):
+                            raise ValueError('Extrusion output must reference its explicit originating New Body operation')
+                    if feature.type == 'transform' and feature.references != feature.parameters.dependencies:
+                        raise ValueError('Transform must reference exactly its earlier target body')
                     if feature.type == 'boolean':
                         p = feature.parameters
                         if feature.references != (p.target_id, *p.tool_ids):
@@ -219,10 +267,12 @@ class Document:
                     if feature.type == 'split' and sum(f.type == 'split_part' and f.parameters.split_id == feature.id for f in features) != 1:
                         raise ValueError('A split must retain both output bodies')
                     targets = ((feature.parameters.target_id, *feature.parameters.tool_ids) if feature.type == 'boolean'
-                               else (feature.parameters.target_id,) if feature.type in ('extrude','chamfer','revolve','shell','split') and feature.parameters.target_id else ())
+                               else (feature.parameters.target_id,) if feature.type in ('extrude','chamfer','revolve','shell','split','transform') and feature.parameters.target_id else ())
                     if any(definitions[t].type not in SOLID_TYPES for t in targets):
                         raise ValueError('Operation inputs must be earlier solid features')
-                    reusable = (previous.get(feature.id) == feature
+                    geometry = lambda row: replace(row, sketch_visible=True, plane_visible=True,
+                                                   body_name=None, body_visible=True, body_spatial=None)
+                    reusable = (feature.id in previous and geometry(previous[feature.id]) == geometry(feature)
                                 and feature.id in getattr(self,'statuses',{}) and self.statuses[feature.id].valid
                                 and not changed.intersection(feature.references))
                     if not reusable:
@@ -252,6 +302,8 @@ class Document:
                                 lineages[feature.id] = self.face_lineages[feature.id]
                                 if feature.id in self.source_faces:
                                     source_faces[feature.id] = self.source_faces[feature.id]
+                                if feature.type == 'extrude' and feature.id in getattr(self,'_extrusion_outputs',{}):
+                                    extrusion_outputs[feature.id] = self._extrusion_outputs[feature.id]
                                 if feature.type == 'split':
                                     other = next(f.id for f in self.features if f.type == 'split_part' and f.parameters.split_id == feature.id)
                                     split_outputs[feature.id] = (self.solid_shapes[feature.id],self.solid_shapes[other])
@@ -300,7 +352,27 @@ class Document:
                                     source_faces[feature.id] = sources
                                     faces = evaluated_faces(lineage)
                                     faces.update(sources)
+                                elif feature.type == 'transform':
+                                    from hero_cad.transforms import pose_at, transform_result
+                                    p = feature.parameters
+                                    result, faces, lineage, sources = transform_result(
+                                        solids[p.target_id], pose_at(tuple(definitions.values()), p.target_id), p.pose,
+                                        face_maps[p.target_id], lineages[p.target_id], feature.id)
+                                    source_faces[feature.id] = sources
+                                elif feature.type == 'extrude_part':
+                                    p = feature.parameters
+                                    output = next((item for item in extrusion_outputs[p.extrude_id]
+                                                   if item.profile_ids == p.profile_ids), None)
+                                    if output is None:
+                                        raise OperationError('Extrusion output disappeared or merged; restore its contributing profiles')
+                                    lineage = tuple((face, frozenset(
+                                        json.dumps([feature.id, json.loads(token)[1]], separators=(',', ':'))
+                                        if json.loads(token)[0] == p.extrude_id else token for token in tokens))
+                                        for face, tokens in output.lineage)
+                                    result, faces = output.shape, evaluated_faces(lineage)
+                                    source_faces[feature.id] = output.sources
                                 elif feature.type in ('revolve','shell','split','split_part'):
+
                                     from hero_cad.housing_geometry import revolve, shell, split_by_profile
                                     p = feature.parameters
                                     if feature.type == 'shell':
@@ -331,53 +403,29 @@ class Document:
                                     faces,lineage = housing_faces(feature.id,result)
                                     source_faces[feature.id] = housing_sources(feature.id,result)
                                 else:
+                                    from hero_cad.extrusion_geometry import evaluate_extrusion
                                     p = feature.parameters
-                                    if p.extent == 'through_all':
-                                        p = replace(p, distance=through_distance(source.parameters.frame, solids[p.target_id], p.direction))
-                                    has_cells = any(ref.region_sources for ref in p.profiles)
-                                    if p.additional_profiles and p.operation in ('new', 'intersect') and not has_cells:
-                                        raise OperationError('Multiple profiles support Cut or Join only; New Body requires one connected solid and Intersect requires one profile')
-                                    try:
-                                        legacy = legacy_regions(source.parameters) if p.additional_profiles and any(
-                                            not ref.region_sources for ref in p.profiles) else None
-                                    except ValueError as error:
-                                        if any(ref.line_ids or ref.region_sources for ref in p.profiles):
-                                            raise ProfileError(f'Unresolved profile: {error}') from error
-                                        raise
-                                    tools, tool_lineages, sources = [], [], {}
-                                    for ref in p.profiles:
-                                        tool_parameters = replace(p, outer_id=ref.outer_id, hole_ids=ref.hole_ids,
-                                                                  line_ids=ref.line_ids, additional_profiles=(),
-                                                                  region_sources=ref.region_sources)
-                                        if p.extent == 'to_face':
-                                            from hero_cad.housing_geometry import extrude_to_face
-                                            if p.termination.parent_id not in active:
-                                                raise OperationError('To Face requires a current termination body')
-                                            termination = resolve_surface(p.termination,solids)
-                                            region = resolve_region(source.parameters,ref.outer_id,ref.hole_ids,
-                                                                    region_sources=ref.region_sources)
-                                            tool = extrude_to_face(region.face,tuple(p.direction*n for n in source.parameters.frame.normal),termination)
-                                            tool_faces,_ = housing_faces(feature.id,tool)
+                                    outputs = evaluate_extrusion(source.parameters, p, solids,
+                                                                 lineages=lineages, identifier=feature.id)
+                                    extrusion_outputs[feature.id] = outputs
+                                    if p.operation == 'new':
+                                        if p.component_profiles:
+                                            parts = [row.parameters.profile_ids for row in features
+                                                     if row.type == 'extrude_part' and row.parameters.extrude_id == feature.id]
+                                            expected = [p.component_profiles, *parts]
+                                            if set(expected) != {item.profile_ids for item in outputs}:
+                                                raise OperationError('Extrusion component topology changed; restore the original connected profile groups')
+                                            output = next(item for item in outputs if item.profile_ids == p.component_profiles)
+                                        elif len(outputs) != 1:
+                                            raise OperationError('Disconnected New Body outputs require explicit body definitions; prepare the extrusion again')
                                         else:
-                                            tool, tool_faces = extrude_region(
-                                                source.parameters, tool_parameters, with_faces=True,
-                                                available=None if ref.region_sources else legacy)
-                                        if p.additional_profiles and p.extent != 'to_face':
-                                            tool_faces = {(face, ref.outer_id if face in ('start', 'end') else boundary, segment): shape
-                                                          for (face, boundary, segment), shape in tool_faces.items()}
-                                        sources.update(tool_faces)
-                                        tools.append(tool)
-                                        tool_lineages.append(primitive_lineage(feature.id, tool_faces))
-                                    source_faces[feature.id] = sources
-                                    result, faces, lineage = tools[0], sources, tool_lineages[0]
-                                    if p.additional_profiles and p.operation in ('new', 'intersect'):
-                                        result, lineage = combine('join', tools[0], tools[1:], lineages=tool_lineages)
-                                        tools, tool_lineages = [result], [lineage]
-                                        faces = evaluated_faces(lineage)
-                                    if p.operation != 'new':
-                                        result, lineage = combine(p.operation, solids[p.target_id], tools,
-                                                                  lineages=[lineages[p.target_id], *tool_lineages])
-                                        faces = evaluated_faces(lineage)
+                                            output = outputs[0]
+                                    else:
+                                        if any(row.type == 'extrude_part' and row.parameters.extrude_id == feature.id for row in features):
+                                            raise ValueError('A modifying extrusion cannot own independent output bodies')
+                                        output = outputs[0]
+                                    result, faces, lineage = output.shape, output.faces, output.lineage
+                                    source_faces[feature.id] = output.sources
                                 solids[feature.id], face_maps[feature.id] = result, faces
                                 lineages[feature.id] = lineage
                                 active.difference_update(targets)
@@ -391,7 +439,7 @@ class Document:
                         # Direct distance edits must not replace a valid model
                         # with failed output. Upstream invalidation and accepted
                         # history restoration instead preserve unresolved features.
-                        if (existing is not None and (feature.type in ('chamfer','revolve','shell','split','split_part') or
+                        if (existing is not None and (feature.type in ('chamfer','revolve','shell','split','split_part','extrude_part','transform') or
                                 feature.type == 'extrude' and (feature.parameters.additional_profiles or feature.parameters.extent == 'to_face'))
                                 and feature != self.feature(feature.id)):
                             raise
@@ -416,6 +464,7 @@ class Document:
                 shape = compound(solids[i] for i in solids if i in active)
         except Exception as error:
             raise FeatureError('document', str(error)) from error
+        self._extrusion_outputs = extrusion_outputs
         self.active_body_ids = frozenset(active)
         self._regenerated_features, self.face_maps = tuple(resolved), face_maps
         self.face_lineages, self.source_faces = lineages, source_faces
@@ -442,7 +491,9 @@ class Document:
         if any(old.id in f.references for f in features):
             return None
         # Match full regeneration's global entity/feature identifier validation.
-        identifiers = {f.id for f in features} | {'plane:XY', 'plane:XZ', 'plane:YZ'}
+        identifiers = ({f.id for f in features} | {'plane:XY', 'plane:XZ', 'plane:YZ'}
+                       | {position.id for f in features if f.body_spatial is not None
+                          for position in f.body_spatial.positions})
         for feature in features:
             if feature.type == 'sketch':
                 for entity in feature.parameters.entities:
@@ -458,23 +509,40 @@ class Document:
     @timed('document.edit')
     def set_features(self, features):
         features = tuple(features)
+        _validate_extrusion_outputs(features)
+        _validate_position_ids(features)
         from hero_cad.bodies import body_owners
         old_owners,new_owners = body_owners(self.features),body_owners(features)
         normalized=[]
+        previous = {f.id:f for f in self.features}
         for f in features:
             if f.id in old_owners and f.id in new_owners and (old_owners[f.id] == f.id) != (new_owners[f.id] == f.id):
                 if new_owners[f.id] != f.id:
-                    f=replace(f,body_name=None,body_visible=True)
+                    f=replace(f,body_name=None,body_visible=True,body_spatial=None)
                 elif f.body_name is None:
                     f=replace(f,body_name=self.next_body_name(),body_visible=True)
-            if (f.body_name is not None or not f.body_visible) and new_owners.get(f.id) != f.id:
+            # Saved initial frames define the rigid delta used by regeneration.
+            # Treating a changed frame as ordinary presentation metadata would
+            # make the in-memory solid disagree with the same native document.
+            old = previous.get(f.id)
+            if (old is not None and old.body_spatial is not None
+                    and old_owners.get(f.id) == f.id == new_owners.get(f.id)
+                    and (f.body_spatial is None
+                         or f.body_spatial.initial_pose != old.body_spatial.initial_pose)):
+                raise FeatureError(f.id, 'The defined body initial frame is immutable; use Move / Rotate instead')
+            if (old is not None and old.body_spatial is None and f.body_spatial is not None
+                    and old_owners.get(f.id) == f.id == new_owners.get(f.id)):
+                from hero_cad.transforms import initial_pose_at
+                if f.body_spatial.initial_pose != initial_pose_at(self.features, f.id):
+                    raise FeatureError(f.id, 'The defined body initial frame is immutable; first capture must preserve it')
+            if (f.body_name is not None or not f.body_visible or f.body_spatial is not None) and new_owners.get(f.id) != f.id:
                 raise FeatureError(f.id,'Body metadata must belong to its logical creation feature')
             normalized.append(f)
         features=tuple(normalized)
         if features == self.features:
             return
-        presentation_only = tuple(replace(f, sketch_visible=True, plane_visible=True,body_name=None,body_visible=True) for f in features) == tuple(
-            replace(f, sketch_visible=True, plane_visible=True,body_name=None,body_visible=True) for f in self.features)
+        presentation_only = tuple(replace(f, sketch_visible=True, plane_visible=True,body_name=None,body_visible=True,body_spatial=None) for f in features) == tuple(
+            replace(f, sketch_visible=True, plane_visible=True,body_name=None,body_visible=True,body_spatial=None) for f in self.features)
         try:
             if presentation_only:
                 shape, sketch_shapes, statuses, solids = self.shape, self.sketch_shapes, self.statuses, self.solid_shapes
@@ -644,6 +712,89 @@ class Document:
         self.set_features(self.features+(f,other))
         return f.id,other.id
 
+    def plan_extrusion(self, feature, features=None):
+        """Prepare one operation and its persistent output rows, without history edits.
+
+        Existing component identity is retained rather than guessed across a merge
+        or split. Unchanged groups keep body UUIDs, names, visibility and positions.
+        """
+        if feature.type != 'extrude':
+            raise ValueError('Expected an extrusion feature')
+        rows = list(self.features if features is None else features)
+        existing = next((row for row in rows if row.id == feature.id), None)
+        old_parts = [row for row in rows if row.type == 'extrude_part' and row.parameters.extrude_id == feature.id]
+        p = feature.parameters
+        if p.operation == 'new' and p.additional_profiles:
+            if existing is not None and existing.parameters.component_profiles:
+                feature = replace(feature, parameters=replace(p, component_profiles=existing.parameters.component_profiles))
+                parts = old_parts
+            else:
+                from hero_cad.extrusion_geometry import evaluate_extrusion
+                source = next(row for row in rows if row.id == p.sketch_id and row.type == 'sketch')
+                outputs = evaluate_extrusion(source.parameters, p, self.solid_shapes,
+                                             lineages=self.face_lineages, identifier=feature.id)
+                feature = replace(feature, parameters=replace(p, component_profiles=outputs[0].profile_ids))
+                used_names = {row.body_name for row in rows} | {feature.body_name}
+                parts = []
+                for output in outputs[1:]:
+                    old = next((row for row in old_parts if row.parameters.profile_ids == output.profile_ids), None)
+                    if old is not None:
+                        parts.append(old)
+                        continue
+                    index = 1
+                    while f'Body {index}' in used_names:
+                        index += 1
+                    name = f'Body {index}'
+                    used_names.add(name)
+                    parameters = ExtrudePartParameters(feature.id, output.profile_ids)
+                    parts.append(Feature('extrude_part', parameters, (feature.id,), body_name=name))
+        else:
+            feature = replace(feature, parameters=replace(p, component_profiles=()))
+            parts = []
+        result, inserted = [], False
+        for row in rows:
+            if row.id == feature.id:
+                result.extend((feature, *parts))
+                inserted = True
+            elif row not in old_parts:
+                result.append(row)
+        if not inserted:
+            result.extend((feature, *parts))
+        return tuple(result)
+
+    def body_pose(self, identifier):
+        """Exact pose at this historical feature; resolve current_body for latest placement."""
+        from hero_cad.transforms import pose_at
+        return pose_at(self.features, identifier)
+
+    def body_initial_pose(self, identifier):
+        from hero_cad.transforms import initial_pose_at
+        return initial_pose_at(self.features, identifier)
+
+    def transform_body(self, identifier, pose):
+        from hero_cad.transforms import transform_body
+        return transform_body(self, identifier, pose)
+
+    def saved_positions(self, identifier):
+        from hero_cad.transforms import saved_positions
+        return saved_positions(self, identifier)
+
+    def set_saved_position(self, identifier, name=None, position_id=None):
+        from hero_cad.transforms import set_saved_position
+        return set_saved_position(self, identifier, name, position_id)
+
+    def rename_saved_position(self, identifier, position_id, name):
+        from hero_cad.transforms import rename_saved_position
+        return rename_saved_position(self, identifier, position_id, name)
+
+    def delete_saved_position(self, identifier, position_id):
+        from hero_cad.transforms import delete_saved_position
+        return delete_saved_position(self, identifier, position_id)
+
+    def recall_saved_position(self, identifier, position_id, mode='both'):
+        from hero_cad.transforms import recall_saved_position
+        return recall_saved_position(self, identifier, position_id, mode)
+
     def add_multi_extrusion(self, sketch_id, profiles, distance=10.0, **options):
         """One history transaction, using exact existing classifier references."""
         refs = tuple(profiles)
@@ -653,13 +804,13 @@ class Document:
                               line_ids=refs[0].line_ids, additional_profiles=refs[1:],
                               region_sources=refs[0].region_sources, **options)
         feature = Feature('extrude', p, p.dependencies,body_name=self.next_body_name() if p.operation == 'new' else None)
-        self.set_features(self.features + (feature,))
+        self.set_features(self.plan_extrusion(feature))
         return feature.id
 
     def add_extrusion(self, sketch_id, outer_id, hole_ids=(), distance=10.0, *,
-                      operation='new', target_id=None, extent='distance', direction=1):
+                      operation='new', target_id=None, extent='distance', direction=1, distance2=0.0):
         parameters = ExtrudeParameters(sketch_id, outer_id, tuple(sorted(hole_ids)), distance,
-                                       operation, target_id, extent, direction)
+                                       operation, target_id, extent, direction, distance2=distance2)
         refs = (sketch_id,) + ((target_id,) if target_id else ())
         feature = Feature('extrude', parameters, refs,body_name=self.next_body_name() if parameters.operation == 'new' else None)
         try:
@@ -677,7 +828,7 @@ class Document:
             self.last_failure = FeatureError(feature.id, str(error))
             raise self.last_failure from error
         feature = replace(feature, parameters=replace(parameters, line_ids=region.line_ids, region_sources=region.region_sources))
-        self.set_features(self.features + (feature,))
+        self.set_features(self.plan_extrusion(feature))
         return feature.id
 
     def add_boolean(self, operation, target_id, tool_ids):
@@ -736,6 +887,11 @@ class Document:
             if sketch_id not in known or known[sketch_id].type != 'sketch' or not any(
                     e.id == entity_id for e in known[sketch_id].parameters.entities):
                 raise ValueError('Unknown sketch entity to delete')
+        feature_ids.update(f.id for f in self.features if f.type == 'extrude_part'
+                           and f.parameters.extrude_id in feature_ids)
+        if any(f.type == 'extrude_part' and f.id in feature_ids and f.parameters.extrude_id not in feature_ids
+               for f in self.features):
+            raise ValueError('Delete the originating extrusion to remove its output body')
         removed = feature_ids | {e for _, e in entity_keys}
         for feature in self.features:
             if feature.id not in feature_ids and removed.intersection(feature.references):
@@ -766,7 +922,8 @@ class Document:
             return
         features = source[-1]
         try:
-            geometry = lambda rows: tuple(replace(f,sketch_visible=True,plane_visible=True,body_name=None,body_visible=True) for f in rows)
+            _validate_extrusion_outputs(features)
+            geometry = lambda rows: tuple(replace(f,sketch_visible=True,plane_visible=True,body_name=None,body_visible=True,body_spatial=None) for f in rows)
             if geometry(features) == geometry(self.features):
                 shape,sketch_shapes,statuses,solids = self.shape,self.sketch_shapes,self.statuses,self.solid_shapes
                 self._regenerated_features = features

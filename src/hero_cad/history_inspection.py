@@ -3,7 +3,7 @@ from collections import Counter
 from hero_cad.chamfers import edge_description
 
 
-TYPE_LABELS = {'box': 'Box', 'sketch': 'Sketch', 'extrude': 'Extrusion', 'boolean': 'Combine', 'chamfer': 'Chamfer', 'offset_plane': 'Construction Plane', 'revolve':'Revolve', 'shell':'Shell', 'split':'Split first part', 'split_part':'Split second part'}
+TYPE_LABELS = {'box': 'Box', 'sketch': 'Sketch', 'extrude': 'Extrusion', 'extrude_part':'Extrusion component', 'transform':'Move / Rotate', 'boolean': 'Combine', 'chamfer': 'Chamfer', 'offset_plane': 'Construction Plane', 'revolve':'Revolve', 'shell':'Shell', 'split':'Split first part', 'split_part':'Split second part'}
 
 
 def first_failure(document):
@@ -125,12 +125,18 @@ def feature_history_text(document, identifier):
     elif feature.type == 'extrude':
         lines.extend([f'Source sketch: {reference_label(p.sketch_id)}',
                       f'Operation: {"New Body" if p.operation == "new" else p.operation.title()}',
-                      f'Extent: {"Through All" if p.extent == "through_all" else "To Face" if p.extent == "to_face" else "Distance"}'])
+                      f'Extent: { {"through_all":"Through All", "to_face":"To Face", "symmetric":"Symmetric", "two_sides":"Two Sides"}.get(p.extent,"Distance")}'])
         if p.extent == 'to_face':
             lines.extend([f'Termination: {reference_label(p.termination.parent_id)} · {p.termination.surface}', f'Direction: {p.direction:+d} along sketch normal'])
         elif p.extent == 'through_all':
             lines.extend([f'Direction: {p.direction:+d} along sketch normal',
                           f'Stored distance: {number(p.distance)} mm (not the evaluated Through All depth)'])
+        elif p.extent == 'symmetric':
+            lines.extend([f'Total thickness: {number(p.distance)} mm',
+                          f'Each side: {number(p.distance/2)} mm'])
+        elif p.extent == 'two_sides':
+            lines.extend([f'Along normal (+): {number(p.distance)} mm',
+                          f'Opposite normal (−): {number(p.distance2)} mm'])
         else:
             lines.append(f'Signed distance: {number(p.distance)} mm')
         if p.target_id:
@@ -163,6 +169,13 @@ def feature_history_text(document, identifier):
         lines.extend([f'Split extent: {"Through body (both directions)" if p.through else number(p.distance)+" mm"}',f'Direction: {p.direction:+d} along sketch normal',f'Target: {reference_label(p.target_id)}','Material: both parts retained without intentional clearance'])
     elif feature.type == 'split_part':
         lines.append(f'Second retained part of {reference_label(p.split_id)}')
+    elif feature.type == 'extrude_part':
+        lines.append(f'Retained disconnected component of {reference_label(p.extrude_id)}')
+    elif feature.type == 'transform':
+        lines.extend([f'Source: {reference_label(p.target_id)}',
+                      f'Absolute defined origin: ({vector(p.pose.translation)}) mm',
+                      f'Unit quaternion (w, x, y, z): ({vector(p.pose.rotation)})',
+                      'Rigid pose: local body coordinates mapped into world millimetres'])
     elif feature.type == 'boolean':
         lines.extend([f'Operation: {p.operation.title()}', f'Target: {reference_label(p.target_id)}', 'Tools:'])
         lines.extend(reference_label(ref) for ref in p.tool_ids)

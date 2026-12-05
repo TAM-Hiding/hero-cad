@@ -26,16 +26,31 @@ class OperationPanel(QDockWidget):
         self.setObjectName('operationDialog')
         self.setStyleSheet(OPERATION_STYLE)
         self.active = False
+        self.source = None
+        self.profile_references = ()
         self.quick_mode = False
         self.chamfer_parameters = None
         self.candidate = None
         self.preview_surface = None
         self._base_display = None
         self._form_hint = None
+        self.transient = None
+        self._applying = False
+        from hero_cad.ui.direct_manipulation import AxisHandles
+        self.handles = AxisHandles(window.viewport, self.drag_distance, numeric=self.numeric_entry,
+                                   cancel=self.cancel, parent=self)
+        self.guide_mapper, self.guide_actor = window.viewport.add_actor((.2, .9, 1.))
+        self.guide_actor.PickableOff()
+        self.guide_actor.UseBoundsOff()
+        self.guide_actor.GetProperty().LightingOff()
+        self.guide_actor.GetProperty().SetLineWidth(2.)
+        self.guide_actor.VisibilityOff()
+        self._guide = None
+        self._original_distances = None
         self.preview_timer = QTimer(self)
         self.preview_timer.setSingleShot(True)
         self.preview_timer.setInterval(180)
-        self.preview_timer.timeout.connect(self.preview)
+        self.preview_timer.timeout.connect(self.automatic_preview)
         self.open_timer = QTimer(self)
         self.open_timer.setSingleShot(True)
         self.open_timer.timeout.connect(self.finish_opening)
@@ -56,7 +71,9 @@ class OperationPanel(QDockWidget):
         self.target.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.target.setMinimumContentsLength(16)
         self.extent, self.direction = QComboBox(), QComboBox()
-        self.extent.addItem('Specified distance','distance')
+        self.extent.addItem('One Side','distance')
+        self.extent.addItem('Symmetric · total thickness','symmetric')
+        self.extent.addItem('Two Sides','two_sides')
         self.extent.addItem('Through All (Cut)','through_all')
         self.extent.addItem('To Face','to_face')
         self.termination = QComboBox()
@@ -71,6 +88,14 @@ class OperationPanel(QDockWidget):
         self.distance.setRange(-100000,100000)
         self.distance.setSuffix(' mm')
         self.distance.setKeyboardTracking(False)
+        self.distance2 = DimensionSpinBox()
+        self.distance2.setDecimals(9)
+        self.distance2.setRange(0,100000)
+        self.distance2.setSuffix(' mm')
+        self.distance2.setKeyboardTracking(False)
+        self.distance2.setAccessibleName('Opposite-side extrusion distance')
+        self.distance2.valueChanged.connect(self.invalidate)
+        self.distance2.lineEdit().returnPressed.connect(self.apply_input)
         self.quick_distance = QLineEdit()
         self.quick_distance.setAccessibleName('Extrusion distance in millimeters')
         self.quick_distance.setToolTip('Signed millimeters: + follows the sketch normal; − reverses direction')
@@ -89,6 +114,7 @@ class OperationPanel(QDockWidget):
         form.addRow('Tool bodies',self.tools_label)
         form.addRow('Extent',self.extent)
         form.addRow('Signed distance',self.distance)
+        form.addRow('Opposite side (−)',self.distance2)
         form.addRow('Direction',self.direction)
         form.addRow('Termination face',self.termination)
         self.preview_button = QPushButton('Preview result')
@@ -124,6 +150,7 @@ class OperationPanel(QDockWidget):
 
     def open(self, *, source=None, bodies=(), feature=None, quick=False, profiles=()):
         self.cancel()
+        self._original_distances = None
         self.chamfer_parameters = None
         self.quick_distance.setAccessibleName('Extrusion distance in millimeters')
         self.quick_distance.setToolTip('Signed millimeters: + follows the sketch normal; − reverses direction')
@@ -173,10 +200,12 @@ class OperationPanel(QDockWidget):
             self.target.setCurrentIndex(self.target.findData(p.target_id))
             if source:
                 self.distance.setValue(p.distance)
+                self.distance2.setValue(getattr(p, 'distance2', 0.))
                 self.extent.setCurrentIndex(self.extent.findData(p.extent))
                 self.direction.setCurrentIndex(self.direction.findData(p.direction))
         else:
-            self.distance.setValue(10)
+            self.distance.setValue(0 if source else 10)
+            self.distance2.setValue(0)
             self.extent.setCurrentIndex(0)
             self.direction.setCurrentIndex(1)
             if source:
@@ -191,12 +220,19 @@ class OperationPanel(QDockWidget):
                     self.operation.setCurrentIndex(self.operation.findData('join'))
                     self.target.setCurrentIndex(self.target.findData(attachment.parent_id))
         self.quick_mode = bool(quick and source and not feature)
+        if feature is not None and source:
+            # The established editors show nine decimals, while native double
+            # parameters can contain more. Preserve untouched stored values.
+            self._original_distances = (
+                (feature.parameters.distance, self.distance.value()),
+                (getattr(feature.parameters, 'distance2', 0.), self.distance2.value()))
         with QSignalBlocker(self.quick_distance):
             self.quick_distance.setText(format(self.distance.value(),'.15g'))
         self.advanced.setChecked(False)
         self.active = True
         self.setWindowTitle('Extrude' if source else 'Combine')
         self.changed()
+        self.prepare_handles()
         self.present()
 
     def termination_index(self, reference):
@@ -204,6 +240,184 @@ class OperationPanel(QDockWidget):
         # references are immutable values rebuilt during evaluation.
         return next((i for i in range(self.termination.count())
                      if self.termination.itemData(i) == reference), -1)
+
+    def numeric_entry(self, text=''):
+        second = self.extent.currentData() == 'two_sides' and self.handles.active_index == 1
+        if second:
+            self.activateWindow()
+            self.distance2.setFocus(Qt.OtherFocusReason)
+            self.distance2.selectAll()
+        else:
+            self.focus_distance()
+        if text:
+            field = self.distance2.lineEdit() if second else self.quick_distance if self.quick_mode else self.distance.lineEdit()
+            field.setText(text)
+
+    def prepare_handles(self):
+        """Cache only selected boundary display paths; no solid/Boolean build."""
+        self._guide = None
+        if not self.source:
+            self.handles.hide()
+            return
+        try:
+            from hero_cad.profiles import resolve_region
+            from hero_cad.ui.display_geometry import edge_mesh
+            from OCP.BRepGProp import BRepGProp
+            from OCP.GProp import GProp_GProps
+            sketch = self.window.document.feature(self.source[0]).parameters
+            references = self.profile_references
+            if references:
+                faces = tuple(resolve_region(sketch, r.outer_id, r.hole_ids,
+                                             region_sources=r.region_sources).face for r in references)
+            else:
+                faces = (resolve_region(sketch, self.source[1], self.source[2]).face,)
+            shape = compound(faces)
+            properties = GProp_GProps()
+            BRepGProp.SurfaceProperties_s(shape, properties)
+            self._handle_origin = tuple(properties.CentreOfMass().Coord())
+            self._handle_normal = sketch.frame.normal
+            self._guide = edge_mesh(shape)
+            self.update_handles()
+        except ValueError:
+            self.handles.hide()
+
+    def update_handles(self):
+        if not self.active or not self.source or self._guide is None:
+            self.handles.hide()
+            self.guide_actor.VisibilityOff()
+            return
+        extent, value = self.extent.currentData(), self.distance.value()
+        normal = self._handle_normal
+        opposite = tuple(-v for v in normal)
+        if extent == 'distance':
+            axes, values, ends = (normal,), (value,), (0., value)
+        elif extent == 'symmetric':
+            axes, values, ends = (normal, opposite), (value/2, value/2), (-value/2, value/2)
+        elif extent == 'two_sides':
+            axes, values, ends = (normal, opposite), (value, self.distance2.value()), (-self.distance2.value(), value)
+        else:
+            self.handles.hide()
+            self.guide_actor.VisibilityOff()
+            return
+        self.handles.set_handles(self._handle_origin, axes, values)
+        from vtkmodules.vtkCommonCore import vtkPoints
+        from vtkmodules.vtkCommonDataModel import vtkPolyData, vtkCellArray
+        points, cells = vtkPoints(), vtkCellArray()
+        points.SetDataTypeToDouble()
+        base = self._guide
+        count = base.GetNumberOfPoints()
+        for offset in ends:
+            for i in range(count):
+                point = base.GetPoint(i)
+                points.InsertNextPoint(*(a+offset*n for a, n in zip(point, normal)))
+        for i in range(base.GetNumberOfCells()):
+            cell = base.GetCell(i)
+            for layer in (0, 1):
+                cells.InsertNextCell(cell.GetNumberOfPoints())
+                for j in range(cell.GetNumberOfPoints()):
+                    cells.InsertCellPoint(cell.GetPointId(j)+layer*count)
+            cells.InsertNextCell(2)
+            cells.InsertCellPoint(cell.GetPointId(0))
+            cells.InsertCellPoint(cell.GetPointId(0)+count)
+        mesh = vtkPolyData();mesh.SetPoints(points);mesh.SetLines(cells)
+        self.guide_mapper.SetInputData(mesh)
+        self.guide_actor.VisibilityOn()
+        self.window.viewport.update()
+
+    def drag_distance(self, index, value, phase):
+        if not self.active:
+            return
+        self.preview_timer.stop()
+        if phase == 'press':
+            self.clear_transient()
+            self.restore_display()
+            self.actor.VisibilityOff()
+            self.candidate = self.preview_surface = None
+        extent = self.extent.currentData()
+        value = max(-100000., min(100000., value))
+        if extent in ('symmetric', 'two_sides'):
+            value = max(0., value)
+        if extent == 'two_sides' and index == 1:
+            self.distance2.setValue(value)
+        else:
+            if extent == 'symmetric':
+                value = min(100000., 2*value)
+            self.distance.setValue(value)
+        self.preview_timer.stop()  # no kernel evaluation while the pointer moves
+        self.update_handles()
+        self.feedback_text('Wire guide · not an evaluated Boolean result. Release to evaluate; Tab enters an exact distance.')
+        self.window.viewport.GetRenderWindow().Render()
+        if phase == 'release':
+            self.preview_timer.start()
+
+    def clear_transient(self):
+        transient, self.transient = self.transient, None
+        if transient is not None:
+            transient.cancel(render=False)
+
+    def automatic_preview(self):
+        """Evaluate this extrusion only; Apply owns dependent regeneration."""
+        if not self.active:
+            return False
+        if self.chamfer_parameters is not None or not self.source:
+            return self.preview()
+        try:
+            feature = self.definition()
+            d = self.window.document
+            from hero_cad.ui.temporary_preview import TemporaryPreview, PreviewResult
+            from hero_cad.extrusion_geometry import evaluate_extrusion
+            def evaluate(parameters):
+                if parameters.target_id is not None and parameters.target_id not in d.active_body_ids:
+                    # An existing operation's own historical target is an
+                    # intentional input; other consumed bodies remain invalid.
+                    old = d.feature(self.edit_id) if self.edit_id else None
+                    if old is None or old.parameters.target_id != parameters.target_id:
+                        raise ValueError('Select a current target body.')
+                source = d.feature(parameters.sketch_id)
+                if not d.statuses[source.id].valid:
+                    raise ValueError('The source sketch is unresolved.')
+                outputs = evaluate_extrusion(source.parameters, parameters, d.solid_shapes,
+                                             lineages=d.face_lineages, identifier=self.feature_id)
+                affected = set()
+                if self.edit_id:
+                    dependents = {self.edit_id}
+                    for f in d.features:
+                        if dependents.intersection(f.references):
+                            dependents.add(f.id)
+                    affected.update(dependents.intersection(d.active_body_ids))
+                if parameters.target_id is not None:
+                    owner = d.body_identity(parameters.target_id)
+                    affected.update(i for i in d.active_body_ids if d.body_identity(i) == owner)
+                    visible = d.body_visible(parameters.target_id)
+                elif self.edit_id:
+                    owner = d.body_identity(self.edit_id)
+                    visible = d.body_visible(self.edit_id)
+                else:
+                    owner, visible = None, True
+                isolated = getattr(self.window, '_isolated_body_ids', None)
+                if isolated is not None:
+                    visible = owner in isolated
+                return PreviewResult(compound(o.shape for o in outputs), tuple(sorted(affected)), visible)
+            if self.transient is None or self.transient._closed:
+                self.transient = TemporaryPreview(self.window, evaluate, parent=self)
+                self.transient.stateChanged.connect(self.transient_state)
+            self.transient.request(feature.parameters)
+            return self.transient.evaluate_now()
+        except Exception as error:
+            self.feedback_text(str(error), role='error')
+            self.apply_button.setEnabled(False)
+            return False
+
+    def transient_state(self, state, message):
+        if not self.active:
+            return
+        if state == 'valid':
+            self.guide_actor.VisibilityOff()
+            self.feedback_text('Exact operation preview · dependent features regenerate on Apply.')
+            self.apply_button.setEnabled(True)
+        elif state == 'invalid':
+            self.feedback_text(message, role='error')
+            self.apply_button.setEnabled(False)
 
     def open_chamfer(self, parameters, *, feature=None):
         """Use the existing candidate-document preview actor and commit path."""
@@ -229,7 +443,7 @@ class OperationPanel(QDockWidget):
         return hint
 
     def present(self):
-        self.window.clear_operation_preview()
+        self.window.clear_operation_preview(exclude=self)
         presentation = getattr(self.window, 'presentation', None)
         if presentation is not None:
             presentation.push_context('preview', owner=self)
@@ -264,7 +478,7 @@ class OperationPanel(QDockWidget):
         op = self.operation.currentData()
         self.target.setEnabled(op != 'new')
         self.extent.setEnabled(bool(self.source))
-        self.distance.setEnabled(bool(self.source) and self.extent.currentData() == 'distance')
+        self.distance.setEnabled(bool(self.source) and self.extent.currentData() in ('distance','symmetric','two_sides'))
         self.direction.setEnabled(bool(self.source) and (self.extent.currentData() == 'to_face' or op == 'cut' and self.extent.currentData() == 'through_all'))
         self.termination.setEnabled(bool(self.source) and self.extent.currentData() == 'to_face')
         self.layout_controls()
@@ -294,6 +508,11 @@ class OperationPanel(QDockWidget):
             self.window.viewport.GetRenderWindow().Render()
             return
         self.layout_controls()
+        if self.transient is not None:
+            self.transient.timer.stop()
+            self.transient.result = None
+            self.transient.clear_display()
+            self.transient._state('unavailable', 'Edit values or drag a handle to update the preview.')
         had_preview = bool(self.actor.GetVisibility())
         self.preview_timer.stop()
         self.candidate = None
@@ -302,7 +521,7 @@ class OperationPanel(QDockWidget):
         self.tools_label.setText(f'Extruded sketch profiles: {len(self.profile_references) or 1}' if self.source else ', '.join(
             self.window.body_label(i) for i in self.bodies if i != self.target.currentData()))
         self.apply_button.setEnabled(False)
-        self.feedback_text('Preview updated values before Apply. Signed distance: + follows the sketch normal, − reverses it.')
+        self.feedback_text('Drag the axis arrow or enter a distance. Wire guide is not a Boolean result.' if self.source else 'Preview before applying.')
         self.distance.setEnabled(bool(self.source) and not (self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
         self.direction.setEnabled(bool(self.source) and (self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
         self.termination.setEnabled(bool(self.source) and self.extent.currentData() == 'to_face')
@@ -311,6 +530,18 @@ class OperationPanel(QDockWidget):
             self.restore_display()
             self.window.viewport.sketch.update(self.window.viewport.sketch.features)
             self.window.viewport.GetRenderWindow().Render()
+        self.update_handles()
+        if self.source and not self.edit_id and self.extent.currentData() in ('distance','symmetric','two_sides'):
+            try:
+                neutral = self.input_distance() == 0
+            except ValueError as error:
+                neutral = self.quick_distance.text().strip() in ('', '0', '0.0', '+0', '-0')
+                if not neutral:
+                    self.feedback_text(str(error), role='error')
+                    return
+            if neutral:
+                self.feedback_text('Neutral extrusion · drag an axis arrow, or type a nonzero distance. Rotate the view if the axis points toward the camera.')
+                return
         if self.quick_mode:
             try:
                 self.input_distance()
@@ -335,7 +566,7 @@ class OperationPanel(QDockWidget):
         self.form.setRowVisible(self.operation, not chamfer)
         self.form.labelForField(self.tools_label).setText('Target body' if chamfer else 'Tool bodies')
         if chamfer:
-            for field in (self.distance, self.advanced, self.extent, self.direction, self.target, self.termination):
+            for field in (self.distance, self.distance2, self.advanced, self.extent, self.direction, self.target, self.termination):
                 self.form.setRowVisible(field, False)
             self.form.setRowVisible(self.quick_distance, True)
             self.form.setRowVisible(self.tools_label, True)
@@ -351,10 +582,13 @@ class OperationPanel(QDockWidget):
         self.form.setRowVisible(self.distance,not quick)
         self.form.setRowVisible(self.tools_label,not quick)
         self.form.setRowVisible(self.advanced,quick)
-        self.form.setRowVisible(self.extent,advanced)
+        self.form.setRowVisible(self.extent,bool(self.source))
+        self.form.setRowVisible(self.distance2,bool(self.source) and self.extent.currentData() == 'two_sides')
+        self.form.labelForField(self.quick_distance).setText('Total thickness · mm' if self.extent.currentData() == 'symmetric' else 'Positive side · mm' if self.extent.currentData() == 'two_sides' else 'Distance · mm')
+        self.form.labelForField(self.distance).setText('Total thickness' if self.extent.currentData() == 'symmetric' else 'Positive side (+)' if self.extent.currentData() == 'two_sides' else 'Signed distance')
         self.form.setRowVisible(self.direction,advanced)
         self.form.setRowVisible(self.termination,advanced and self.extent.currentData() == 'to_face')
-        self.form.setRowVisible(self.target,not quick or self.operation.currentData() != 'new')
+        self.form.setRowVisible(self.target,advanced and self.operation.currentData() != 'new')
         self.preview_button.setVisible(advanced)
         self.feedback.setMaximumWidth(320 if quick else 16777215)
         self.feedback.setMaximumHeight(80 if quick else 16777215)
@@ -373,15 +607,28 @@ class OperationPanel(QDockWidget):
 
     def input_distance(self):
         if not self.quick_mode or (self.chamfer_parameters is None and (self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all')):
-            return self.distance.value()
+            value = self.stored_distance(0)
+            return value or (1. if self.source and self.extent.currentData() in ('to_face','through_all') else 0.)
         text = self.quick_distance.text().strip()
         if not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?',text):
             raise ValueError('Enter a signed distance in mm.')
         value = float(text)
         if self.chamfer_parameters is not None and (not isfinite(value) or not 1e-6 <= value <= 100000):
             raise ValueError('Chamfer distance must be positive, from 0.000001 to 100000 mm.')
+        if self.source and self.extent.currentData() in ('symmetric','two_sides') and value < 0:
+            raise ValueError('Symmetric thickness and two-sided distances must be positive magnitudes.')
         if not isfinite(value) or not 1e-6 <= abs(value) <= 100000:
             raise ValueError('Distance must be nonzero, from ±0.000001 to ±100000 mm.')
+        return value
+
+    def stored_distance(self, index):
+        """Keep the exact original when its displayed spin-box value is unchanged."""
+        field = self.distance if index == 0 else self.distance2
+        value = field.value()
+        if self._original_distances is not None:
+            original, shown = self._original_distances[index]
+            if value == shown:
+                return original
         return value
 
     def quick_text_changed(self, *_):
@@ -404,6 +651,8 @@ class OperationPanel(QDockWidget):
     def apply_input(self):
         self.preview_timer.stop()
         if not self.quick_mode:
+            if self.candidate is None and not self.preview():
+                return False
             return self.commit()
         try:
             self.input_distance()
@@ -439,9 +688,10 @@ class OperationPanel(QDockWidget):
             first = references[0]
             p = ExtrudeParameters(self.source[0], first.outer_id, first.hole_ids, self.input_distance(), op,
                                   None if op == 'new' else target,
-                                  self.extent.currentData() if op == 'cut' or self.extent.currentData() == 'to_face' else 'distance', self.direction.currentData(),
+                                  self.extent.currentData() if op == 'cut' or self.extent.currentData() in ('to_face','symmetric','two_sides') else 'distance', self.direction.currentData(),
                                   first.line_ids, references[1:], first.region_sources,
-                                  termination=self.termination.currentData() if self.extent.currentData() == 'to_face' else None)
+                                  termination=self.termination.currentData() if self.extent.currentData() == 'to_face' else None,
+                                  distance2=self.stored_distance(1) if self.extent.currentData() == 'two_sides' else 0.)
             refs = p.dependencies
             return self.feature_definition('extrude',p,refs)
         tools = tuple(i for i in self.bodies if i != target)
@@ -449,6 +699,8 @@ class OperationPanel(QDockWidget):
         return self.feature_definition('boolean',p,(target,*tools))
 
     def preview(self):
+        self.clear_transient()
+        self.guide_actor.VisibilityOff()
         self.window.clear_body_highlight()
         self.preview_timer.stop()
         if not self.active:
@@ -462,6 +714,8 @@ class OperationPanel(QDockWidget):
             features = tuple(feature if f.id == self.edit_id else f for f in d.features)
             if not self.edit_id:
                 features += (feature,)
+            if feature.type == 'extrude':
+                features = d.plan_extrusion(feature, features=features)
             if (feature.type == 'extrude' and not self.edit_id
                     and self.window.auto_hide_sketches.isChecked()):
                 features = tuple(replace(f, sketch_visible=False) if f.id == feature.parameters.sketch_id else f for f in features)
@@ -504,6 +758,7 @@ class OperationPanel(QDockWidget):
             return False
         feature = self.definition()
         try:
+            self._applying = True
             prepared = self.window.prepare_document_display(self.candidate, fit=True, preview_surface=self.preview_surface, finish_sketch=True)
             self.window.publish_document_display(self.candidate, prepared)
         except Exception as error:
@@ -516,6 +771,10 @@ class OperationPanel(QDockWidget):
             self.restore_display()
             self.feedback_text(str(error), role='error')
             return False
+        finally:
+            self._applying = False
+        self.handles.hide()
+        self.guide_actor.VisibilityOff()
         self.preview_timer.stop()
         self.active = False
         presentation = getattr(self.window, 'presentation', None)
@@ -558,6 +817,10 @@ class OperationPanel(QDockWidget):
             w.display_solids()
 
     def cancel(self, *_, restore=True):
+        self.clear_transient()
+        self.handles.hide()
+        self.guide_actor.VisibilityOff()
+        self._guide = None
         self.window.clear_body_highlight()
         self.open_timer.stop()
         self.preview_timer.stop()

@@ -143,7 +143,7 @@ def reference_key(reference):
 def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame=None, previous_source_frame=None,
                        lineages=None, source_faces=None, bodies=None):
     housing = definitions.get(reference.parent_id)
-    housing = housing is not None and housing.type in ('revolve','shell','split','split_part')
+    housing = housing is not None and housing.type in ('revolve','shell','split','split_part','extrude_part','transform')
     if reference.snapshot is not None:
         resolution = resolve_snapshot(reference, bodies or {}, lineages or {})
         if resolution.state != ResolutionState.RESOLVED:
@@ -157,21 +157,29 @@ def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame
             raise AttachmentError(resolution.reason, resolution.state)
         return resolution
     parent = definitions.get(reference.parent_id)
-    if parent is None or parent.type not in ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part'):
+    if parent is None or parent.type not in ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part', 'extrude_part', 'transform'):
         raise AttachmentError('Attachment parent must be a solid feature')
     key = reference.face if parent.type == 'box' else reference_key(reference)
     face = face_maps.get(parent.id, {}).get(key)
     if face is None:
         raise AttachmentError(f'Unresolved face {reference.face} / {reference.boundary_id or ""} / {reference.segment or ""} on {parent.id}')
+    if parent.type == 'transform':
+        # OCCT transports the source surface parameter axes through a rigid
+        # transform. Retain them instead of reconstructing upright from world Z;
+        # otherwise a downstream sketch would roll when its body rotates.
+        up = BRepAdaptor_Surface(face).Plane().YAxis().Direction().Coord()
+        return FaceResolution(ResolutionState.RESOLVED, face,
+                              frame=planar_frame(face,up=up,surface_handedness=True))
     if reference.face == 'evaluated' or (parent.type == 'chamfer' and reference.face == 'bevel'):
         # OCCT's source plane provides a deterministic model-space anchor.
         # No pick point, camera state, or nearest-face fallback is used.
         return FaceResolution(ResolutionState.RESOLVED, face, frame=planar_frame(face,surface_handedness=housing))
     if parent.type == 'box':
         return FaceResolution(ResolutionState.RESOLVED, face, frame=planar_frame(face))
-    source = definitions[parent.parameters.sketch_id].parameters
+    operation = definitions[parent.parameters.extrude_id] if parent.type == 'extrude_part' else parent
+    source = definitions[operation.parameters.sketch_id].parameters
     if reference.face in ('start', 'end'):
-        offset = 0 if reference.face == 'start' else parent.parameters.distance
+        offset = operation.parameters.distance_span[reference.face == 'end']
         anchor = tuple(source.frame.origin[i]+offset*source.frame.normal[i] for i in range(3))
         # Source U stays fixed; V reverses only when outward normal reverses.
         raw = planar_frame(face)
@@ -187,7 +195,9 @@ def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame
         return FaceResolution(ResolutionState.RESOLVED, face, frame=frame)
     entity = next(e for e in source.entities if e.id == reference.boundary_id)
     a, _ = segments(entity)[reference.segment]
-    frame = planar_frame(face, anchor=source.frame.to_world(a), up=source.frame.normal)
+    start = operation.parameters.distance_span[0]
+    anchor = tuple(value+start*normal for value,normal in zip(source.frame.to_world(a),source.frame.normal))
+    frame = planar_frame(face, anchor=anchor, up=source.frame.normal)
     return FaceResolution(ResolutionState.RESOLVED, face, frame=frame)
 
 
@@ -264,10 +274,11 @@ def source_frame(token, source_faces, definitions):
                  else FaceReference(identifier, *key))
     frame = resolve_attachment(reference, source_faces, definitions)
     parent = definitions[identifier]
-    if parent.type == 'extrude' and reference.face in ('start', 'end'):
+    if parent.type in ('extrude','extrude_part') and reference.face in ('start', 'end'):
         # Cap coordinates follow the source plane, independent of sweep sign.
         # sense in FaceSupport retains the sketch's initial normal direction.
-        source = definitions[parent.parameters.sketch_id].parameters.frame
+        operation = definitions[parent.parameters.extrude_id] if parent.type == 'extrude_part' else parent
+        source = definitions[operation.parameters.sketch_id].parameters.frame
         return PlaneFrame('FACE', frame.origin, source.u, source.v)
     return frame
 
@@ -304,8 +315,17 @@ def supported_reference(reference, face, lineages, source_faces, definitions, *,
     rows = lineages.get(reference.parent_id, ())
     tokens = next((tokens for candidate,tokens in rows if candidate.IsSame(face)), frozenset())
     parent = definitions[reference.parent_id]
-    actual = planar_frame(face,surface_handedness=parent.type in ('revolve','shell','split','split_part'))
-    for token in sorted(tokens):
+    actual = planar_frame(face,surface_handedness=parent.type in ('revolve','shell','split','split_part','extrude_part','transform'))
+    def historical_root(token):
+        try:
+            return decode_face_origin(token)[0] != reference.parent_id
+        except ValueError:
+            return True
+    # A current construction root follows its feature's frame. In particular,
+    # a rigid movement parallel to an old face's infinite plane must not choose
+    # that unchanged historical ancestor merely because it remains coplanar.
+    # Existing serialized support.root values retain their original semantics.
+    for token in sorted(tokens,key=lambda token:(historical_root(token),token)):
         try:
             root = source_frame(token, source_faces, definitions)
         except (ValueError, StopIteration, KeyError):
@@ -369,6 +389,8 @@ def new_current_reference(owner, face, definitions, lineages, source_faces, bodi
     witness = interior_point(face, point)
     reference = FaceReference(owner,'evaluated',segment=face_digest(face))
     supported = supported_reference(reference,face,lineages,source_faces,definitions,point=witness)
+    if definitions[owner].type == 'transform' and supported.support is None:
+        raise AttachmentError('This moved face has no stable construction root; select a supported semantic face')
     if supported.support is not None:
         result = resolve_supported_face(supported,{},definitions,lineages,source_faces)
     else:

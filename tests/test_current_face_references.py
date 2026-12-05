@@ -97,8 +97,14 @@ def test_concentric_prism_walls_get_distinct_radius_based_roots():
 
 def untagged(monkeypatch,with_slot=False):
     import hero_cad.document as module
+    import hero_cad.extrusion_geometry as extrusion
     real=module.primitive_lineage
-    monkeypatch.setattr(module,'primitive_lineage',lambda identifier,mapping:tuple((f,frozenset()) for f in mapping.values()))
+    real_extrusion=extrusion.primitive_lineage
+    untagged_lineage=lambda identifier,mapping:tuple((f,frozenset()) for f in mapping.values())
+    monkeypatch.setattr(module,'primitive_lineage',untagged_lineage)
+    # Extrusion now shares its evaluator with the interactive preview. Strip
+    # that evaluator's history too so this remains genuinely untagged geometry.
+    monkeypatch.setattr(extrusion,'primitive_lineage',untagged_lineage)
     d,source,outer,inner,seed=cylinder()
     cutter=d.add_sketch('XY');c=Circle(0,0,2);d.add_entity(cutter,c)
     body=d.add_extrusion(cutter,c.id,distance=10,operation='cut',target_id=seed)
@@ -107,6 +113,7 @@ def untagged(monkeypatch,with_slot=False):
         d.add_entity(slot_sketch,slot)
         body=d.add_extrusion(slot_sketch,slot.id,distance=10,operation='cut',target_id=body)
     monkeypatch.setattr(module,'primitive_lineage',real)
+    monkeypatch.setattr(extrusion,'primitive_lineage',real_extrusion)
     return d,source,cutter,c,body
 
 

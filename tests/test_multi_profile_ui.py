@@ -123,17 +123,18 @@ def test_six_profile_preview_cancel_apply_reuse_edit_and_history(qtbot, tmp_path
     assert v.profiles.selection[1].outer_id == circles[0].id
 
 
-@pytest.mark.parametrize('stage', ['invalid_new', 'invalid_cut', 'display'])
+@pytest.mark.parametrize('stage', ['invalid_new_distance', 'invalid_cut', 'display'])
 def test_failed_multi_preview_or_apply_preserves_native_display_history_and_selection(qtbot, monkeypatch, stage):
     w, sid, circles, frame = selected_window(qtbot)
     v, d = w.viewport, w.document
     before, native, mesh, history = d.features, d.shape, v.mapper.GetInput(), tuple(d._undo)
     selected = v.profiles.selections
     p = open_cut(w)
-    if stage == 'invalid_new':
+    if stage == 'invalid_new_distance':
         p.operation.setCurrentIndex(p.operation.findData('new'))
+        p.quick_distance.setText('0')
         assert not p.preview()
-        assert 'Cut or Join' in p.feedback.text()
+        assert 'nonzero' in p.feedback.text()
     elif stage == 'invalid_cut':
         p.quick_distance.setText('-3')
         assert not p.preview()

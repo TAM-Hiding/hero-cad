@@ -94,7 +94,7 @@ def test_four_joined_bosses_and_region_scoped_cap_attachments(tmp_path, distance
     assert loaded.features == d.features and all(s.valid for s in loaded.statuses.values())
 
 
-@pytest.mark.parametrize('operation', ['new', 'intersect', 'join', 'cut'])
+@pytest.mark.parametrize('operation', ['intersect', 'join', 'cut'])
 def test_invalid_multi_operation_is_atomic(operation):
     d, sid, target, _ = setup((Circle(6, 7, 2), Circle(60, 7, 2)))
     before, shape, history = d.features, d.shape, list(d._undo)

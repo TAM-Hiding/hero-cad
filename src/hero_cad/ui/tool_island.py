@@ -258,7 +258,17 @@ class ToolIsland(QFrame):
     def _sync_buttons(self):
         """Discover new shared actions without maintaining another tool list."""
         for identifier, command in self.registry.commands.items():
-            if not command.contexts or identifier in self.buttons:
+            if not command.contexts:
+                continue
+            # Some commands are installed after the island is constructed.
+            # Include them in the editable order as soon as they are discovered,
+            # so a subsequent hide-all also covers those now-known commands.
+            # Existing order/hidden choices and the stored layout stay intact.
+            for scope, config in self.custom_layout['contexts'].items():
+                if (scope in command.contexts or scope == 'model' and 'face' in command.contexts):
+                    if identifier not in config['order'] and len(config['order']) < 256:
+                        config['order'].append(identifier)
+            if identifier in self.buttons:
                 continue
             button = QToolButton(self.contents)
             button.setDefaultAction(command.action)
