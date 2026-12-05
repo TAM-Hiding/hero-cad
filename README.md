@@ -29,6 +29,17 @@ there is no hidden propagation. See [CHAMFERS.md](docs/CHAMFERS.md) for scope.
 
 Mouse-driven Center Arc, Three-Point Arc and Center Rectangle now complement numerical construction. Revolve has an exact live preview and signed angle slider. Look at Sketch recovers the active plane; configurable context X-Ray, High Vis and Custom HERO Tools layouts keep presentation under operator control. Exterior sphere/cylinder To Face is supported for clearly separated, fully covered sources. See [workflow, limits, installation and acceptance checklist](docs/INTERACTIVE_MODELING.md).
 
+### Direct mechanical manipulation
+
+Extrude starts at neutral zero with axial drag handles, precise entry and
+operation-only previews. One Side, Symmetric total thickness and independent
+Two Sides complement existing To Face. Disconnected selected regions can produce
+independent named bodies in one transaction. Move / Rotate supplies exact
+world/local body positioning, recovery controls and native Saved Positions.
+Settings → Keyboard Shortcuts configures established actions; inactive dropdowns
+and numeric fields are protected from accidental wheel changes. See the
+[workflow, numerical conventions, limits and acceptance checklist](docs/DIRECT_MANIPULATION.md).
+
 ### Sketch workflow
 
 1. Expand **Origin**, select **XY**, **XZ** or **YZ Plane**, then choose **New Sketch**.
@@ -107,7 +118,8 @@ their exact outer boundary, hole set, and line membership.
 Coincident segments can share a boundary when OCCT can trace their sources.
 Invalid or ambiguous cells are refused. Evaluation limits are 256 ordinary
 entities, 8,192 potentially intersecting edge pairs, 4,096 split edges, and
-1,024 bounded cells. Extrusions still require a valid connected result. The
+1,024 bounded cells. New Body retains independent disconnected outputs; modifying
+operations still require a valid connected target result. The
 arrangement leaves source entities editable and unchanged.
 
 Extrusions support **New Body, Join, Cut and Intersect**. The **Bodies** group lists named current bodies; **Model History** retains feature history. Rename, show/hide and temporarily isolate selected bodies from **Model** or the browser context menu. Names survive modifying features and native reopen. New documents contain no seed box. Existing legacy boxes are preserved; **Settings → Show base box** retains its legacy display behavior. Explicit body visibility takes precedence when set. The status bar reports the volume of displayed bodies, explicitly a sum when several are shown.
@@ -210,7 +222,7 @@ or Cancel. Canceled dialogs and failed loads retain the active document.
 Undo history is session-only. Native `.hcad` files contain versioned JSON in
 millimetres with the format identifier `hero-cad`. They store the ordered
 feature history, sketch entities, parameters and references. Schema versions
-1–17 remain readable under the native identity. The writer selects the schema
+1–20 remain readable under the native identity. The writer selects the schema
 version required by the document's features. Numeric parameters round-trip
 at their stored precision. Former `.starcad` files and the `star-cad` format
 identifier are unsupported.

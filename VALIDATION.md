@@ -2905,3 +2905,90 @@ the final commit records documentation only. The interrupted local Debian full
 run is not represented as passing. Actual operator/NVIDIA workstation testing
 remains pending. PR #54 stays draft, stacked on PR #53, with preceding PRs
 unchanged and unmerged.
+
+## Direct manipulation and mechanical consolidation — December 4, 2026
+
+Baseline is PR #54 head `32b8412cceafc2720655dacf0ff39bb68e2947d8`, verified by
+successful Actions run 307 on Ubuntu 22.04 and 24.04. Prior source contained
+1,437 passing cases. Main remains at `b053d529c8cd32d07c5d37d060372b8bb0d85741`;
+PRs #51–#54 are still draft/unmerged. A separate feature/direct-manipulation
+branch extends the verified stack; no preceding branch was modified.
+
+Focused commands use CPython 3.12.16 and the unchanged locked dependencies.
+Kernel checks use `.venv/bin/python -m pytest`; widget checks additionally use
+Linux xcb/Xvfb 1600×1100×24, software GL and LP_NUM_THREADS=2. The environment's
+standard Debian Xvfb executable was unpacked locally; no product dependency was
+added. Required test_document.py passed all 23 cases. The complete suite is
+consolidated in the Ubuntu CI matrix rather than repeated after every feature.
+
+Focused groups overlap and must not be added into a unique total:
+- Core/housing/inside-exterior To Face/native: 143 passed; attachment/Boolean/
+  export boundaries: 106 passed, two upstream warnings.
+- New rigid/body-position/bilateral attachment group: 66 passed. The corrected
+  legacy current-face snapshot file passed all 15 cases.
+- The initial broad legacy attachment group had 181 passes and six fixture
+  failures. Its untagged-geometry helper patched only document.primitive_lineage;
+  the extracted evaluator now has its own import. The helper now strips both
+  hooks, retaining all strict snapshot/reference assertions. This was a fixture
+  correction, not permission to attach to missing or ambiguous ancestry.
+- Input/wheel/shortcuts and existing keyboard compatibility: 29 passed in
+  10.49 s under actual Qt/VTK, not merely mocked commands.
+- Direct extrusion: ten original actual-widget cases passed, then the additional
+  untouched-bilateral-precision regression passed in 3.19 s. Existing extrusion
+  UI: seven passed. A 69-case legacy quick/default/atomic/appearance run had
+  68 passes and one stale-transient-state failure; invalidation was corrected
+  and that exact case passed in 3.03 s. The old default-10 and automatic-candidate
+  expectations now explicitly exercise neutral zero and deliberate distances.
+- Move UI: 18 cases passed with two upstream warnings in 21.81 s; three targeted
+  Add/metadata/error cases passed after correcting sequential default names.
+- Integrated native/export/Properties/visibility/isolation: five passed, one
+  upstream warning, 6.91 s. The nonblank rendering check uses spatial pixel
+  variation; exact geometry and exported solids are validated independently.
+
+One independent integrated review and one targeted follow-up were completed.
+The review independently passed 31 widget cases but reproduced two defects:
+P1 cached evaluation could accept incomplete/duplicate extrusion-output rows
+that could not reopen; P2 edited, previously rotated bodies transported the
+centroid pivot by translation only. Structural output validation now precedes
+cache, metadata/leaf fast paths and history restoration. Seven malformed-output
+cases verify atomic rejection and retained native round trips. The centroid uses
+the complete relative rigid transform; tests check exact Apply, native reopen
+and Undo/Redo. Final correction-focused core group: 78 passed, two warnings.
+The single independent follow-up passed 11 targeted cases with no warnings in
+6.35 s, including both original reproductions, Escape cleanup and sequential
+Add. No remaining findings were reported; no extra independent review is claimed.
+
+Consolidation also preserved untouched distance and distance2 precision beyond
+nine displayed decimals, froze initial frames before metadata reuse, validated
+saved-entry UUIDs on fast paths, added new solid types to manufacturing preflight
+and refused unsafe transformed-face ancestry. Exact AABB separation avoids
+pairwise Boolean work for clearly disconnected New Body profiles; a 20-profile
+case verifies 20 identities, one Undo step and zero Fuse/Common pair calls.
+
+The committed mechanical fixture contains a symmetric 70×50×4 mm plate, two
+annular supports (radii 7/3, X=±20, +10/−4 mm from Z=10) created by one extrusion,
+and a 16×8×10 mm carriage. Four named solids, four saved poses, analytical volumes,
+native reopen and validated STEP/individual Fine STL are included. Twenty-four
+recalls plus Undo/Redo measured return-bounds drift of 1.4210854715202004e−14 mm.
+This is software acceptance geometry, not a validated mechanical assembly.
+
+Three matched-structure samples compare the frozen baseline against the corrected
+implementation on a separate 47-sketch/three-simple-body document. Synchronous
+medians in ms: activation 15.73→53.00; explicit exact preview 94.60→157.75;
+commit 82.19→119.71; Undo 99.76→119.76; Redo 146.96→138.43. The fixed 260 ms initial
+idle interval is recorded separately: baseline created an unsolicited 10 mm Join
+candidate in all three samples, with extrusion/Boolean/regeneration phases;
+neutral activation created none and ran no such phases. Removing initial work
+does not reduce the cost of the requested final Boolean. Setup, explicit preview
+and commit regressed in these shared software-GL samples; no general speedup is
+claimed. Raw phases, after-only Move/recall/isolation timings and shared-host
+limitations are in artifacts/direct-manipulation/performance.
+
+Actual native desktop automation is unavailable. Real Qt/VTK pointer/key events,
+nonblank rendering and exact geometry were tested under Xvfb; physical workstation/
+NVIDIA acceptance remains pending. Two diagnostic startups hit occupied Xvfb
+displays before QApplication; fresh displays passed. Provisional startup-shim
+diagnostics are excluded from final verification. Group movement, duplication,
+custom reference pivots, rotation rings and shortcut import/export are deferred.
+Curved bayonet chamfer and partial-sphere shell limitations remain in the backlog.
+Complete corrected Ubuntu results follow after the consolidated matrix finishes.

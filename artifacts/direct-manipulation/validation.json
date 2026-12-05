@@ -1,0 +1,169 @@
+{
+  "purpose": "Illustrative software acceptance model, not a validated mechanical assembly.",
+  "dimensions_mm": {
+    "base": [
+      70,
+      50,
+      4
+    ],
+    "support_radii": [
+      7,
+      3
+    ],
+    "support_x": [
+      -20,
+      20
+    ],
+    "support_plane_z": 10,
+    "support_positive_depth": 10,
+    "support_negative_depth": 4,
+    "carriage": [
+      16,
+      8,
+      10
+    ],
+    "carriage_plane_z": 4
+  },
+  "conventions": {
+    "symmetric": "Stored distance is total thickness; equal half amounts.",
+    "two_sides": "distance is +normal amount; distance2 is -normal amount.",
+    "saved_poses": "Absolute world translation and unit quaternion w,x,y,z; no assembly constraints."
+  },
+  "body_count": 4,
+  "bodies": [
+    {
+      "id": "1194899e-f8cb-4726-aacf-d1a631458fda",
+      "owner": "1194899e-f8cb-4726-aacf-d1a631458fda",
+      "name": "Base Plate",
+      "volume_mm3": 13999.999999999996,
+      "bounds_mm": [
+        -35.0,
+        35.0,
+        -25.0,
+        25.0,
+        -2.0,
+        2.0
+      ]
+    },
+    {
+      "id": "c77838a9-b600-486e-b05c-b98b119596e9",
+      "owner": "c77838a9-b600-486e-b05c-b98b119596e9",
+      "name": "Left Bearing Support",
+      "volume_mm3": 1759.2918860102845,
+      "bounds_mm": [
+        -27.0,
+        -13.0,
+        -7.0,
+        7.0,
+        6.0,
+        20.0
+      ]
+    },
+    {
+      "id": "bdfda414-855d-471c-81ed-ed8033488c15",
+      "owner": "bdfda414-855d-471c-81ed-ed8033488c15",
+      "name": "Right Bearing Support",
+      "volume_mm3": 1759.2918860102845,
+      "bounds_mm": [
+        13.0,
+        27.0,
+        -7.0,
+        7.0,
+        6.0,
+        20.0
+      ]
+    },
+    {
+      "id": "90496634-8589-469b-bea8-9f71760cb08e",
+      "owner": "6bb584a0-5ebe-4b03-b285-1f218cba7488",
+      "name": "Sliding Carriage",
+      "volume_mm3": 1280.0000000000002,
+      "bounds_mm": [
+        -7.999999999999998,
+        8.000000000000004,
+        -4.000000000000002,
+        4.000000000000002,
+        4.0,
+        14.0
+      ]
+    }
+  ],
+  "saved_positions": [
+    {
+      "id": "d8644b22-cb8a-4684-a2e4-e99a420f4f72",
+      "name": "Installed",
+      "translation": [
+        0,
+        0,
+        4
+      ],
+      "quaternion": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "b8da3c0b-7461-4aca-8965-019718945115",
+      "name": "Disengaged",
+      "translation": [
+        0.0,
+        12.0,
+        4.0
+      ],
+      "quaternion": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "5dba9398-74b5-4955-8cc8-f433f836c904",
+      "name": "Maximum travel",
+      "translation": [
+        0.0,
+        24.0,
+        4.0
+      ],
+      "quaternion": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "4a315406-51e1-4e5b-a98e-e6835a7af1b4",
+      "name": "Service position",
+      "translation": [
+        0.0,
+        0.0,
+        34.0
+      ],
+      "quaternion": [
+        0.9659258262890683,
+        0.0,
+        0.0,
+        0.25881904510252074
+      ]
+    }
+  ],
+  "checks": {
+    "native_reopen": true,
+    "kernel_valid": true,
+    "analytic_volumes": true,
+    "repeated_recalls": 24,
+    "undo_redo": true,
+    "drift_mm": 1.4210854715202004e-14,
+    "validated_step": true,
+    "validated_individual_stl": true
+  },
+  "exports": [
+    "Base Plate.stl",
+    "Left Bearing Support.stl",
+    "Right Bearing Support.stl",
+    "Sliding Carriage.stl"
+  ]
+}
