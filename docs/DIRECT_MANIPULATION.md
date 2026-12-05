@@ -177,6 +177,38 @@ removing initial evaluation reduces final Boolean cost. Shared software-renderin
 measurements are not the operator's NVIDIA workstation timings. Final counts,
 review findings, corrections and measurement summaries are in VALIDATION.md.
 
+Three-sample synchronous medians under shared software GL:
+
+| Operation | Frozen baseline, ms | Measured implementation, ms |
+| --- | ---: | ---: |
+| Extrude activation | 15.73 | 53.00 |
+| Explicit exact preview | 94.60 | 157.75 |
+| Commit | 82.19 | 119.71 |
+| Undo | 99.76 | 119.76 |
+| Redo | 146.96 | 138.43 |
+
+In all three initial idle samples, baseline automatically built a 10 mm Join;
+the new neutral state created no candidate and ran no kernel/regeneration phase.
+The fixed idle wait is not activation latency. After-only translation/rotation
+matrix previews measured about 32/37 ms, and saved recall 139 ms. Setup, explicit
+preview and commit costs increased in these samples. This does not reproduce the
+operator's complex-housing latency or establish a general speedup. Candidate
+445ca124 was measured; later island label/configuration corrections were not
+remeasured. Raw phases and environmental limits remain authoritative.
+
+## Verification
+
+Corrected candidate `8893c24eba805a134260039b629f9286cc66bb2b` passed
+[Actions run 312](https://github.com/TAM-Hiding/hero-cad/actions/runs/47495769242):
+**1,599 tests on both Ubuntu 22.04 and 24.04**, with no failures and 256
+Qt/VTK/NumPy deprecation warnings per job. Both locked installations and dependency
+checks passed. One independent integrated review and one targeted follow-up are
+complete; both reproduced defects were corrected. Subsequent CI island-layout
+and obsolete-expectation corrections received focused native-widget/pixel tests.
+See [VALIDATION.md](../VALIDATION.md) for passing groups, initial failures,
+corrections and environment limitations. Final source and artifacts remain
+unchanged after that verified candidate; physical workstation acceptance is pending.
+
 ## Update and operator acceptance
 
 Save work and close HERO before updating a clean checkout:

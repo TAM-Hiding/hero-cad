@@ -3034,3 +3034,27 @@ No tests were restarted merely because status/log retrieval was unavailable.
 Performance records identify measured candidate 445ca124. Later island label/
 configuration corrections were not remeasured; geometry/pose/export algorithms
 are unchanged. Timing regressions and shared-host limitations remain explicit.
+
+### Final corrected Ubuntu matrix
+
+[Actions run 312](https://github.com/TAM-Hiding/hero-cad/actions/runs/47495769242)
+verified candidate `8893c24eba805a134260039b629f9286cc66bb2b`:
+
+| Environment | Complete suite | Duration |
+| --- | --- | --- |
+| Ubuntu 22.04 | 1,599 passed, 256 warnings | 873.70 s |
+| Ubuntu 24.04 | 1,599 passed, 256 warnings | 1,174.33 s |
+
+Both locked clean editable installations and `pip check` passed. No failed or
+skipped cases remain in either corrected job. This is a net increase of 162
+cases over the verified 1,437-case baseline; overlapping focused groups are not
+summed. Test warnings are the existing Qt active-window and upstream VTK/NumPy
+shape-assignment deprecations. Checkout separately emits Node/action-runtime
+deprecation notices. Local compilation, scoped source/documentation whitespace
+and dependency-compatibility checks passed. Generated STEP retains OCCT formatting.
+
+The final commit records documentation only; source, tests and acceptance
+artifacts are unchanged after the verified candidate. No redundant full local
+rerun or additional independent review was performed. Physical operator/NVIDIA
+testing remains pending. PR #55 remains draft, stacked on PR #54; preceding
+branches and main were not changed or merged.
