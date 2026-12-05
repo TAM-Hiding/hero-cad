@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 from math import isfinite
 from hero_cad.sketch import FaceReference, PlaneFrame, PLANES, SketchParameters, new_id, valid_id
+from hero_cad.transforms import BodySpatial, TransformParameters
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,21 @@ class SplitPartParameters:
 
 
 @dataclass(frozen=True)
+class ExtrudePartParameters:
+    """One persistent connected output, identified by contributing profiles."""
+    extrude_id: str
+    profile_ids: tuple
+
+    def __post_init__(self):
+        valid_id(self.extrude_id)
+        if (not isinstance(self.profile_ids, tuple) or not 1 <= len(self.profile_ids) <= 256
+                or tuple(sorted(set(self.profile_ids))) != self.profile_ids):
+            raise ValueError('Extrusion output requires unique sorted profile identities')
+        for identifier in self.profile_ids:
+            valid_id(identifier)
+
+
+@dataclass(frozen=True)
 class ExtrudeParameters:
     sketch_id: str
     outer_id: str
@@ -158,6 +174,8 @@ class ExtrudeParameters:
     additional_profiles: tuple = ()
     region_sources: tuple = ()
     termination: SurfaceReference | None = None
+    distance2: float = 0.0  # Opposite-normal amount for Two Sides.
+    component_profiles: tuple = ()  # Explicit primary output identity; absent in legacy files.
 
     @property
     def dependencies(self):
@@ -188,7 +206,7 @@ class ExtrudeParameters:
                 raise ValueError('New Body must not reference a target')
         else:
             valid_id(self.target_id)
-        if self.extent not in ('distance', 'through_all', 'to_face') or (self.extent == 'through_all' and self.operation != 'cut'):
+        if self.extent not in ('distance', 'through_all', 'to_face', 'symmetric', 'two_sides') or (self.extent == 'through_all' and self.operation != 'cut'):
             raise ValueError('Through All is supported only for Cut')
         if (self.extent == 'to_face') != (type(self.termination) is SurfaceReference):
             raise ValueError('To Face requires exactly one supported termination reference')
@@ -196,7 +214,7 @@ class ExtrudeParameters:
             raise ValueError('Invalid termination reference')
         if type(self.direction) is not int or self.direction not in (-1, 1):
             raise ValueError('Direction must be +1 or -1')
-        if self.extent == 'distance':
+        if self.extent in ('distance', 'symmetric', 'two_sides'):
             # Signed distance already encodes direction; keep the legacy form canonical.
             object.__setattr__(self, 'direction', 1)
         valid_id(self.sketch_id)
@@ -213,8 +231,30 @@ class ExtrudeParameters:
             valid_id(identifier)
         if len(set(self.hole_ids)) != len(self.hole_ids) or self.outer_id in self.hole_ids:
             raise ValueError('Profile boundaries must be distinct')
-        if type(self.distance) not in (int, float) or not isfinite(self.distance) or not 1e-6 <= abs(self.distance) <= 100000:
-            raise ValueError('Extrusion distance must be finite and nonzero, from ±0.000001 to ±100000 mm')
+        if (type(self.distance2) not in (int, float) or not isfinite(self.distance2)
+                or not 0 <= self.distance2 <= 100000
+                or self.extent != 'two_sides' and self.distance2 != 0):
+            raise ValueError('Opposite distance belongs to Two Sides and must be within 0–100000 mm')
+        if type(self.distance) not in (int, float) or not isfinite(self.distance) or abs(self.distance) > 100000:
+            raise ValueError('Extrusion distance must be finite and within ±100000 mm')
+        if self.extent == 'two_sides':
+            if self.distance < 0 or self.distance+self.distance2 < 1e-6:
+                raise ValueError('Two Sides uses nonnegative distances with positive total thickness')
+        elif abs(self.distance) < 1e-6 or self.extent == 'symmetric' and self.distance < 0:
+            raise ValueError('Extrusion distance must be nonzero; symmetric thickness must be positive')
+        if (not isinstance(self.component_profiles, tuple)
+                or tuple(sorted(set(self.component_profiles))) != self.component_profiles
+                or not set(self.component_profiles) <= {p.outer_id for p in self.profiles}
+                or self.component_profiles and self.operation != 'new'):
+            raise ValueError('Invalid persistent extrusion output identity')
+
+    @property
+    def distance_span(self):
+        if self.extent == 'symmetric':
+            return (-self.distance/2, self.distance/2)
+        if self.extent == 'two_sides':
+            return (-self.distance2, self.distance)
+        return (0., self.distance)
 
 
 @dataclass(frozen=True)
@@ -304,10 +344,13 @@ class Feature:
     plane_visible: bool = True
     body_name: str | None = None
     body_visible: bool = True
+    body_spatial: BodySpatial | None = None
 
     def __post_init__(self):
         valid_id(self.id)
-        solid = self.type in ('box','extrude','boolean','chamfer','revolve','shell','split','split_part')
+        solid = self.type in ('box','extrude','boolean','chamfer','revolve','shell','split','split_part','extrude_part','transform')
+        if self.body_spatial is not None and (not solid or type(self.body_spatial) is not BodySpatial):
+            raise ValueError('Saved spatial metadata belongs to a solid body')
         if self.body_name is not None and (not solid or not isinstance(self.body_name,str)
                 or not self.body_name.strip() or len(self.body_name)>128
                 or any(ord(c)<32 for c in self.body_name)):
@@ -323,7 +366,8 @@ class Feature:
         expected = {'box': BoxParameters, 'sketch': SketchParameters, 'extrude': ExtrudeParameters,
                     'boolean': BooleanParameters, 'chamfer': ChamferParameters,
                     'offset_plane': OffsetPlaneParameters, 'revolve': RevolveParameters,
-                    'shell': ShellParameters, 'split': SplitParameters, 'split_part': SplitPartParameters}.get(self.type)
+                    'shell': ShellParameters, 'split': SplitParameters, 'split_part': SplitPartParameters,
+                    'extrude_part': ExtrudePartParameters, 'transform': TransformParameters}.get(self.type)
         if expected is None or type(self.parameters) is not expected:
             raise ValueError('Unsupported feature or parameter type')
         if not isinstance(self.references, tuple) or any(not isinstance(r, str) for r in self.references):

@@ -22,12 +22,13 @@ from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS
 
 from hero_cad.geometry import compound, volume
+from hero_cad.document import SOLID_TYPES
 
 
 EXTENSIONS = {'stl': ('.stl',), 'step': ('.step', '.stp')}
 # Absolute chordal deflection in mm and angular deflection in radians.
 STL_QUALITY = {'Coarse': (0.25, 0.5), 'Standard': (0.08, 0.25), 'Fine': (0.02, 0.12)}
-_SOLID_FEATURES = {'box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part'}
+_SOLID_FEATURES = frozenset(SOLID_TYPES)
 _STEP_LOCK = Lock()
 _STL_FACET = struct.Struct('<12fH')
 
