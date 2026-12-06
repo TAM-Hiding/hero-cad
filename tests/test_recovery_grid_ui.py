@@ -59,6 +59,9 @@ def test_new_body_undo_face_pick_cut_and_repeated_history(qtbot):
     click(qtbot,v,frame,(1,1)); hover(v,pixel(v,frame.to_world((4,4))))
     before = d.features
     qtbot.keyClick(v,Qt.Key_Escape)
+    assert d.features == before and v.sketch.controller.name == 'line'
+    assert v.sketch.controller.tool.stage == 'start'
+    qtbot.keyClick(v,Qt.Key_Escape)
     assert d.features == before and v.sketch.controller.name == 'select'
     assert_normal(w)
 

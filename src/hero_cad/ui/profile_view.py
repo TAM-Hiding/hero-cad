@@ -63,6 +63,10 @@ class ProfileView:
 
     def hover(self, x, y):
         scope, hit, _ = self.find(x, y)
+        self.show_hover(scope, hit)
+
+    def show_hover(self, scope, hit, *, render=True):
+        """Display an already resolved cell without repeating its containment pick."""
         if hit in self.selections:
             hit = None
         if hit == self.hovered:
@@ -73,7 +77,8 @@ class ProfileView:
             self.hover_mapper.SetInputData(tessellate(hit[1].face))
             self.viewport.sketch_foreground(self.hover_actor, bool(scope))
             self.hover_actor.VisibilityOn()
-        self.viewport.GetRenderWindow().Render()
+        if render:
+            self.viewport.GetRenderWindow().Render()
 
     def find(self, x, y):
         v = self.viewport
@@ -121,12 +126,16 @@ class ProfileView:
         return scope, (sketch_id, region), ''
 
     def pick(self, x, y, *, additive=False, context=False):
+        scope, hit, error = self.find(x, y)
+        self.select(scope, hit, additive=additive, context=context, error=error)
+
+    def select(self, scope, hit, *, additive=False, context=False, error=''):
+        """Commit the exact region candidate used by Smart Select/preselection."""
         if not additive and not context:
             self.clear()
         else:
             self.clear_hover()
         v = self.viewport
-        scope, hit, error = self.find(x, y)
         if hit is None:
             v.viewFeedback.emit(error)
         else:

@@ -118,6 +118,9 @@ def test_both_rectangle_gestures_and_shift_context(qtbot):
     assert (edited.width, edited.height, edited.angle) == (12.5, 8.25, rectangle.angle)
     click(qtbot, v, frame, (0, 0), Qt.ShiftModifier)
     qtbot.keyClick(v, Qt.Key_Escape)
+    assert w.tool_choice.currentText() == 'Rectangle'
+    assert v.sketch.controller.tool.stage == 'start'
+    qtbot.keyClick(v, Qt.Key_Escape)
     assert w.tool_choice.currentText() == 'Select'
     assert not v.sketch.preview_actor.GetVisibility()
     assert len(w.document.feature(identifier).parameters.entities) == 2
@@ -237,5 +240,10 @@ def test_sketch_render_preview_and_highlight(qtbot):
     p = pixels()
     cyan = (p[:, 2] > 130) & (p[:, 1]-p[:, 0] > 40) & (p[:, 2]-p[:, 0] > 60)
     assert np.count_nonzero(cyan) > 30, np.unique(p, axis=0)[-20:]
+    # A lattice's antialias footprint varies with viewport pixel phase. Check
+    # the unchanged blank-background guard independently of that decoration;
+    # both grid families have dedicated coverage and exact-coordinate tests.
+    w.grid_action.setChecked(False)
+    p = pixels()
     background = np.array([23, 31, 41])
     assert np.count_nonzero(np.max(np.abs(p - background), axis=1) < 3) > len(p)*0.6
