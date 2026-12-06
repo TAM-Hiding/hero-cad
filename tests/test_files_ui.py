@@ -542,7 +542,17 @@ def test_document_dialogs_share_palette_and_contrast_without_changing_file(qtbot
         return dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.Cancel)
 
     def button_fill(dialog):
-        image = cancel_button(dialog).grab().toImage()
+        # Qt shades a button for window activation, focus and pointer hover.
+        # Sample the same interaction state on the Open and Save dialogs.
+        dialog.activateWindow()
+        qtbot.waitUntil(dialog.isActiveWindow)
+        editor = dialog.findChild(QLineEdit, 'fileNameEdit')
+        editor.setFocus()
+        qtbot.waitUntil(editor.hasFocus)
+        qtbot.mouseMove(editor, pos=editor.rect().center())
+        button = cancel_button(dialog)
+        qtbot.waitUntil(lambda: not button.underMouse())
+        image = button.grab().toImage()
         return image.pixelColor(5, image.height() // 2)
 
     defaults = []
