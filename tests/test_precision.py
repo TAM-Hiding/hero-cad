@@ -111,7 +111,9 @@ def test_major_minor_grid_exact_intervals_and_density(qtbot, plane):
 @pytest.mark.parametrize('scale', [.5, 1, 2])
 @pytest.mark.parametrize('plane', ['XY', 'XZ', 'YZ'])
 def test_screen_tolerance_and_origin_priority(qtbot, scale, plane):
-    w = window(qtbot)
+    # Isolate origin/grid tolerances from intentionally eligible coplanar solid
+    # endpoints (the legacy box has a real corner at the local origin).
+    w = window(qtbot, empty=True)
     identifier = enter(w, plane)
     v = w.viewport
     frame = w.document.feature(identifier).parameters.frame
@@ -159,10 +161,14 @@ def test_origin_is_local_to_supplied_frame():
 
 @pytest.mark.parametrize('plane', ['XY', 'XZ', 'YZ'])
 def test_snapped_tools_numeric_edits_and_persistence(qtbot, tmp_path, plane):
-    w = window(qtbot)
+    w = window(qtbot, empty=True)
     identifier = enter(w, plane)
     v = w.viewport
     frame = w.document.feature(identifier).parameters.frame
+    # The former seed box supplied the initial view span. Keep every scripted
+    # point visible when this deliberately geometry-free fixture enters a plane.
+    v.renderer.GetActiveCamera().SetParallelScale(35)
+    v.clamp_zoom()
     w.auto_grid_action.setChecked(False)
     w.manual_grid_spacing.setValue(1)
     def near(point):

@@ -49,6 +49,7 @@ class Viewport(QVTKRenderWindowInteractor):
     cancelRequested = Signal()
     profilePicked = Signal(object)
     profileContextRequested = Signal(object)
+    referencePicked = Signal(str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -58,8 +59,8 @@ class Viewport(QVTKRenderWindowInteractor):
         self.palette_colors = {}
         self.selection = None
         self.selections = []
-        self.edge_tolerance_px = 6
-        self.selection_mode = 'face'
+        self.edge_tolerance_px = 10
+        self.selection_mode = 'smart'
         self.display_mode = 'Shaded with CAD Edges'
         self.xray_mode = 'Off'
         self.sketch_xray = True
@@ -128,6 +129,9 @@ class Viewport(QVTKRenderWindowInteractor):
         self.sketch = SketchView(self)
         self.dimensions = ConstructionDimensions(self)
         self.profiles = ProfileView(self)
+        from hero_cad.ui.smart_selection import SmartSelection
+        self.preselection = SmartSelection(self)
+        self.toolChanged.connect(lambda *_: self.preselection.clear())
         # VTK and direct camera changes can render before InteractionEvent.
         # Repair clipping after display preparation, immediately before drawing.
         self.renderer.AddObserver('StartEvent', lambda *_: self.update_clipping() if self.sketch.feature else None)
@@ -186,6 +190,8 @@ class Viewport(QVTKRenderWindowInteractor):
 
     def install_shape(self, prepared):
         """Swap references only; no geometry conversion, render or Qt signals."""
+        if hasattr(self, 'preselection'):
+            self.preselection.clear()
         self.actor.SetMapper(prepared.mapper)
         self.edge_actor.SetMapper(prepared.edge_mapper)
         self.mapper, self.edge_mapper = prepared.mapper, prepared.edge_mapper
@@ -275,6 +281,7 @@ class Viewport(QVTKRenderWindowInteractor):
         self.renderer.ResetCameraClippingRange(bounds)
 
     def wheelEvent(self, event):
+        self.preselection.clear()
         self.sketch.clear_snap()
         super().wheelEvent(event)
         self.clamp_zoom()
@@ -299,9 +306,11 @@ class Viewport(QVTKRenderWindowInteractor):
         self.fit()
 
     def set_selection_mode(self, mode):
-        if mode not in ('face', 'edge'):
-            raise ValueError('Selection mode must be face or edge')
+        if mode not in ('smart', 'face', 'edge', 'profile'):
+            raise ValueError('Selection mode must be smart, face, edge or profile')
         self.selection_mode = mode
+        if hasattr(self, 'preselection') and self.preselection.clear():
+            self.GetRenderWindow().Render()
 
     def set_display_mode(self, mode):
         if mode not in ('Shaded with CAD Edges', 'Shaded', 'CAD Wireframe', 'Mesh Debug'):
@@ -503,6 +512,8 @@ class Viewport(QVTKRenderWindowInteractor):
         return True
 
     def clear_selection(self, render=True):
+        if hasattr(self, 'preselection'):
+            self.preselection.clear()
         self.selections = []
         self.selection = None
         self.highlight_actor.VisibilityOff()
@@ -527,16 +538,23 @@ class Viewport(QVTKRenderWindowInteractor):
 
     def pick_at(self, x, y, additive=False):
         """Pick in device pixels. Shift toggles the current subshape in the set."""
+        if self.selection_mode in ('smart', 'profile'):
+            return self.preselection.pick(x, y, additive=additive)
         if self.selection_mode == 'edge':
             selected = self.edge_pick_at(x,y)
         else:
-            mesh = self.mapper.GetInput()
-            hit = self.surface_pick(x,y)
-            if hit is not None:
-                index = mesh.GetCellData().GetArray('face_id').GetValue(hit[0])
-                selected = Selection('face',index,self.faces[index],tuple(hit[1]))
-            else:
-                selected = None
+            selected = self.face_selection_at(x, y)
+        self.select_pick(selected, additive=additive)
+
+    def face_selection_at(self, x, y):
+        hit = self.surface_pick(x, y)
+        if hit is None:
+            return None
+        index = self.mapper.GetInput().GetCellData().GetArray('face_id').GetValue(hit[0])
+        return Selection('face', index, self.faces[index], tuple(hit[1]))
+
+    def select_pick(self, selected, *, additive=False):
+        self.preselection.clear()
         if selected is None:
             if not additive:
                 self.clear_selection()
@@ -551,12 +569,24 @@ class Viewport(QVTKRenderWindowInteractor):
         self.show_selection()
 
     def edge_pick_at(self, x, y):
+        hits = self.edge_hits_at(x, y, limit=1)
+        return hits[0][1] if hits else None
+
+    def edge_hits_at(self, x, y, *, limit=8):
         mesh = self.edge_mapper.GetInput()
-        hit = next((hit for hit in self.line_candidates(mesh,x,y) if self.visible_edge(hit[1])),None)
-        if hit is None:
-            return None
-        index = mesh.GetCellData().GetArray('edge_id').GetValue(hit[2])
-        return Selection('edge',index,self.edges[index],tuple(hit[1]))
+        if mesh is None:
+            return []
+        hits, seen = [], set()
+        for distance, point, cell in self.line_candidates(mesh, x, y):
+            index = mesh.GetCellData().GetArray('edge_id').GetValue(cell)
+            if index in seen:
+                continue
+            seen.add(index)
+            if self.visible_edge(point):
+                hits.append((distance, Selection('edge', index, self.edges[index], tuple(point))))
+                if len(hits) >= limit:
+                    break
+        return hits
 
     def select_edges(self, edges):
         selections = []
@@ -608,9 +638,37 @@ class Viewport(QVTKRenderWindowInteractor):
                                buttons, event.modifiers() & ~Qt.ShiftModifier)
         return event
 
+    def cancel_current_interaction(self):
+        """Cancel one gesture before leaving a construction tool.
+
+        This path does not publish geometry or emit the window-wide operation
+        cancellation signal while a sketch tool is active. Calling the latter
+        would discard the tool, conflating the two cancellation stages.
+        """
+        self.preselection.clear()
+        tool = self.sketch.controller.tool
+        if self.sketch.active_id and tool:
+            unfinished = tool.stage != 'start' or self.dimensions.editing
+            self.sketch.set_tool(self.sketch.controller.name if unfinished else 'select')
+            self._press = None
+            self._dragged = self._additive = False
+            return True
+        self.cancelRequested.emit()
+        self.profiles.clear()
+        self.clear_selection(render=False)
+        self.sketch.select_entity(None)
+        self.sketchEntityPicked.emit(None)
+        self.GetRenderWindow().Render()
+        return False
+
+    def operation_is_active(self):
+        callback = getattr(self, 'operation_active', None)
+        return bool(callback and callback())
+
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton and self.dimensions.editing:
             return
+        self.preselection.clear()
         if event.button() == Qt.RightButton and not event.modifiers() & Qt.ShiftModifier:
             self._context_press = event.position().toPoint()
             self._context_dragged = False
@@ -623,8 +681,10 @@ class Viewport(QVTKRenderWindowInteractor):
             self._right_press = event.position().toPoint()
             self._right_dragged = False
         if event.button() == Qt.LeftButton and self.sketch.active_id and self.sketch.controller.tool:
+            self.preselection.clear()
             self.setFocus(Qt.MouseFocusReason)
-            self.sketch.event('press', *self.display_position(event), bool(event.modifiers() & Qt.ShiftModifier))
+            self.sketch.event('press', *self.display_position(event), bool(event.modifiers() & Qt.ShiftModifier),
+                              modifiers=event.modifiers())
             self.dimensions.update_values(event.position(), event.modifiers())
             return
         self._press = event.position().toPoint() if event.button() == Qt.LeftButton else None
@@ -653,8 +713,15 @@ class Viewport(QVTKRenderWindowInteractor):
             if not self._right_dragged:
                 return
         if self.sketch.active_id and self.sketch.controller.tool and not (event.buttons() & (Qt.MiddleButton | Qt.RightButton)):
-            self.sketch.event('move', *self.display_position(event), bool(event.modifiers() & Qt.ShiftModifier))
+            self.sketch.event('move', *self.display_position(event), bool(event.modifiers() & Qt.ShiftModifier),
+                              modifiers=event.modifiers())
             self.dimensions.update_values(event.position(), event.modifiers())
+            return
+        if not event.buttons():
+            if not self.operation_is_active():
+                self.preselection.hover(*self.display_position(event))
+            elif self.preselection.clear():
+                self.GetRenderWindow().Render()
             return
         if self._press is not None and (event.position().toPoint()-self._press).manhattanLength() > 4:
             self._dragged = True
@@ -668,7 +735,11 @@ class Viewport(QVTKRenderWindowInteractor):
             start, self._context_press = self._context_press, None
             super().mouseReleaseEvent(event)
             if not self._context_dragged and (event.position().toPoint()-start).manhattanLength() < QApplication.startDragDistance():
-                if self.profiles.active:
+                if self.sketch.active_id and self.sketch.controller.tool:
+                    self.cancel_current_interaction()
+                elif self.operation_is_active():
+                    self.cancelRequested.emit()
+                elif self.profiles.active or self.selection_mode == 'profile':
                     self.profiles.pick(*self.display_position(event), context=True)
                     if self.profiles.selection:
                         self.profileContextRequested.emit(event.globalPosition().toPoint())
@@ -676,7 +747,7 @@ class Viewport(QVTKRenderWindowInteractor):
                     hit = self.sketch.hit(*self.display_position(event))
                     face = self.face_pick_at(*self.display_position(event)) if not self.sketch.active_id else None
                     edge = (self.edge_pick_at(*self.display_position(event))
-                            if self.selection_mode == 'edge' and not self.sketch.active_id else None)
+                            if self.selection_mode in ('edge', 'smart') and not self.sketch.active_id else None)
                     if edge is not None:
                         self.edgeContextRequested.emit(edge, event.globalPosition().toPoint())
                     elif face is not None and hit is None:
@@ -688,7 +759,8 @@ class Viewport(QVTKRenderWindowInteractor):
             self._consume_right_release = False
             return
         if event.button() == Qt.LeftButton and self.sketch.active_id and self.sketch.controller.tool:
-            self.sketch.event('release', *self.display_position(event), bool(event.modifiers() & Qt.ShiftModifier))
+            self.sketch.event('release', *self.display_position(event), bool(event.modifiers() & Qt.ShiftModifier),
+                              modifiers=event.modifiers())
             self.dimensions.update_values(event.position(), event.modifiers())
             return
         click = self._press is not None and not self._dragged
@@ -704,10 +776,8 @@ class Viewport(QVTKRenderWindowInteractor):
         if click and event.button() == Qt.LeftButton:
             if self.profiles.active:
                 self.profiles.pick(*self.display_position(event), additive=additive)
-            elif self.sketch.active_id or self.sketch.hit(*self.display_position(event)):
-                self.sketch.pick(*self.display_position(event), additive=additive)
             else:
-                self.pick_at(*self.display_position(event), additive=additive)
+                self.preselection.pick(*self.display_position(event), additive=additive)
 
     def mouseDoubleClickEvent(self, event):
         if event.button() == Qt.RightButton and event.modifiers() & Qt.ShiftModifier and not self._last_right_dragged:
@@ -757,14 +827,8 @@ class Viewport(QVTKRenderWindowInteractor):
             self.deleteRequested.emit()
             return
         if event.key() == Qt.Key_Escape:
-            self.cancelRequested.emit()
-            self.profiles.clear()
-            if self.sketch.active_id and self.sketch.controller.tool:
-                self.sketch.set_tool('select')
-            else:
-                self.clear_selection()
-                self.sketch.select_entity(None)
-                self.sketchEntityPicked.emit(None)
+            self.cancel_current_interaction()
+            event.accept()
         else:
             super().keyPressEvent(event)
 
@@ -783,6 +847,7 @@ class Viewport(QVTKRenderWindowInteractor):
         return super().focusNextPrevChild(next)
 
     def leaveEvent(self, event):
+        self.preselection.clear()
         self.profiles.clear_hover()
         self.sketch.clear_snap()
         self.toolHintChanged.emit(self.sketch.controller.hint)

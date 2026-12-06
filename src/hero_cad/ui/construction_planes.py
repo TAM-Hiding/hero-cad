@@ -2,7 +2,7 @@
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLabel
 from vtkmodules.vtkCommonCore import vtkPoints
 from vtkmodules.vtkCommonDataModel import vtkCellArray, vtkPolyData
-from vtkmodules.vtkRenderingCore import vtkCamera
+from vtkmodules.vtkRenderingCore import vtkCamera, vtkCellPicker
 
 from hero_cad.ui.dimension_spinbox import DimensionSpinBox
 from hero_cad.ui.display_geometry import paths_mesh
@@ -35,6 +35,7 @@ class ConstructionPlanes:
         self.arrow_actor.GetProperty().LightingOff()
         self.arrow_actor.GetProperty().SetLineWidth(2)
         self.state = (None, None, None)
+        self._pick_meshes = {}
 
     def add_layer(self, color, opacity):
         mapper, actor = self.viewport.add_actor(color)
@@ -70,9 +71,50 @@ class ConstructionPlanes:
         if self.state is state:
             return
         self.state = state
+        self._pick_meshes = {}
+        if hasattr(self.viewport, 'preselection'):
+            self.viewport.preselection.clear()
         for (mapper, actor), mesh in zip((self.normal, self.selected), state[1:]):
             mapper.SetInputData(mesh)
             actor.SetVisibility(mesh is not None and mesh.GetNumberOfCells() > 0)
+
+    def pick(self, x, y):
+        """Pick the visible decoration, never change its mathematical frame.
+
+        This is the final Smart Select fallback, after sketch and solid hits.
+        Occluded/hidden planes cannot intercept a visible solid selection.
+        """
+        if self.state[0] is None:
+            return None
+        frames, selected, size = self.state[0]
+        hits = []
+        for (_, actor), chosen in ((self.selected, True), (self.normal, False)):
+            if not actor.GetVisibility():
+                continue
+            picker = vtkCellPicker()
+            picker.PickFromListOn()
+            picker.AddPickList(actor)
+            picker.SetTolerance(.0005)
+            actor.PickableOn()
+            try:
+                hit = picker.Pick(x, y, 0, self.viewport.renderer)
+            finally:
+                actor.PickableOff()
+            if not hit or picker.GetCellId() < 0 or not self.viewport.visible_edge(picker.GetPickPosition()):
+                continue
+            rows = [(identifier, frame, center) for identifier, frame, center in frames
+                    if (identifier == selected) == chosen]
+            identifier, frame, center = rows[picker.GetCellId()]
+            renderer = self.viewport.renderer
+            renderer.SetWorldPoint(*picker.GetPickPosition(), 1)
+            renderer.WorldToDisplay()
+            hits.append((renderer.GetDisplayPoint()[2], identifier, frame, center))
+        if not hits:
+            return None
+        _, identifier, frame, center = min(hits, key=lambda row: (row[0], row[1]))
+        if identifier not in self._pick_meshes:
+            self._pick_meshes[identifier] = plane_mesh(((frame, center),), size)
+        return identifier, self._pick_meshes[identifier]
 
     def recolor(self):
         for (_, actor), key, default in (

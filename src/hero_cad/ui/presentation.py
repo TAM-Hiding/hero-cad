@@ -156,6 +156,14 @@ class PresentationController(QObject):
         self.highVisChanged.emit(enabled)
         self.changed.emit()
 
+    def reset_high_vis_defaults(self):
+        """Reset only High Vis overrides, preserving normal presentation."""
+        from hero_cad.palette import PREFIX as PALETTE_PREFIX
+        values={PREFIX+key:row[2] for key,row in OPTIONS.items() if key.startswith('high_vis_')}
+        values.update({PALETTE_PREFIX+key:None for key in self.colors if key.startswith('highvis.')})
+        self.store.set_many(values)
+        self.refresh()
+
     def request_refresh(self):
         if not self._refresh_timer.isActive():self._refresh_timer.start(0)
 
@@ -223,7 +231,13 @@ class PresentationController(QObject):
         # Every pass restores underlying palette roles before layering High Vis.
         v.palette_colors=dict(self._base_palette)
         high=self.high_vis
-        inactive=self.options['high_vis_inactive_brightness'] if high else self.options['inactive_brightness']
+        if high:
+            # Ordinary bodies are the subject while modeling; only an active
+            # sketch makes surrounding bodies secondary. The old global 45%
+            # dimming made the actual model unreadable in ordinary High Vis.
+            inactive=self.options['high_vis_inactive_brightness' if s.active_id else 'high_vis_body_brightness']
+        else:
+            inactive=self.options['inactive_brightness']
         if any(row.name=='isolation' for row in self.contexts):
             inactive=min(150,inactive*self.options['isolation_contrast']/100)
         model_key={'Orange':'xray.orange','Celadon':'xray.celadon'}.get(v.xray_mode,'viewport.model')
@@ -240,7 +254,8 @@ class PresentationController(QObject):
             opacity=(v.sketch_opacity if editing else v.xray_opacity) if self._effective_override else 1.
             v.actor.GetProperty().SetOpacity(opacity)
             if not v.high_contrast():v.edge_actor.GetProperty().SetOpacity(opacity)
-        active_color=self.color('highvis.active') if high else brightness(active,self.options['active_brightness'])
+        active_color=(brightness(self.color('highvis.active'),self.options['high_vis_active_brightness'])
+                      if high else brightness(active,self.options['active_brightness']))
         s.foreground_actor.GetProperty().SetColor(*active_color)
         plane_color=self.color('highvis.plane') if high else self.color('sketch.support')
         v.support_actor.GetProperty().SetColor(*plane_color)
@@ -262,6 +277,8 @@ class PresentationController(QObject):
         v.preview_opacity=self.options['high_vis_preview_opacity' if high else 'preview_opacity']/100
         self.window.operation_panel.actor.GetProperty().SetColor(*v.preview_color)
         self.window.operation_panel.actor.GetProperty().SetOpacity(v.preview_opacity)
+        self.window.operation_panel.wire.apply_appearance(v.preview_color,v.preview_opacity)
+        s.guides.apply_colors()
         for preview in tuple(self._previews):preview.apply_appearance()
         snap=dict(self._snap_options)
         if high:

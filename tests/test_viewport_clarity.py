@@ -209,10 +209,18 @@ def test_original_translucent_grid_accumulated_at_crossings(qtbot,monkeypatch):
     w=window(qtbot);sid=enter(w,'XY');v=w.viewport;g=v.sketch.guides
     w.show_base_box.setChecked(False);w.axes_action.setChecked(False);w.tool_island.hide();v.sketch.origin_actor.VisibilityOff()
     w.auto_grid_action.setChecked(False);w.manual_grid_spacing.setValue(1)
+    from PySide6.QtWidgets import QApplication
+    v.setFixedSize(672,696)
+    QApplication.processEvents()
+    qtbot.waitUntil(lambda:tuple(v.GetRenderWindow().GetSize())==(672,696))
     frame=w.document.feature(sid).parameters.frame;c=v.renderer.GetActiveCamera()
     c.SetFocalPoint(0,0,0);c.SetPosition(0,0,100);c.SetViewUp(0,1,0);c.SetParallelScale(19.37);v.clamp_zoom();g.update()
     corrected=capture(v)
     monkeypatch.setattr(g,'update',lambda:None)
+    # This is an intentional former-renderer negative control. A queued live
+    # appearance refresh must not replace its translucent colors/opacity with
+    # the corrected precomposed opaque colors during the diagnostic capture.
+    monkeypatch.setattr(g,'apply_colors',lambda:None)
     for actor,rgb in ((g.grid_actor,g.COLORS[g.color]),(g.minor_actor,tuple(.65*c for c in g.COLORS[g.color]))):
         actor.GetProperty().SetColor(*rgb);actor.GetProperty().SetOpacity(.4);actor.GetProperty().SetLineWidth(1)
         actor.GetShaderProperty().GetVertexCustomUniforms().SetUniformf('gridAlign',0.)

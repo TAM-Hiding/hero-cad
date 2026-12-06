@@ -1,0 +1,33 @@
+{
+  "samples_per_revision": 3,
+  "before_revision": "4eae246a2cfcaccaa7751e21f83599dba5f53d1d",
+  "after": "Core interaction working candidate; recorded before review-only pointer/form cancellation and Move outline recovery corrections. No benchmarked callback semantics changed by those corrections.",
+  "median_ms": {
+    "extrude_activation_sync": {
+      "before_ms": 43.919726000012815,
+      "after_ms": 35.19763500003137
+    },
+    "initial_idle_260ms": {
+      "before_ms": 260.7328140001073,
+      "after_ms": 260.5906109999978
+    },
+    "explicit_exact_preview": {
+      "before_ms": 153.2318510001005,
+      "after_ms": 172.94968300006985
+    },
+    "extrusion_commit": {
+      "before_ms": 99.95638599991707,
+      "after_ms": 91.15669199991316
+    },
+    "undo": {
+      "before_ms": 158.22964999995293,
+      "after_ms": 99.6817310001461
+    },
+    "redo": {
+      "before_ms": 163.30792399992333,
+      "after_ms": 122.40460600014558
+    }
+  },
+  "interpretation": "Activation/commit/history callbacks improved in these samples; exact preview increased with genuine B-rep outline extraction. No general performance improvement claimed. Fixed 260ms idle is not activation latency.",
+  "limits": "Identical 47-sketch/three-simple-body fixtures, shared Debian13 xcb/Xvfb software GL with2threads. Overlapping focused/full tests and other host load; no isolated benchmark or NVIDIA/operator model claim."
+}

@@ -27,6 +27,20 @@ def symbol_paths(target, midpoint):
     return cross
 
 
+def angular_paths(kind):
+    """Small unambiguous vector marks, independent of fonts or camera zoom."""
+    if kind == 'HORIZONTAL':
+        return (((-1, -.25), (1, -.25)), ((-1, .25), (1, .25)))
+    if kind == 'VERTICAL':
+        return (((-.25, -1), (-.25, 1)), ((.25, -1), (.25, 1)))
+    if kind == 'PARALLEL':
+        return (((-.8, -1), (.1, 1)), ((-.1, -1), (.8, 1)))
+    if kind == 'PERPENDICULAR':
+        # A traditional square right-angle marker, rather than a generic cross.
+        return (((-1, 0), (0, 0), (0, 1)), ((-.5, 0), (-.5, .5), (0, .5)))
+    return (((-1, 0), (0, 0), (.7, .7)), ((-.45, 0), (-.32, .32), (0, .45)))
+
+
 def mesh(paths):
     points, lines = vtkPoints(), vtkCellArray()
     points.SetDataTypeToDouble()
@@ -106,8 +120,19 @@ class SnapIndicators:
         half = self.options['size']*scale/2
         if result.target == 'GRID':
             half *= .5
-        paths = tuple(tuple((center[0]+x*half,center[1]+y*half) for x,y in path)
-                      for path in symbol_paths(result.target,self.options['midpoint']))
+        angle = getattr(result, 'angle', None)
+        angular_only = angle is not None and result.target == angle.kind
+        paths = [] if angular_only else [tuple((center[0]+x*half,center[1]+y*half) for x,y in path)
+                                        for path in symbol_paths(result.target,self.options['midpoint'])]
+        if 'GRID' in getattr(result, 'relations', ()):
+            # A separate, small cross reports the additional grid relationship.
+            paths.extend(tuple((center[0]+(x*.35+1.65)*half, center[1]+(y*.35-1.65)*half)
+                               for x,y in path) for path in symbol_paths('GRID', self.options['midpoint']))
+        if angle is not None:
+            offset = 0 if angular_only else 1.9
+            paths.extend(tuple((center[0]+(x*.7+offset)*half, center[1]+(y*.7+offset)*half)
+                               for x,y in path) for path in angular_paths(angle.kind))
+        paths = tuple(paths)
         if paths != self._symbol_key:
             self.mapper.SetInputData(mesh(paths))
             self._symbol_key = paths
@@ -124,6 +149,15 @@ class SnapIndicators:
             elif result.target in ('CENTER','MODEL CENTER'):
                 directions = [(1,0),(0,1)]
         guides = []
+        if angle is not None and self.viewport.sketch.inference_options.get('guides', True):
+            start = project(angle.anchor)
+            if 0 <= start[2] <= 1:
+                delta = tuple(center[i]-start[i] for i in range(2))
+                length = hypot(*delta)
+                if length > 1e-8:
+                    middle = tuple((center[i]+start[i])/2 for i in range(2))
+                    guides.extend(dashed_guide(middle, tuple(x/length for x in delta), length,
+                                               scale, self.options['guide_style']))
         for local in directions:
             local_length = hypot(*local)
             if local_length < 1e-12:

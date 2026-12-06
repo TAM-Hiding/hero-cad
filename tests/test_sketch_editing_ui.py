@@ -252,7 +252,10 @@ def test_invalid_dimension_text_stays_uncommitted(qtbot, text):
     qtbot.mouseRelease(v, Qt.LeftButton, pos=pixel(v, f.to_world((4, 3))))
     assert not w.document.feature(sid).parameters.entities
     qtbot.keyClick(v.dimensions.input, Qt.Key_Escape)
-    assert not v.sketch.controller.tool and not v.sketch.preview_actor.GetVisibility()
+    assert v.sketch.controller.name == 'circle' and v.sketch.controller.tool.stage == 'start'
+    assert not v.sketch.preview_actor.GetVisibility() and not v.dimensions.isVisible()
+    qtbot.keyClick(v, Qt.Key_Escape)
+    assert not v.sketch.controller.tool
 
 
 def test_context_retains_batch_when_pending_properties_rebuild_tree(qtbot):

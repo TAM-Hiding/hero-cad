@@ -192,6 +192,11 @@ class ConstructionDimensions(QWidget):
         return True
 
     def eventFilter(self, watched, event):
+        if (event.type() == QEvent.MouseButtonPress and event.button() == Qt.RightButton
+                and not event.modifiers() & Qt.ShiftModifier and self.editing):
+            self.viewport.cancel_current_interaction()
+            self.viewport.setFocus()
+            return True
         if (event.type() == QEvent.MouseMove and not self.editing
                 and not event.modifiers() & Qt.ControlModifier and self.viewport.sketch.controller.tool):
             # A fast cursor jump can land on a native popup child before the
@@ -210,7 +215,7 @@ class ConstructionDimensions(QWidget):
             self.begin(self.input.text())
         if event.type() == QEvent.KeyPress:
             if event.key() == Qt.Key_Escape:
-                self.viewport.sketch.set_tool('select')
+                self.viewport.cancel_current_interaction()
                 self.viewport.setFocus()
                 return True
             if event.key() in (Qt.Key_Tab, Qt.Key_Backtab):

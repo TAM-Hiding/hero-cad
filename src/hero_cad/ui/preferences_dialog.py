@@ -68,7 +68,7 @@ class PreferencesDialog(QDialog):
         self.categories = QListWidget()
         self.categories.addItems(CATEGORIES)
         self.categories.setAccessibleName('Settings category')
-        self.categories.setMaximumWidth(165)
+        self.categories.setMaximumWidth(210)
         self.pages = QStackedWidget()
         self.controls = {}
         for category in CATEGORIES:
@@ -115,15 +115,27 @@ class PreferencesDialog(QDialog):
                 note.setWordWrap(True)
                 form.addRow(note)
             if category == 'Viewport':
-                note = QLabel('This page stores ordinary viewport preferences. Context X-Ray can override them temporarily.\nInherited sketch editing uses Sketch X-Ray opacity when enabled; otherwise solids are opaque.\nOutside sketch editing, Orange/Celadon use General X-Ray opacity; Off is opaque.\n\nNavigation: Shift-right drag pans; Shift-right double-click returns to the active sketch, or aligns to a face outside sketch mode.')
+                note = QLabel('Navigation: Shift-right drag pans; Shift-right double-click returns to the active sketch, or aligns to a face outside sketch mode.\nSelection hitboxes use screen pixels and do not alter geometric precision.')
                 note.setWordWrap(True)
                 form.addRow(note)
-            if category == 'Context X-Ray':
+            if category == 'X-ray Appearance':
+                note=QLabel('Choose the ordinary model preset and its visible opacity. Higher opacity makes bodies more solid; lower opacity makes them more transparent.\nOff keeps bodies opaque. Automatic X-ray Behavior can temporarily choose another preset.')
+                note.setWordWrap(True);form.addRow(note)
+            if category == 'Automatic X-ray Behavior':
                 note=QLabel('Automatic settings establish initial appearance. Manual changes last for the current context.\nLeaving restores its outer context; ordinary manual X-Ray is remembered.\nFace selection here means the overlapping-face candidate chooser.\nInherit retains outer state, including existing Sketch X-Ray behavior.')
                 note.setWordWrap(True);form.addRow(note)
-            if category == 'High Visibility':
+            if category == 'Sketch Visibility':
+                note=QLabel('While sketching, surrounding body opacity controls how clearly you see through the model.\nAn explicit automatic Off preset keeps bodies opaque. Active entities, construction references and the support face keep their separate display colors.\nThese settings change presentation only; they do not hide bodies in the document.')
+                note.setWordWrap(True);form.addRow(note)
+            if category == 'High Visibility Mode':
                 note=QLabel('High Vis is a temporary presentation override. It never reveals hidden bodies or changes geometry.\nUse the View menu or its modified keyboard shortcut. Colors also appear in the palette editor.')
                 note.setWordWrap(True);form.addRow(note)
+                reset=QPushButton('Reset High Vis Defaults')
+                if parent is not None and hasattr(parent,'presentation'):
+                    reset.clicked.connect(parent.presentation.reset_high_vis_defaults)
+                else:
+                    reset.clicked.connect(lambda:preferences.restore_category('High Visibility Mode'))
+                form.addRow(reset)
             if category == 'Interface' and parent is not None and hasattr(parent,'tool_island'):
                 button=QPushButton('Customize HERO Tools…')
                 button.clicked.connect(lambda:parent.tool_island.configure())

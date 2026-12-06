@@ -4,6 +4,7 @@ from math import isfinite
 from PySide6.QtCore import QObject, Signal
 from hero_cad.palette import COLORS, PREFIX, ENABLED, CONTRAST, hex_color
 from hero_cad.snap_appearance import OPTIONS, PREFIX as SNAP_PREFIX
+from hero_cad.inference_preferences import OPTIONS as INFERENCE_OPTIONS, PREFIX as INFERENCE_PREFIX
 from hero_cad.presentation_options import OPTIONS as PRESENTATION_OPTIONS, PREFIX as PRESENTATION_PREFIX, shortcut
 
 
@@ -47,12 +48,13 @@ class Preference:
         raise ValueError('Invalid preference value: '+self.label)
 
 
-CATEGORIES = ('Appearance', 'Context X-Ray', 'High Visibility', 'Grid & Snapping', 'Viewport', 'Sketching', 'Interface')
+CATEGORIES = ('Appearance', 'X-ray Appearance', 'Automatic X-ray Behavior', 'Sketch Visibility',
+              'High Visibility Mode', 'Grid & Snapping', 'Viewport', 'Sketching', 'Interface')
 PREFERENCES = {
-    'viewport/v1/sketch_xray': Preference('Viewport', 'Enable Sketch X-Ray', True, bool),
-    'viewport/v1/xray_opacity': Preference('Viewport', 'General X-Ray Opacity (%)', 85, int),
-    'viewport/v1/sketch_opacity': Preference('Viewport', 'Sketch X-Ray Opacity (%)', 35, int),
-    'viewport/v1/sketch_face': Preference('Viewport', 'Highlight Active Sketch Face', True, bool),
+    'viewport/v1/sketch_xray': Preference('Sketch Visibility', 'Show surrounding bodies transparently while sketching', True, bool),
+    'viewport/v1/xray_opacity': Preference('X-ray Appearance', 'Body opacity in model X-ray (%)', 85, int),
+    'viewport/v1/sketch_opacity': Preference('Sketch Visibility', 'Surrounding body opacity while sketching (%)', 35, int),
+    'viewport/v1/sketch_face': Preference('Sketch Visibility', 'Show active sketch support face', True, bool),
     'viewport/v1/contrast': Preference('Appearance', 'High-Contrast Geometry', 'Auto', str, ('Off', 'Auto', 'Always')),
     'grid/v1/grid_visible': Preference('Grid & Snapping', 'Show grid', True, bool),
     'grid/v1/color': Preference('Grid & Snapping', 'Grid color', 'Light Grey', str, ('Light Grey', 'White', 'Orange', 'Purple', 'Celadon')),
@@ -63,8 +65,8 @@ PREFERENCES = {
     'grid/v1/snap_center': Preference('Grid & Snapping', 'Center Snap', True, bool),
     'grid/v1/automatic': Preference('Grid & Snapping', 'Automatic grid spacing', True, bool),
     'grid/v1/manual_spacing': Preference('Grid & Snapping', 'Manual minor interval (mm)', 1., float, minimum=.000001, maximum=100000),
-    'viewport/v1/xray': Preference('Viewport', 'X-Ray mode', 'Off', str, ('Off', 'Celadon', 'Orange')),
-    'viewport/v1/edge_tolerance': Preference('Viewport', 'Edge selection hitbox (px)', 6, int, minimum=2, maximum=10),
+    'viewport/v1/xray': Preference('X-ray Appearance', 'Ordinary model X-ray preset', 'Off', str, ('Off', 'Celadon', 'Orange')),
+    'viewport/v1/edge_tolerance': Preference('Viewport', 'Edge selection hitbox (px)', 10, int, minimum=2, maximum=20),
     'viewport/v1/display_mode': Preference('Viewport', 'Display mode', 'Shaded with CAD Edges', str, ('Shaded with CAD Edges', 'Shaded', 'CAD Wireframe', 'Mesh Debug')),
     'viewport/v1/axes_visible': Preference('Viewport', 'World origin axes', True, bool),
     'viewport/v1/auto_hide_sketches': Preference('Sketching', 'Auto-Hide Consumed Sketches', True, bool),
@@ -79,6 +81,9 @@ PREFERENCES = {
 PREFERENCES.update({SNAP_PREFIX+key: Preference('Appearance', label, default, kind, choices,
                                              minimum=minimum, maximum=maximum)
                     for key, (label, default, kind, choices, minimum, maximum) in OPTIONS.items()})
+PREFERENCES.update({INFERENCE_PREFIX+key: Preference('Grid & Snapping', label, default, kind, choices,
+                                                   minimum=minimum, maximum=maximum)
+                    for key, (label, default, kind, choices, minimum, maximum) in INFERENCE_OPTIONS.items()})
 PREFERENCES.update({PRESENTATION_PREFIX+key: Preference(category,label,default,kind,choices,
                     minimum=minimum,maximum=maximum,validator=shortcut if key=='high_vis_shortcut' else None)
                     for key,(category,label,default,kind,choices,minimum,maximum) in PRESENTATION_OPTIONS.items()})
@@ -89,7 +94,9 @@ PREFERENCES.update({PREFIX+key:Preference('Experimental Palette', spec.label, No
 for key in ('viewport.body','viewport.faces','viewport.selected_edges','sketch.support','sketch.active',
             'operation.preview','xray.orange','xray.celadon','xray.orange_highlight','xray.celadon_highlight',
             'highvis.active','highvis.plane','highvis.selection','highvis.preview','highvis.snap'):
-    PREFERENCES[PREFIX+key] = Preference('High Visibility' if key.startswith('highvis.') else 'Appearance',
+    category = ('High Visibility Mode' if key.startswith('highvis.') else 'X-ray Appearance' if key.startswith('xray.')
+                else 'Sketch Visibility' if key.startswith('sketch.') else 'Appearance')
+    PREFERENCES[PREFIX+key] = Preference(category,
                                         COLORS[key].label,None,str,exposed=True,color=True)
 
 
@@ -103,7 +110,12 @@ class Preferences(QObject):
         self.values = {}
         for key, spec in PREFERENCES.items():
             try:
-                self.values[key] = spec.validated(settings.value(key, spec.default), stored=True)
+                default = spec.default
+                if (key == PRESENTATION_PREFIX+'high_vis_body_brightness' and not settings.contains(key)
+                        and settings.contains(PRESENTATION_PREFIX+'high_vis_inactive_brightness')):
+                    old_key = PRESENTATION_PREFIX+'high_vis_inactive_brightness'
+                    default = PREFERENCES[old_key].validated(settings.value(old_key), stored=True)
+                self.values[key] = spec.validated(settings.value(key, default), stored=True)
             except ValueError:
                 self.values[key] = spec.default
 

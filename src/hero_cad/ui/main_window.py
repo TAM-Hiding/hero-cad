@@ -142,14 +142,15 @@ class MainWindow(QMainWindow):
         self.high_vis_action.setCheckable(True)
         toolbar.addAction(self.high_vis_action)
         self.selection_choice = QComboBox()
-        self.selection_choice.addItems(["Select faces", "Select edges"])
-        self.selection_choice.setToolTip("Click to select; drag to orbit; Escape clears selection")
-        self.selection_choice.currentIndexChanged.connect(
-            lambda index: self.viewport.set_selection_mode('face' if index == 0 else 'edge'))
+        for label, mode in (("Faces Only", "face"), ("Edges Only", "edge"),
+                            ("Smart Select", "smart"), ("Profiles Only", "profile")):
+            self.selection_choice.addItem(label, mode)
+        self.selection_choice.setToolTip("Smart Select acquires nearby edges, faces and sketch regions. Explicit filters remain available.")
+        self.selection_choice.currentIndexChanged.connect(self.selection_filter_changed)
         toolbar.addWidget(self.selection_choice)
         self.pick_radius = QSpinBox()
-        self.pick_radius.setRange(2, 10)
-        self.pick_radius.setValue(6)
+        self.pick_radius.setRange(2, 20)
+        self.pick_radius.setValue(10)
         self.pick_radius.setSuffix(" px")
         self.pick_radius.setToolTip("Edge picking radius; independent of the thin rendered line")
         self.pick_radius.valueChanged.connect(lambda value: setattr(self.viewport, 'edge_tolerance_px', value))
@@ -416,6 +417,8 @@ class MainWindow(QMainWindow):
         from hero_cad.ui.body_transform import install as install_move
         install_move(self)
         self.commands.register('model.move', self.move_body_action, contexts=('model', 'face'))
+        from hero_cad.ui.interaction_bindings import install as install_interaction
+        install_interaction(self, edit_menu, view_menu)
         from hero_cad.ui.input_policy import install_input_policy
         from hero_cad.ui.shortcut_config import ShortcutController
         self.input_policy = install_input_policy(self)
@@ -423,6 +426,12 @@ class MainWindow(QMainWindow):
         self.shortcuts_action = settings_menu.addAction('Keyboard Shortcuts…')
         self.shortcuts_action.triggered.connect(self.shortcuts.show_dialog)
         self.update_actions()
+
+    def selection_filter_changed(self, *_):
+        mode = self.selection_choice.currentData() or 'smart'
+        if hasattr(self, 'profile_action'):
+            self.profile_action.setChecked(mode == 'profile')
+        self.viewport.set_selection_mode(mode)
 
     def open_palette(self):
         from hero_cad.ui.palette_editor import PaletteEditor
@@ -489,6 +498,12 @@ class MainWindow(QMainWindow):
         self.viewport.sketch.set_tool(name)
 
     def profile_mode_changed(self, active):
+        mode = 'profile' if active else self.selection_choice.currentData()
+        if not active and mode == 'profile':
+            mode = 'smart'
+        with QSignalBlocker(self.selection_choice):
+            self.selection_choice.setCurrentIndex(self.selection_choice.findData(mode))
+        self.viewport.selection_mode = mode
         key = self.browser_key or ()
         scope = self.viewport.sketch.active_id
         if not scope and key and key[0] in ('sketch', 'entity'):
@@ -521,6 +536,9 @@ class MainWindow(QMainWindow):
 
     def update_commands(self):
         active = self.viewport.sketch.active_id is not None
+        if hasattr(self, 'sketch_clipboard'):
+            from hero_cad.ui.interaction_bindings import update_actions
+            update_actions(self)
         key = self.browser_key or ()
         reference, face_reason = self.selected_face_reference() if not active else (None, '')
         plane = self.selected_browser_plane() is not None
@@ -1562,7 +1580,7 @@ class MainWindow(QMainWindow):
                 return
             self.entity_context = None
             active = self.viewport.sketch.active_id
-            self.browser_key = ('sketch', active) if active else next(k for k in self.browser_items if k[0] == 'box')
+            self.browser_key = ('sketch', active) if active else next((k for k in self.browser_items if k[0] == 'box'), None)
             with QSignalBlocker(self.browser):
                 self.browser.setCurrentItem(self.browser_items.get(self.browser_key))
             self.viewport.sketch.select_entity(None)
@@ -1677,6 +1695,9 @@ class MainWindow(QMainWindow):
 
     def clear_operation_preview(self, *, exclude=None):
         """End disposable feedback before changing its document or tools."""
+        clipboard = getattr(self, 'sketch_clipboard', None)
+        if clipboard is not None and clipboard is not exclude and not getattr(clipboard, '_applying', False):
+            clipboard.cancel()
         panel = getattr(self, 'operation_panel', None)
         if (panel is not None and panel is not exclude and panel.active
                 and not getattr(panel, '_applying', False)):
@@ -1686,18 +1707,18 @@ class MainWindow(QMainWindow):
             from shiboken6 import isValid
             if isValid(move):
                 move.reject()
+        dialog = getattr(self, 'housing_dialog', None)
+        if dialog is not None and dialog is not exclude and not getattr(dialog, '_applying', False):
+            from shiboken6 import isValid
+            if isValid(dialog) and dialog.isVisible():
+                dialog.reject()
         preview = getattr(self, 'temporary_preview', None)
         if preview is None:
             return
-        dialog = getattr(self, 'housing_dialog', None)
         if (dialog is not None and getattr(dialog, 'live_preview', None) is preview
                 and getattr(dialog, '_applying', False)):
             return
         preview.cancel(render=False)
-        if dialog is not None and getattr(dialog, 'live_preview', None) is preview:
-            from shiboken6 import isValid
-            if isValid(dialog):
-                dialog.reject()
 
     def highlight_bodies(self, identifiers):
         self.body_highlight.show(identifiers)

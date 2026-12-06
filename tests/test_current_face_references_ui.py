@@ -9,6 +9,10 @@ from test_sketch_ui import window,pixel
 
 def select_and_enter(w,qtbot,face_point):
     v=w.viewport
+    # This fixture deliberately leaves its consumed source sketch visible and
+    # coincident with the bottom cap. Exercise the explicit face override;
+    # Smart Select correctly makes that visible sketch region available too.
+    w.selection_choice.setCurrentIndex(w.selection_choice.findData('face'))
     qtbot.mouseClick(v,Qt.LeftButton,pos=pixel(v,face_point))
     assert v.selection and w.new_sketch_action.isEnabled()
     button=w.tool_island.buttons['sketch.new']

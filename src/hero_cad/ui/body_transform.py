@@ -58,6 +58,9 @@ class RigidPreview(TemporaryPreview):
         self.base_pose, self.affected_ids = base_pose, tuple(affected_ids)
         self.updates = 0
         super().__init__(window, lambda value: None)
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_Copy
+        self.wire.set_shape(BRepBuilderAPI_Copy(window.document.solid_shapes[source_id], True, False).Shape())
+        self.wire_mesh = self.wire.mapper.GetInput()
         self.actor.GetProperty().EdgeVisibilityOff()
 
     def request(self, pose):
@@ -78,6 +81,7 @@ class RigidPreview(TemporaryPreview):
             return False
         self._install_base(self.affected_ids)
         self.mapper.SetInputData(self.mesh)
+        self.wire.set_mesh(self.wire_mesh)
         delta = self.payload.compose(self.base_pose.inverse())
         self.actor.SetUserMatrix(_matrix(delta))
         self.apply_appearance()

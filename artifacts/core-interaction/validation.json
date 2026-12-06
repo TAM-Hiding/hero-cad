@@ -1,0 +1,188 @@
+{
+  "dimensions_mm": {
+    "base": [
+      100,
+      50,
+      4
+    ],
+    "base_corner": [
+      -50,
+      10.3
+    ],
+    "angled_rail": [
+      30,
+      10,
+      4
+    ],
+    "rail_corner": [
+      70,
+      10.3
+    ],
+    "rail_angle_degrees": 30,
+    "support_radii": [
+      4,
+      2
+    ],
+    "support_centers": [
+      [
+        -25,
+        30.3
+      ],
+      [
+        25,
+        30.3
+      ]
+    ],
+    "support_height": 8,
+    "carriage": [
+      20,
+      12,
+      8
+    ],
+    "carriage_plane_z": 4
+  },
+  "acquisition": {
+    "grid_edge_points": [
+      [
+        8.0,
+        10.3
+      ],
+      [
+        16.0,
+        10.3
+      ],
+      [
+        24.0,
+        10.3
+      ]
+    ],
+    "continuous_edge_point": [
+      8.079999999999998,
+      10.3
+    ],
+    "vertical_edge_point": [
+      7.999999999999993,
+      10.3
+    ],
+    "angled_perpendicular_endpoint": [
+      65.0,
+      18.960254037844386
+    ],
+    "perpendicular_dot_error_mm2": 5.684341886080802e-14
+  },
+  "copy": {
+    "local_translation": [
+      50,
+      0
+    ],
+    "source_ids": [
+      "373995a1-057e-4242-a40d-0da8dc06cdbf",
+      "092b7f36-5c72-4011-8ad7-c126e65d412f",
+      "f5d71379-b262-42ad-a22a-d04e912a7b48"
+    ],
+    "pasted_ids": [
+      "7821a49a-8690-4344-9636-68c0af6cf65b",
+      "cb1cdefe-8954-45eb-bc2b-ac4c51204498",
+      "d9a99868-7f3e-416f-bf31-8bad4b854026"
+    ],
+    "construction_preserved": true,
+    "associative": false
+  },
+  "identifiers": {
+    "base": "bd3a8f00-242a-4235-a3c6-57672a36a6bd",
+    "base_sketch": "89692b3e-d447-4047-937a-35869b97387b",
+    "base_profile": "67f04275-592f-4271-ba56-92bc1ad8c48f",
+    "copied_sketch": "ac40d721-33f1-4b17-83bf-1ab65775ca5c",
+    "carriage_owner": "eed7ee77-062f-4379-8ea3-70aa1e552f32",
+    "installed": "87d2fdda-26ad-4d4b-8e56-1dbaec6d8abb"
+  },
+  "purpose": "Illustrative software acceptance model, not a qualified machine design.",
+  "body_count": 5,
+  "bodies": [
+    {
+      "id": "0a12ae02-75ad-480e-bd50-c0d3188b70fd",
+      "name": "Angled Reference Rail",
+      "volume_mm3": 1199.9999999999998,
+      "bounds_mm": [
+        65.0,
+        95.98076211353316,
+        10.3,
+        33.96025403784438,
+        0.0,
+        4.0
+      ]
+    },
+    {
+      "id": "0368a82f-0db5-476b-9e7c-6c28fc7b866e",
+      "name": "Copied Bearing Support",
+      "volume_mm3": 301.5928947446201,
+      "bounds_mm": [
+        21.0,
+        29.0,
+        26.3,
+        34.3,
+        4.0,
+        12.0
+      ]
+    },
+    {
+      "id": "d9f3b5ea-49bf-4fd9-842c-54c0f1793148",
+      "name": "Left Bearing Support",
+      "volume_mm3": 301.5928947446201,
+      "bounds_mm": [
+        -29.0,
+        -21.0,
+        26.3,
+        34.3,
+        4.0,
+        12.0
+      ]
+    },
+    {
+      "id": "bd3a8f00-242a-4235-a3c6-57672a36a6bd",
+      "name": "Slide Base",
+      "volume_mm3": 19999.999999999996,
+      "bounds_mm": [
+        -50.0,
+        50.0,
+        10.299999999999997,
+        60.3,
+        0.0,
+        4.0
+      ]
+    },
+    {
+      "id": "2cfb057c-8aee-4872-aae9-874e0ac5f7a2",
+      "name": "Sliding Carriage",
+      "volume_mm3": 1920.0,
+      "bounds_mm": [
+        -9.999999999999996,
+        10.000000000000007,
+        42.3,
+        54.300000000000004,
+        3.9999999999999964,
+        11.999999999999996
+      ]
+    }
+  ],
+  "checks": {
+    "analytic_acquisition": true,
+    "exact_geometry": true,
+    "independent_copies": true,
+    "construction_excluded": true,
+    "kernel_valid": true,
+    "analytical_volumes": true,
+    "native_reopen": true,
+    "upstream_edit_regeneration": true,
+    "undo_redo": true,
+    "step_readback": true,
+    "validated_individual_stl": true
+  },
+  "exports": [
+    "Slide Base.stl",
+    "Angled Reference Rail.stl",
+    "Left Bearing Support.stl",
+    "Copied Bearing Support.stl",
+    "Sliding Carriage.stl"
+  ]
+}

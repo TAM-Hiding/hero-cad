@@ -42,6 +42,15 @@ and numeric fields are protected from accidental wheel changes. See the
 
 ### Sketch workflow
 
+**Core interaction consolidation (draft):** Angle Snap cooperates with exact
+edge/grid acquisition; Smart Select reduces filter switching; staged right-click
+and Escape restart unfinished gestures; independent sketch Copy/Paste uses local
+coordinates and one Undo. Preview CAD outlines, grid raster reliability and
+High Vis/X-ray controls are consolidated. See the
+[workflow, installation and operator checklist](docs/CORE_INTERACTION.md),
+[stack integration plan](docs/STACK_INTEGRATION.md), and
+[editable machine-slide acceptance artifact](artifacts/core-interaction/README.md).
+
 1. Expand **Origin**, select **XY**, **XZ** or **YZ Plane**, then choose **New Sketch**.
 2. The camera faces the plane orthographically; axes and origin appear. By default, sketch editing retains existing evaluated solids at 35% opacity and other shown sketches as placement references, respecting Settings → Show base box and the selected display mode.
 3. Choose **Line**, **Rectangle** or **Circle** in the contextual sketch toolbar. Placement previews appear while moving the cursor.
