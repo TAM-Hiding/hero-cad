@@ -28,6 +28,9 @@ class ViewGuides:
         self.manual_spacing = 1.0  # minor interval in mm
         self.spacing = 1.0
         self.major_spacing = 10.0
+        self._axes_extent = None
+        self._grid_key = None
+        self._labels_key = None
         self.axes = []
         for color in ((0.95, 0.22, 0.18), (0.95, 0.8, 0.16), (0.22, 0.5, 1.0)):
             self.axes.append(self.actor(color))
@@ -67,10 +70,12 @@ class ViewGuides:
         camera = v.renderer.GetActiveCamera()
         extent = max(v.model_span, camera.GetParallelScale()*2, 20)
         for i, (mapper, actor) in enumerate(self.axes):
-            a, b = [0., 0., 0.], [0., 0., 0.]
-            a[i], b[i] = -extent, extent
-            mapper.SetInputData(paths_mesh([(a, b)]))
+            if extent != self._axes_extent:
+                a, b = [0., 0., 0.], [0., 0., 0.]
+                a[i], b[i] = -extent, extent
+                mapper.SetInputData(paths_mesh([(a, b)]))
             actor.SetVisibility(self.axes_visible)
+        self._axes_extent = extent
         # Spacing is kept current even with the grid hidden: snapping is independent.
         if self.automatic:
             desired = max(2*camera.GetParallelScale()*100/max(v.height(), 1), 1e-8)
@@ -82,9 +87,6 @@ class ViewGuides:
             self.major_spacing = self.spacing*10
         sketch = getattr(v, 'sketch', None)
         frame = sketch.feature.parameters.frame if sketch and sketch.feature else None
-        for label in self.labels:
-            label.VisibilityOff()
-        self.label_data = []
         # In face-edit context, opaque foreground lattice lines can otherwise
         # erase coincident source curves on a parallel plane behind the plate.
         context = bool(sketch and sketch.feature)
@@ -93,40 +95,72 @@ class ViewGuides:
         self.grid_actor.SetVisibility(visible)
         self.minor_actor.SetVisibility(visible)
         if not visible:
+            for label in self.labels:
+                label.VisibilityOff()
+            self.label_data = []
+            self._labels_key = None
             return
-        # Pixel-align raster positions only for horizontal/vertical face-normal
-        # lines. The mesh and all model/snap coordinates stay exact.
+        # Pixel-align effectively horizontal/vertical face-normal lines. An
+        # infinitesimal camera roll used to disable this correction altogether:
+        # at an integral pixel interval a half-pixel pan then halved one whole
+        # family's peak contrast while preserving its integrated coverage.
+        # Bound any removed subpixel slope across the complete displayed line;
+        # genuinely oblique grids retain their exact projected direction.
+        # The mesh and every model/snap coordinate remain unchanged.
         renderer = v.renderer
         renderer.SetWorldPoint(*frame.origin, 1); renderer.WorldToDisplay()
         origin = renderer.GetDisplayPoint()
         renderer.SetWorldPoint(*frame.to_world((1, 0)), 1); renderer.WorldToDisplay()
         along_u = renderer.GetDisplayPoint()
         normal = abs(sum(a*b for a,b in zip(camera.GetDirectionOfProjection(), frame.normal)))
-        aligned = (camera.GetParallelProjection() and normal > 1-1e-10
-                   and min(abs(along_u[i]-origin[i]) for i in (0,1)) < 1e-6)
+        renderer.SetWorldPoint(*frame.to_world((0, 1)), 1); renderer.WorldToDisplay()
+        along_v = renderer.GetDisplayPoint()
+        size = v.GetRenderWindow().GetSize()
+        projected = [tuple(p[i]-origin[i] for i in (0, 1)) for p in (along_u, along_v)]
+        # Each grid line spans at most three times the larger viewport side.
+        slope_error = max((min(abs(c) for c in d)/max(max(abs(c) for c in d), 1e-30)
+                           *3*max(size)) for d in projected)
+        aligned = camera.GetParallelProjection() and normal > 1-1e-6 and slope_error <= .25
+        exact_aligned = (normal > 1-1e-10 and
+                         min(abs(along_u[i]-origin[i]) for i in (0, 1)) < 1e-6)
         for actor in (self.grid_actor, self.minor_actor):
             uniforms = actor.GetShaderProperty().GetVertexCustomUniforms()
             uniforms.SetUniform2f('gridViewport', tuple(float(x) for x in v.GetRenderWindow().GetSize()))
             uniforms.SetUniformf('gridAlign', float(aligned))
+            # Keep the established exact-axis pixel phase. For a subpixel roll,
+            # quarter-pixel coverage distributes the antialiasing equally in
+            # both families rather than making one whole family half-strength.
+            # This changes raster coverage only, not brightness or the lattice.
+            uniforms.SetUniformf('gridCenter', (.5 if exact_aligned else .75)
+                                 if actor is self.minor_actor else 0.)
         center = frame.to_local(camera.GetFocalPoint())
         aspect = max(v.width(), 1)/max(v.height(), 1)
         half = camera.GetParallelScale()*max(aspect, 1)*1.5
-        major, minor = [], []
-        for axis in (0, 1):
-            # Cap displayed lines at dense manual settings; all intervals remain
-            # exact multiples of the chosen model-space minor interval.
-            lo, hi = floor((center[axis]-half)/self.spacing), ceil((center[axis]+half)/self.spacing)
-            stride = 1 if hi-lo <= 200 else 10**ceil(log10((hi-lo)/200))
-            first = ceil(lo/stride)*stride
-            for index in range(first, hi+1, stride):
-                a, b = list(center), list(center)
-                a[axis] = b[axis] = index*self.spacing
-                a[1-axis], b[1-axis] = center[1-axis]-half, center[1-axis]+half
-                (major if index % 10 == 0 else minor).append((frame.to_world(a), frame.to_world(b)))
-        self.grid_mapper.SetInputData(paths_mesh(major))
-        self.minor_mapper.SetInputData(paths_mesh(minor))
-        if self.scale_visible:
-            self.update_labels(frame, center, half)
+        key = (frame, center, half, self.spacing)
+        if key != self._grid_key:
+            major, minor = [], []
+            for axis in (0, 1):
+                # Cap displayed lines at dense manual settings; all intervals remain
+                # exact multiples of the chosen model-space minor interval.
+                lo, hi = floor((center[axis]-half)/self.spacing), ceil((center[axis]+half)/self.spacing)
+                stride = 1 if hi-lo <= 200 else 10**ceil(log10((hi-lo)/200))
+                first = ceil(lo/stride)*stride
+                for index in range(first, hi+1, stride):
+                    a, b = list(center), list(center)
+                    a[axis] = b[axis] = index*self.spacing
+                    a[1-axis], b[1-axis] = center[1-axis]-half, center[1-axis]+half
+                    (major if index % 10 == 0 else minor).append((frame.to_world(a), frame.to_world(b)))
+            self.grid_mapper.SetInputData(paths_mesh(major))
+            self.minor_mapper.SetInputData(paths_mesh(minor))
+            self._grid_key = key
+        labels_key = (key, camera.GetMTime(), tuple(v.GetRenderWindow().GetSize()), self.scale_visible)
+        if labels_key != self._labels_key:
+            for label in self.labels:
+                label.VisibilityOff()
+            self.label_data = []
+            if self.scale_visible:
+                self.update_labels(frame, center, half)
+            self._labels_key = labels_key
 
     def apply_colors(self):
         """Recolor existing buffers/labels without reconstructing guide geometry."""
@@ -135,6 +169,9 @@ class ViewGuides:
         context = bool(sketch and sketch.feature)
         color = v.palette_rgb('grid.major', self.COLORS[self.color])
         opacity = .4 if context else 1.
+        presentation = getattr(v, 'presentation', None)
+        if presentation is not None and presentation.high_vis:
+            opacity = min(1., opacity*presentation.options['high_vis_grid_contrast']/100)
         if self.fade_xray and v.xray_mode != 'Off':
             opacity *= .6
         pixels = self.spacing * max(v.height(), 1)/(2*v.renderer.GetActiveCamera().GetParallelScale())

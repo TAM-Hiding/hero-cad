@@ -20,6 +20,7 @@ from hero_cad.perf import timed
 from hero_cad.profiles import resolve_region
 from hero_cad.sketch import Line
 from hero_cad.ui.display_geometry import tessellate
+from hero_cad.ui.preview_edges import PreviewEdges
 
 
 @dataclass(frozen=True)
@@ -154,8 +155,8 @@ class TemporaryPreview(QObject):
         self.context_actor.VisibilityOff()
         self.actor.PickableOff()
         self.actor.VisibilityOff()
-        self.actor.GetProperty().EdgeVisibilityOn()
-        self.actor.GetProperty().SetLineWidth(2)
+        self.wire = PreviewEdges(window.viewport, self.actor)
+        self.context_wire = PreviewEdges(window.viewport, self.context_actor)
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.setInterval(interval)
@@ -172,23 +173,32 @@ class TemporaryPreview(QObject):
         self.actor.GetProperty().SetColor(*color)
         self.actor.GetProperty().SetEdgeColor(*(min(1., .25+.75*c) for c in color))
         self.actor.GetProperty().SetOpacity(getattr(viewport, 'preview_opacity', .65))
+        self.wire.apply_appearance(color, self.actor.GetProperty().GetOpacity())
         # Released native inputs are ordinary context, not part of the newly
         # computed operation result. Keep their appearance tied to the base.
         self.context_actor.GetProperty().DeepCopy(viewport.actor.GetProperty())
+        self.context_wire.apply_appearance(viewport.edge_actor.GetProperty().GetColor(),
+                                           self.context_actor.GetProperty().GetOpacity())
 
     def _install_context(self, bodies):
         if not bodies:
             return
-        meshes = vtkAppendPolyData()
+        meshes, wires = vtkAppendPolyData(), vtkAppendPolyData()
         for identifier, shape in bodies:
             key = identifier, id(shape)
             if key not in self._context_cache:
                 if len(self._context_cache) >= 8:
                     self._context_cache.pop(next(iter(self._context_cache)))
-                self._context_cache[key] = tessellate(BRepBuilderAPI_Copy(shape, True, False).Shape())
-            meshes.AddInputData(self._context_cache[key])
+                copy = BRepBuilderAPI_Copy(shape, True, False).Shape()
+                from hero_cad.ui.display_geometry import edge_mesh
+                self._context_cache[key] = (tessellate(copy), edge_mesh(copy))
+            mesh, wire = self._context_cache[key]
+            meshes.AddInputData(mesh)
+            wires.AddInputData(wire)
         meshes.Update()
+        wires.Update()
         self.context_mapper.SetInputData(meshes.GetOutput())
+        self.context_wire.set_mesh(wires.GetOutput())
         self.context_actor.VisibilityOn()
 
     def _state(self, state, message):
@@ -256,13 +266,17 @@ class TemporaryPreview(QObject):
             result = self.evaluator(payload)
             # Boolean results may share faces with their input. Meshing a
             # disposable copy keeps even native triangulation metadata isolated.
-            mesh = tessellate(BRepBuilderAPI_Copy(result.shape, True, False).Shape())
+            copy = BRepBuilderAPI_Copy(result.shape, True, False).Shape()
+            mesh = tessellate(copy)
+            from hero_cad.ui.display_geometry import edge_mesh
+            wire = edge_mesh(copy)
             if generation != self.generation or self._closed or not self.current():
                 return False
             self.clear_display()
             self._install_base(result.affected_ids)
             self._install_context(result.context_bodies)
             self.mapper.SetInputData(mesh)
+            self.wire.set_mesh(wire)
             self.result = result
             self.actor.SetVisibility(result.visible)
             self.apply_appearance()
@@ -289,6 +303,8 @@ class TemporaryPreview(QObject):
         self.context_actor.VisibilityOff()
         self.mapper.SetInputData(None)
         self.context_mapper.SetInputData(None)
+        self.wire.clear()
+        self.context_wire.clear()
         self.result = None
         viewport = self.window.viewport
         if self._base is not None and self._filtered is not None and viewport.mapper is self._filtered.mapper:
@@ -317,6 +333,8 @@ class TemporaryPreview(QObject):
             presentation.pop_context(self)
         self.window.viewport.renderer.RemoveActor(self.actor)
         self.window.viewport.renderer.RemoveActor(self.context_actor)
+        self.wire.remove()
+        self.context_wire.remove()
         self._state('closed', 'Preview closed; reopen the operation to continue.')
         if getattr(self.window, 'temporary_preview', None) is self:
             self.window.temporary_preview = None

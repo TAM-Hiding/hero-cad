@@ -10,6 +10,7 @@ from hero_cad.ui.dimension_spinbox import DimensionSpinBox
 from hero_cad.sketch import new_id
 from hero_cad.geometry import compound, volume
 from hero_cad.ui.display_geometry import tessellate
+from hero_cad.ui.preview_edges import PreviewEdges
 from hero_cad.ui.operation_appearance import OPERATION_STYLE, place_operation, fit_operation_size
 
 
@@ -140,6 +141,7 @@ class OperationPanel(QDockWidget):
         self.actor.GetProperty().SetOpacity(.8)
         self.actor.PickableOff()
         self.actor.VisibilityOff()
+        self.wire = PreviewEdges(window.viewport, self.actor)
         window.addDockWidget(Qt.RightDockWidgetArea,self)
         self.escape = QShortcut(QKeySequence(Qt.Key_Escape),self)
         self.escape.setContext(Qt.WidgetWithChildrenShortcut)
@@ -726,8 +728,10 @@ class OperationPanel(QDockWidget):
             # Preview every resulting body; no old opaque target underneath.
             bodies = tuple(i for i in candidate.solid_shapes if i in candidate.active_body_ids
                            and i in self.window.current_visible_body_ids(document=candidate))
-            mesh = tessellate(compound(candidate.solid_shapes[i] for i in bodies))
+            result_shape = compound(candidate.solid_shapes[i] for i in bodies)
+            mesh = tessellate(result_shape)
             self.mapper.SetInputData(mesh)
+            self.wire.set_shape(result_shape)
             if self._base_display is None:
                 v = self.window.viewport
                 self._base_display = (d, d.features, self.window.show_base_box.isChecked(), v.solid_state(),

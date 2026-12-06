@@ -14,22 +14,25 @@ XRAY_POLICIES = ('Inherit', 'Off', 'Celadon', 'Orange')
 # Category, label, default, type, choices, minimum, maximum.
 OPTIONS = {
     'highlight_intensity': ('Appearance', 'Highlight intensity (%)', 120, int, (), 25, 200),
-    'plane_opacity': ('Appearance', 'Active sketch plane opacity (%)', 30, int, (), 0, 100),
-    'active_brightness': ('Appearance', 'Active sketch brightness (%)', 100, int, (), 25, 200),
-    'inactive_brightness': ('Appearance', 'Inactive geometry brightness (%)', 100, int, (), 10, 150),
+    'plane_opacity': ('Sketch Visibility', 'Active sketch plane opacity (%)', 30, int, (), 0, 100),
+    'active_brightness': ('Sketch Visibility', 'Active sketch geometry brightness (%)', 100, int, (), 25, 200),
+    'inactive_brightness': ('Sketch Visibility', 'Surrounding geometry brightness (%)', 100, int, (), 10, 150),
     'preview_opacity': ('Appearance', 'Operation preview opacity (%)', 65, int, (), 5, 100),
     'isolation_contrast': ('Appearance', 'Isolated body emphasis (%)', 110, int, (), 100, 180),
-    'high_vis_shortcut': ('High Visibility', 'High Vis keyboard shortcut', 'Ctrl+Shift+H', str, (), 0, 0),
-    'high_vis_line_weight': ('High Visibility', 'Active sketch line weight (px)', 2.5, float, (), 1, 6),
-    'high_vis_plane_opacity': ('High Visibility', 'Active plane opacity (%)', 55, int, (), 0, 100),
-    'high_vis_inactive_brightness': ('High Visibility', 'Unrelated geometry brightness (%)', 45, int, (), 10, 100),
-    'high_vis_selection_intensity': ('High Visibility', 'Selection intensity (%)', 150, int, (), 100, 250),
-    'high_vis_snap_size': ('High Visibility', 'Snap indicator size (px)', 20, int, (), 8, 40),
-    'high_vis_snap_weight': ('High Visibility', 'Snap indicator weight (px)', 2.5, float, (), .5, 4),
-    'high_vis_preview_opacity': ('High Visibility', 'Operation preview opacity (%)', 80, int, (), 5, 100),
+    'high_vis_shortcut': ('High Visibility Mode', 'High Vis keyboard shortcut', 'Ctrl+Shift+H', str, (), 0, 0),
+    'high_vis_line_weight': ('High Visibility Mode', 'Active sketch line weight (px)', 2.5, float, (), 1, 6),
+    'high_vis_plane_opacity': ('High Visibility Mode', 'Active sketch plane opacity (%)', 55, int, (), 0, 100),
+    'high_vis_body_brightness': ('High Visibility Mode', 'Body brightness during ordinary modeling (%)', 100, int, (), 10, 150),
+    'high_vis_inactive_brightness': ('High Visibility Mode', 'Brightness of surrounding bodies while sketching (%)', 85, int, (), 10, 100),
+    'high_vis_active_brightness': ('High Visibility Mode', 'Active sketch geometry brightness (%)', 100, int, (), 25, 200),
+    'high_vis_grid_contrast': ('High Visibility Mode', 'Grid contrast (%)', 115, int, (), 25, 200),
+    'high_vis_selection_intensity': ('High Visibility Mode', 'Selected body, face and edge emphasis (%)', 150, int, (), 100, 250),
+    'high_vis_snap_size': ('High Visibility Mode', 'Snap indicator size (px)', 20, int, (), 8, 40),
+    'high_vis_snap_weight': ('High Visibility Mode', 'Snap indicator line weight (px)', 2.5, float, (), .5, 4),
+    'high_vis_preview_opacity': ('High Visibility Mode', 'Operation preview opacity (%)', 80, int, (), 5, 100),
 }
 for name,label in CONTEXTS.items():
-    OPTIONS['xray_'+name] = ('Context X-Ray', label+' X-Ray', 'Inherit', str, XRAY_POLICIES, 0, 0)
+    OPTIONS['xray_'+name] = ('Automatic X-ray Behavior', label+' preset', 'Inherit', str, XRAY_POLICIES, 0, 0)
 
 # Portable aliases retain the existing QSettings keys and their single controls.
 LEGACY_PORTABLE = {
@@ -82,4 +85,9 @@ def validated_options(values):
         if not valid:
             raise ValueError('Invalid viewport presentation setting: '+key)
         result[key] = kind(value)
+    # Old portable snapshots used one brightness for every High Vis solid.
+    # Preserve that explicit appearance when introducing an independent model
+    # brightness control. Unspecified settings continue to use fresh defaults.
+    if 'high_vis_inactive_brightness' in result and 'high_vis_body_brightness' not in result:
+        result['high_vis_body_brightness'] = result['high_vis_inactive_brightness']
     return result
