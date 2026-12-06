@@ -1,5 +1,66 @@
 > Historical records below PR #18 retain the original STAR-CAD commands and repository URLs as tested. Current commands are in README.md and MIGRATION.md; the old document-format marker remains intentional.
 
+# Mechanical edge treatments — 2026-12-06
+
+PR #57 starts at PR #56 head `e6eec6e`. Its three documentation updates
+are the entire difference from tested candidate `1b80559`. The locked
+Python 3.12 environment passed `python -m pip check`.
+
+## Mechanical and desktop acceptance
+
+The 100 × 65 × 26 mm instrument housing exercises exterior and interior
+perimeters, flipped 2 × 10 mm bevels, a distance-angle chamfer, a circular
+asymmetric chamfer and concave and convex fillets after Boolean machining.
+The native file and STEP readback each produce one valid solid. Their measured
+volumes differ by less than 3 × 10⁻¹⁰ mm³. The Fine STL contains 7,562 facets
+and 11,343 distinct edges. Each edge occurs twice with opposite orientation.
+
+On an inward-shelled two-bore fixture, missing face identities prevented
+PR #56 from acquiring both rims. The new reference path acquired and chamfered
+both. On a separate narrow fin, OCCT returned a completed build with invalid
+topology at a limiting setback. The candidate rejected the result and preserved
+the document. The original operator models were unavailable.
+
+See the [operator guide and performance table](docs/MECHANICAL_EDGE_TREATMENT.md)
+and [native model, STEP, STL and raw measurements](artifacts/mechanical-edge-treatment/).
+
+## Integrated review and regression verification
+
+Independent review exercised the native history and geometry, Qt/VTK controls,
+and all three delivered models. The integrated review group passed 29 tests.
+It reproduced a preview-object leak during repeated edits and a missing edit
+path for individually oriented edges without a common face. After correction,
+two independent probes passed. Eight successive edits reused one preview
+object, and refining one edge's orientation preserved its neighbour through
+Apply, save, reopen and Edit Operation.
+
+Desktop regression testing used the pinned dependencies, Qt xcb, Xorg's
+dummy display driver and Mesa software rendering. The initial face-menu tests
+expected the old three-entry menu. The implementation preserves the original
+order and appends perimeter and body-edge acquisition. All 23 focused
+face-menu and edge-treatment widget tests then passed. A full-suite run also
+exposed a file-dialog test comparing the paint of two Cancel buttons with
+different interaction states. Its isolated rerun and all 26 file tests passed.
+The unchanged baseline passed the same preceding legacy files (151 tests).
+Running the new edge interactions before the file dialogs reproduced a stale
+button hover. Moving the pointer synthetically did not always clear it. The
+corrected test activates each dialog, focuses the filename field and sends
+the Cancel button a leave event before sampling its normal paint. The five
+edge interactions and all 26 file tests then passed together. Both rendered
+buttons measured `#4c3d64` with the custom palette and `#f4f4f4` with
+defaults. The application palette and pixel equality assertions are unchanged.
+
+The complete local suite passed **1,723 tests** in four disjoint file groups
+(349, 403, 448 and 523). The group containing the corrected paint assertion
+was rerun in full. The other groups used identical source and test files.
+JUnit records contain 1,723 unique test identities, zero skips, failures or
+errors. The commands used `python -m pytest -q` with explicit test file lists,
+separate X displays and the locked Linux environment. The preceding complete
+run recorded 1,722 passes and one file-dialog pixel comparison failure.
+
+Physical NVIDIA desktop interaction and the operator's own files remain
+workstation acceptance items.
+
 # Core interaction consolidation — 2026-12-05
 
 ### Initial complete CI and fixture corrections
