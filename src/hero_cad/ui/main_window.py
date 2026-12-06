@@ -1417,10 +1417,6 @@ class MainWindow(QMainWindow):
             return
         self.viewport.select_face(hit[0], hit[1])
         menu = QMenu(self)
-        menu.addAction('Select All Eligible Body Edges', lambda: self.select_face_perimeter(hit[0], 'body'))
-        perimeter = menu.addMenu('Select Face Perimeter')
-        for label, scope in [('Entire perimeter', 'all'), ('Exterior boundary only', 'outer'), ('Interior boundaries only', 'inner')]:
-            perimeter.addAction(label, lambda checked=False, value=scope: self.select_face_perimeter(hit[0], value))
         menu.addAction('Choose overlapping face…',lambda:self.choose_face_candidates(position))
         if len(self.selected_body_ids()) >= 2:
             menu.addAction(self.combine_action)
@@ -1432,6 +1428,11 @@ class MainWindow(QMainWindow):
             if menu.isEmpty():
                 self.statusBar().showMessage(str(error),5000)
                 return
+        perimeter = menu.addMenu('Select Face Perimeter')
+        for label, scope in [('Entire perimeter', 'all'), ('Exterior boundary only', 'outer'),
+                             ('Interior boundaries only', 'inner')]:
+            perimeter.addAction(label, lambda checked=False, value=scope: self.select_face_perimeter(hit[0], value))
+        menu.addAction('Select All Eligible Body Edges', lambda: self.select_face_perimeter(hit[0], 'body'))
         menu.popup(position)
         self._context_menu = menu
 

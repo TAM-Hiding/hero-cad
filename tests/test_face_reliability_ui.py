@@ -76,7 +76,10 @@ def test_current_split_faces_right_click_repeat_reenter_save_and_history(qtbot, 
         point = look(v, frame, frame.to_local(center(face)))
         v.set_selection_mode('edge')
         qtbot.mouseClick(v, Qt.RightButton, pos=pixel(v, point))
-        assert [a.text() for a in w._context_menu.actions()] == ['Choose overlapping face…', 'New Sketch', 'Create Offset Plane']
+        assert [a.text() for a in w._context_menu.actions()] == [
+            'Choose overlapping face…', 'New Sketch', 'Create Offset Plane',
+            'Select Face Perimeter', 'Select All Eligible Body Edges',
+        ]
         next(a for a in w._context_menu.actions() if a.text() == 'New Sketch').trigger()
         w._context_menu.close()
         sid = v.sketch.active_id
