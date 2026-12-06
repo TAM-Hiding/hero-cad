@@ -3,10 +3,11 @@ from dataclasses import replace
 from math import isfinite
 
 from OCP.TopAbs import TopAbs_EDGE
+from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import QComboBox, QLineEdit, QPushButton
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
-from hero_cad.chamfers import resolve_edges
+from hero_cad.chamfers import edge_description, resolve_edges
 from hero_cad.face_history import subshapes
 from hero_cad.features import ChamferParameters, FilletParameters
 from hero_cad.geometry import compound
@@ -24,6 +25,12 @@ class TreatmentControls:
         self.second, self.angle = QLineEdit(), QLineEdit()
         self.angle.setToolTip('Angle between the bevel and reference face, in degrees.')
         self.reference = QComboBox()
+        self.edge_selector = QComboBox()
+        self.side_selector = QComboBox()
+        self.edge_options = []
+        self.edge_sides = []
+        self.edge_selector.currentIndexChanged.connect(self.show_edge_sides)
+        self.side_selector.currentIndexChanged.connect(self.choose_edge_side)
         self.flip = QPushButton('Flip sides')
         self.flip.setCheckable(True)
         self.options = []
@@ -35,6 +42,7 @@ class TreatmentControls:
         self.expanded = ()
         for label, field in [('Chamfer mode', self.mode), ('Distance B · mm', self.second),
                              ('Angle to reference · °', self.angle), ('Reference face', self.reference),
+                             ('Edge to orient', self.edge_selector), ('Adjacent face', self.side_selector),
                              ('Orientation', self.flip)]:
             panel.form.addRow(label, field)
         panel.form.addRow(self.diagnose_button)
@@ -148,9 +156,29 @@ class TreatmentControls:
         except (ValueError, KeyError) as error:
             panel.feedback_text(str(error), role='error')
 
+    def show_edge_sides(self, index):
+        with QSignalBlocker(self.side_selector):
+            self.side_selector.clear()
+            self.side_selector.addItem('Choose an adjacent face…')
+            if 0 <= index < len(self.edge_options):
+                for name, _, _ in self.edge_options[index]:
+                    self.side_selector.addItem(name)
+                self.side_selector.setCurrentIndex(self.edge_sides[index] + 1)
+        self.panel.invalidate()
+
+    def choose_edge_side(self, index):
+        edge_index = self.edge_selector.currentIndex()
+        if 0 <= edge_index < len(self.edge_sides):
+            self.edge_sides[edge_index] = index - 1
+            self.panel.invalidate()
+
     def populate(self, parameters):
         self.clear_guide()
         self.options = []
+        self.edge_options = []
+        self.edge_sides = []
+        with QSignalBlocker(self.edge_selector):
+            self.edge_selector.clear()
         self.reference.clear()
         self.guide_key = None
         if isinstance(parameters, FilletParameters):
@@ -167,24 +195,42 @@ class TreatmentControls:
             edges = resolve_edges(parameters.edges, document.solid_shapes[target], lineage)
         except (ValueError, KeyError):
             return
+        self.edge_options = [[] for _ in edges]
         for face, ancestry in lineage:
             boundaries = subshapes(face, TopAbs_EDGE)
             tokens = tuple(sorted(ancestry))
-            if not tokens or not all(any(edge.IsSame(side) for side in boundaries) for edge in edges):
-                continue
-            if any(ref.neighbors.count(tokens) != 1 for ref in parameters.edges):
+            if not tokens:
                 continue
             names = []
             for token in tokens:
-                owner, key = decode_face_origin(token)
+                _, key = decode_face_origin(token)
                 names.append(key if isinstance(key, str) else ' '.join(str(i) for i in key if i))
-            refs = (tokens,) * len(edges)
-            self.options.append((refs, face))
-            self.reference.addItem(' / '.join(names)[:100])
-            if refs == parameters.reference_faces:
-                self.reference.setCurrentIndex(self.reference.count() - 1)
-        if len(self.options) == 1:
+            label = ' / '.join(names)[:100]
+            indices = [i for i, edge in enumerate(edges)
+                       if parameters.edges[i].neighbors.count(tokens) == 1
+                       and any(edge.IsSame(side) for side in boundaries)]
+            for i in indices:
+                self.edge_options[i].append((label, tokens, face))
+            if len(indices) == len(edges):
+                refs = (tokens,) * len(edges)
+                self.options.append((refs, face))
+                self.reference.addItem(label)
+                if refs == parameters.reference_faces:
+                    self.reference.setCurrentIndex(self.reference.count() - 1)
+        if len(self.options) == 1 and not parameters.reference_faces:
             self.reference.setCurrentIndex(1)
+        if len(edges) > 1:
+            self.reference.addItem('Assign a face to each edge', 'individual')
+            for i, choices in enumerate(self.edge_options):
+                wanted = parameters.reference_faces[i] if parameters.reference_faces else None
+                self.edge_sides.append(next((j for j, (_, tokens, _) in enumerate(choices)
+                                             if tokens == wanted), -1))
+            with QSignalBlocker(self.edge_selector):
+                for i, ref in enumerate(parameters.edges, 1):
+                    self.edge_selector.addItem(f'{i} · {edge_description(ref)}')
+            self.show_edge_sides(0)
+            if not self.options or (parameters.reference_faces and self.reference.currentIndex() == 0):
+                self.reference.setCurrentIndex(self.reference.count() - 1)
 
     def layout(self, parameters):
         is_chamfer = parameters is not None and not isinstance(parameters, FilletParameters)
@@ -192,7 +238,9 @@ class TreatmentControls:
         oriented = mode in ('two_distances', 'distance_angle')
         self.panel.form.setRowVisible(self.diagnose_button, parameters is not None)
         self.panel.form.setRowVisible(self.accept_button, parameters is not None and bool(self.expanded))
-        for field, shown in [(self.mode, is_chamfer), (self.second, mode == 'two_distances'),
+        individual = self.reference.currentData() == 'individual'
+        for field, shown in [(self.edge_selector, oriented and individual),
+                             (self.side_selector, oriented and individual), (self.mode, is_chamfer), (self.second, mode == 'two_distances'),
                              (self.angle, mode == 'distance_angle'), (self.reference, oriented),
                              (self.flip, oriented)]:
             self.panel.form.setRowVisible(field, shown)
@@ -203,7 +251,17 @@ class TreatmentControls:
         if not oriented or index < 0:
             self.clear_guide()
             return
-        refs, face = self.options[index]
+        if individual:
+            i = self.edge_selector.currentIndex()
+            if i < 0 or self.edge_sides[i] < 0:
+                self.clear_guide()
+                return
+            _, refs, face = self.edge_options[i][self.edge_sides[i]]
+        else:
+            refs, face = self.options[index]
+        color = self.panel.window.viewport.highlight_actor.GetProperty().GetColor()
+        self.actor.GetProperty().SetColor(*color)
+        self.caption.GetTextProperty().SetColor(*color)
         if self.guide_key != refs:
             mesh = edge_mesh(face)
             self.mapper.SetInputData(mesh)
@@ -225,8 +283,14 @@ class TreatmentControls:
         if mode != 'equal':
             index = self.reference.currentIndex() - 1
             if index < 0:
-                raise ValueError('Choose an adjacent reference face. Use separate operations for edges without a common reference face.')
-            options.update(reference_faces=self.options[index][0], flipped=self.flip.isChecked())
+                raise ValueError('Choose an adjacent reference face.')
+            if self.reference.currentData() == 'individual':
+                if any(side < 0 for side in self.edge_sides):
+                    raise ValueError('Choose a reference face for each selected edge.')
+                references = tuple(choices[side][1] for choices, side in zip(self.edge_options, self.edge_sides))
+            else:
+                references = self.options[index][0]
+            options.update(reference_faces=references, flipped=self.flip.isChecked())
             text = self.second.text() if mode == 'two_distances' else self.angle.text()
             try:
                 value = float(text.strip())
