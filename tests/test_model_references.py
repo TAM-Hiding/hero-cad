@@ -34,7 +34,9 @@ def test_box_boundaries_exact_and_only_coplanar(name):
         assert result.target == 'MODEL MIDPOINT'
         assert result.point == midpoint
         point = tuple(a+.31*(b-a) for a,b in zip(line.a,line.b))
-        result = acquire(refs, point)
+        # Continuous analytical edge acquisition is the Grid Snap off behavior.
+        # Grid-on cooperative acquisition is covered independently.
+        result = acquire(refs, point, grid=False)
         assert result.target == 'MODEL EDGE'
         assert result.point == pytest.approx(point, abs=1e-12)
         world = frame.to_world(result.point)

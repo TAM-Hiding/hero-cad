@@ -1,5 +1,6 @@
 """Sketch display and planar input adapter; construction logic lives in tools.py."""
 from math import dist, frexp, hypot
+from dataclasses import replace
 from vtkmodules.vtkRenderingCore import vtkCamera
 from vtkmodules.vtkCommonCore import vtkPoints
 from vtkmodules.vtkCommonDataModel import vtkPolyData, vtkCellArray
@@ -11,6 +12,7 @@ from hero_cad.ui.snapping import snap_point, SnapResult
 from hero_cad.ui.model_references import ModelReferences, model_references, sketch_references
 from hero_cad.ui.snap_indicators import SnapIndicators
 from hero_cad.ui.curve_display import dashed_paths, display_points, segment_count
+from hero_cad.inference_preferences import DEFAULTS as INFERENCE_DEFAULTS, validated_options
 
 
 class SketchView:
@@ -24,6 +26,10 @@ class SketchView:
         self.entity_ids = set()
         self.saved_camera = None
         self.snap_result = None
+        self.inference_options = dict(INFERENCE_DEFAULTS)
+        self._locked_angle = None
+        self._angle_anchor = None
+        self._lock_suppressed = False
         self.indicators = SnapIndicators(viewport)
         self.snap_mapper, self.snap_actor = self.indicators.mapper, self.indicators.actor
         self._model_edges = None
@@ -308,14 +314,30 @@ class SketchView:
         t = sum((frame.origin[i]-points[0][i])*frame.normal[i] for i in range(3))/divisor
         return frame.to_local(tuple(points[0][i]+t*direction[i] for i in range(3)))
 
-    def event(self, phase, x, y, shift=False):
-        point = self.point_at(x, y)
-        if point is None:
-            self.clear_snap()
-            self.viewport.toolHintChanged.emit(self.controller.hint)
-            self.viewport.GetRenderWindow().Render()
-            return
-        self.guides.update()
+    def set_inference_options(self, values):
+        self.inference_options.update(validated_options(values))
+        self.clear_snap()
+
+    def inference_anchor(self):
+        tool = self.controller.tool
+        if tool is None:
+            return None
+        # A circular radius has no directional design intent. Rectangles already
+        # define perpendicular depth geometrically; do not distort their diagonal
+        # or depth placements by independently inferring another angle.
+        stages = {'line': ('end',), 'rectangle': ('edge',), 'slot': ('center',),
+                  'circle': ('center',), 'center_arc': ('radius',),
+                  'three_point_arc': ('end',)}
+        return tool.a if tool.stage in stages.get(self.controller.name, ()) else None
+
+    def acquire(self, point, x, y, *, anchor=None, modifiers=None):
+        """Shared, cached analytic point acquisition for drawing and paste.
+
+        No anchor means ordinary reference/grid snapping, as required for rigid
+        clipboard placement. Callers own transient feedback and commitment.
+        """
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication
         frame = self.feature.parameters.frame
         def project(local):
             self.viewport.renderer.SetWorldPoint(*frame.to_world(local), 1)
@@ -323,13 +345,14 @@ class SketchView:
             p = self.viewport.renderer.GetDisplayPoint()
             return p[:2] if 0 <= p[2] <= 1 else None
         scale = self.viewport.GetRenderWindow().GetSize()[1]/max(self.viewport.height(), 1)
-        references = None
-        if self.feature.parameters.attachment is not None:
-            edges = self.viewport.edges
-            if self._model_edges is not edges or self._model_frame != frame:
-                self._model_references = model_references(edges, frame)
-                self._model_edges, self._model_frame = edges, frame
-            references = self._model_references
+        # Every active plane can acquire already-coplanar solid geometry. The
+        # extractor rejects entire off-plane edges: this is acquisition, never
+        # projection, and a camera change cannot adopt a different plane.
+        edges = self.viewport.edges
+        if self._model_edges is not edges or self._model_frame != frame:
+            self._model_references = model_references(edges, frame)
+            self._model_edges, self._model_frame = edges, frame
+        references = self._model_references
         entities = self.feature.parameters.entities
         if self._reference_entities is not entities:
             self._sketch_references = sketch_references(entities)
@@ -338,10 +361,52 @@ class SketchView:
             self._references = ModelReferences(local.points+solid.points,local.midpoints+solid.midpoints,
                                                 local.lines+solid.lines,local.arcs+solid.arcs)
             self._reference_entities, self._reference_model = entities, references
-        self.snap_result = snap_point(point, (x, y), project, self.guides.spacing,
-                                      grid=self.guides.snap_grid, origin=self.guides.snap_origin,
-                                      tolerance=8*scale, model=self._references, previous=self.snap_result,
-                                      sketch_centers=self.guides.snap_center)
+        if anchor != self._angle_anchor:
+            self._locked_angle = None
+            self._angle_anchor = anchor
+        modifiers = QApplication.keyboardModifiers() if modifiers is None else modifiers
+        flags = {'Alt': Qt.AltModifier, 'Shift': Qt.ShiftModifier, 'Control': Qt.ControlModifier}
+        options = dict(self.inference_options)
+        free = bool(modifiers & flags[options['free_modifier']])
+        lock = bool(modifiers & flags[options['lock_modifier']])
+        if not lock:
+            self._lock_suppressed = False
+        lock = lock and not self._lock_suppressed
+        if not lock or free:
+            self._locked_angle = None
+        elif self._locked_angle is None and self.snap_result is not None and self.snap_result.angle is not None:
+            if self.snap_result.angle.anchor == anchor:
+                self._locked_angle = self.snap_result.angle
+        options['enabled'] = options['enabled'] and not free
+        options['pixel_tolerance'] *= scale
+        result = snap_point(point, (x, y), project, self.guides.spacing,
+                            grid=self.guides.snap_grid, origin=self.guides.snap_origin,
+                            tolerance=8*scale, model=self._references, previous=self.snap_result,
+                            sketch_centers=self.guides.snap_center, anchor=anchor,
+                            angle_options=options, locked_angle=self._locked_angle)
+        if lock and not free and result.angle is not None:
+            result = replace(result, angle=replace(result.angle, locked=True))
+            self._locked_angle = result.angle
+        return result
+
+    def event(self, phase, x, y, shift=False, *, modifiers=None):
+        point = self.point_at(x, y)
+        if point is None:
+            self.clear_snap()
+            self.viewport.toolHintChanged.emit(self.controller.hint)
+            self.viewport.GetRenderWindow().Render()
+            return
+        self.guides.update()
+        frame = self.feature.parameters.frame
+        # Shift held to initiate the existing edge-first rectangle/slot gesture
+        # is not a direction-lock request. Release it once before reusing it as
+        # the temporary angular lock during that operation.
+        tool = self.controller.tool
+        if (phase == 'press' and tool is not None and tool.stage == 'start'
+                and shift and self.controller.name in ('rectangle', 'circle')
+                and self.inference_options['lock_modifier'] == 'Shift'):
+            self._lock_suppressed = True
+        self.snap_result = self.acquire(point, x, y, anchor=self.inference_anchor(), modifiers=modifiers)
         tool = self.controller.tool
         if self.controller.name == 'center_arc' and tool.stage == 'sweep':
             # The last point controls angle on a fixed circle. An off-circle
@@ -352,6 +417,13 @@ class SketchView:
                 length = hypot(point[0]-tool.a[0], point[1]-tool.a[1])
                 endpoint = tuple(tool.a[i]+tool.radius*(point[i]-tool.a[i])/length for i in range(2)) if length else point
                 self.snap_result = SnapResult(endpoint)
+        if tool is not None and tool.dimensions:
+            constrained = tool.constrained(self.snap_result.point)
+            if dist(constrained, self.snap_result.point) > 1e-10:
+                # Numerical dimensions are authoritative. Never advertise an
+                # edge/angle relationship that the actual constrained endpoint
+                # no longer satisfies.
+                self.snap_result = SnapResult(constrained)
         point = self.snap_result.point
         self.show_snap(frame)
         entity = self.controller.handle(ToolEvent(phase, point, shift))
@@ -381,6 +453,9 @@ class SketchView:
 
     def clear_snap(self):
         self.snap_result = None
+        self._locked_angle = None
+        self._angle_anchor = None
+        self._lock_suppressed = False
         self.indicators.clear()
         self.reference_actor.VisibilityOff()
 
@@ -389,7 +464,15 @@ class SketchView:
         interval = f'Grid: {self.guides.major_spacing:g} / {self.guides.spacing:g} mm'
         if self.snap_result:
             u, v = self.snap_result.point
-            return f'U: {u:.9g} mm | V: {v:.9g} mm | SNAP: {self.snap_result.target} | {interval}'
+            result = self.snap_result
+            relationships = [result.target, *result.relations]
+            if result.angle is not None and result.angle.kind not in relationships:
+                relationships.append(result.angle.kind)
+            if result.angle is not None:
+                from math import atan2, degrees
+                angle = degrees(atan2(v-result.angle.anchor[1], u-result.angle.anchor[0]))
+                relationships.append(f'{angle:.6g}°'+(' LOCKED' if result.angle.locked else ''))
+            return f'U: {u:.9g} mm | V: {v:.9g} mm | SNAP: {" + ".join(relationships)} | {interval}'
         return interval
 
     def show_snap(self, frame):
