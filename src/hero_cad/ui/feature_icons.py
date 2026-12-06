@@ -13,7 +13,7 @@ def feature_icon(feature, status='valid', palette=None):
     elif feature.type == 'extrude':
         color = {'join': '#42B8D5', 'cut': '#D95C5C', 'new': '#65B879'}.get(
             feature.parameters.operation)
-    elif feature.type == 'chamfer':
+    elif feature.type in ('chamfer', 'fillet'):
         color = '#B59BDE'
     status_color = palette.overrides().get('history.'+status) if palette is not None else None
     return _color_icon(color, status, status_color)

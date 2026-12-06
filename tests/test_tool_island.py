@@ -52,7 +52,8 @@ def test_initial_island_is_viewport_child_and_commands_explain_disabled_state(qt
     before = w.document.features
     assert not w.commands.execute('sketch.new')
     assert w.document.features == before
-    assert not any('fillet' in key for key in island.buttons)
+    assert island.buttons['model.fillet'].defaultAction() is w.fillet_action
+    assert not w.fillet_action.isEnabled()
     assert island.buttons['model.chamfer'].defaultAction() is w.chamfer_action
     assert not w.chamfer_action.isEnabled()
     assert 'Select one or more straight, circular or arc edges' in w.chamfer_action.toolTip()

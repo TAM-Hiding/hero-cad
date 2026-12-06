@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 from hero_cad import __version__
 from hero_cad.chamfers import edge_description
 from hero_cad.document import BoxParameters, Document
-from hero_cad.features import ExtrudeParameters, ChamferParameters, FeatureError
+from hero_cad.features import ExtrudeParameters, ChamferParameters, FilletParameters, FeatureError
 from hero_cad.geometry import volume, compound
 from hero_cad.sketch import Arc, Circle, Line, Rectangle, Slot, PLANES
 from hero_cad.ui.viewport import Viewport
@@ -305,9 +305,15 @@ class MainWindow(QMainWindow):
         self.combine_action.triggered.connect(self.combine_selected)
         toolbar.addAction(self.combine_action)
         self.chamfer_action = QAction('Chamfer…', self)
-        self.chamfer_action.setToolTip('Shared equal-distance chamfer on selected straight, circular or arc edges of one solid')
+        self.chamfer_action.setToolTip('Equal-distance, asymmetric or distance-angle chamfer on selected straight, circular or arc edges of one solid')
         self.chamfer_action.triggered.connect(self.chamfer_selected)
         toolbar.addAction(self.chamfer_action)
+        self.fillet_action = QAction('Fillet…', self)
+        self.fillet_action.setToolTip('Round selected solid edges with a constant radius')
+        self.fillet_action.triggered.connect(lambda: self.treat_selected_edges(fillet=True))
+        toolbar.addAction(self.fillet_action)
+        self.connected_chain_action = QAction('Select Connected Chain…', self)
+        self.connected_chain_action.triggered.connect(self.select_connected_chain)
         self.tangent_chain_action = QAction('Select Tangent Chain', self)
         self.tangent_chain_action.setToolTip('Expand one selected edge to its unambiguous tangent-connected chain')
         self.tangent_chain_action.triggered.connect(self.select_tangent_chain)
@@ -412,6 +418,10 @@ class MainWindow(QMainWindow):
         self.palette_action.triggered.connect(self.open_palette)
         from hero_cad.ui.mobile_housing import install
         install(self)
+        self.model_menu.addAction(self.chamfer_action)
+        self.model_menu.addAction(self.fillet_action)
+        self.model_menu.addAction(self.tangent_chain_action)
+        self.model_menu.addAction(self.connected_chain_action)
         from hero_cad.ui.body_management import install as install_bodies
         install_bodies(self)
         from hero_cad.ui.body_transform import install as install_move
@@ -472,6 +482,7 @@ class MainWindow(QMainWindow):
             ('profile.select', self.profile_action, both),
             ('model.extrude', self.extrude_action, both),
             ('model.combine', self.combine_action, model),
+            ('model.fillet', self.fillet_action, model),
             ('model.chamfer', self.chamfer_action, model),
             ('sketch.finish', self.finish_sketch_action, sketch),
             ('view.fit', self.fit_action, both),
@@ -562,6 +573,8 @@ class MainWindow(QMainWindow):
                              'Finish sketch editing and select at least two current bodies.')
         edge, edge_reason = self.selected_chamfer_edge() if not active else (None, 'Finish the current sketch first.')
         self.commands.enable('model.chamfer', edge is not None, edge_reason)
+        self.commands.enable('model.fillet', edge is not None, edge_reason)
+        self.connected_chain_action.setEnabled(not active and edge is not None)
         self.tangent_chain_action.setEnabled(not active and edge is not None and len(self.viewport.selections) == 1)
         if not self.viewport.sketch.features and self.profile_action.isChecked():
             self.profile_action.setChecked(False)
@@ -937,7 +950,7 @@ class MainWindow(QMainWindow):
             if self.entity_context:
                 entity = self.current_entity()
                 values = self.entity_values()
-                if self.entity_context[0] in ('extrude', 'chamfer'):
+                if self.entity_context[0] in ('extrude', 'chamfer', 'fillet'):
                     feature = self.document.feature(self.entity_context[1])
                     self.edit_document(lambda d: d.replace_feature(replace(feature, parameters=replace(entity, **values))), reuse_unchanged_solids=True)
                 else:
@@ -1113,7 +1126,7 @@ class MainWindow(QMainWindow):
 
     def current_entity(self):
         sketch_id, entity_id = self.entity_context
-        if sketch_id in ('extrude', 'chamfer'):
+        if sketch_id in ('extrude', 'chamfer', 'fillet'):
             return self.document.feature(entity_id).parameters
         return next(e for e in self.document.feature(sketch_id).parameters.entities if e.id == entity_id)
 
@@ -1127,16 +1140,17 @@ class MainWindow(QMainWindow):
     @timed('ui.properties')
     def show_properties(self):
         self.update_history_inspector()
-        self.edit_operation_button.setVisible(bool(self.browser_key and (self.browser_key[0] in ('extrude','extrude_part','transform','boolean','chamfer',*HOUSING_TYPES) or self.browser_key[0] == 'body' and self.document.feature(self.browser_key[1]).type != 'box')))
+        self.edit_operation_button.setVisible(bool(self.browser_key and (self.browser_key[0] in ('extrude','extrude_part','transform','boolean','chamfer','fillet',*HOUSING_TYPES) or self.browser_key[0] == 'body' and self.document.feature(self.browser_key[1]).type != 'box')))
         if self.entity_context:
             while self.entity_form.rowCount():
                 self.entity_form.removeRow(0)
             self.entity_fields = {}
             entity = self.current_entity()
             extrusion = self.entity_context[0] == 'extrude'
-            chamfer = self.entity_context[0] == 'chamfer'
+            chamfer = self.entity_context[0] in ('chamfer', 'fillet')
+            fillet = self.entity_context[0] == 'fillet'
             solid_operation = extrusion or chamfer
-            self.entity_form.addRow(QLabel('Chamfer · equal distance' if chamfer else f"Extrusion · {entity.operation} · {entity.extent}" if extrusion else type(entity).__name__ + " · local sketch coordinates"))
+            self.entity_form.addRow(QLabel('Fillet · constant radius' if fillet else 'Chamfer · ' + entity.mode.replace('_', ' ') if chamfer else f"Extrusion · {entity.operation} · {entity.extent}" if extrusion else type(entity).__name__ + " · local sketch coordinates"))
             if chamfer:
                 status = self.document.statuses[self.entity_context[1]]
                 info = QLabel('Target: ' + self.body_label(entity.target_id) + f'\nSelected edges: {len(entity.edges)}' + ('\n' + edge_description(entity.edges[0]) if len(entity.edges) == 1 else '')
@@ -1145,6 +1159,8 @@ class MainWindow(QMainWindow):
                 self.entity_form.addRow(info)
             for parameter in data_fields(entity):
                 editable_distances = ('distance', 'distance2') if extrusion and entity.extent == 'two_sides' else ('distance',)
+                if fillet:
+                    editable_distances = ('radius',)
                 if parameter.name in ('id', 'construction') or (solid_operation and parameter.name not in editable_distances):
                     continue
                 name = parameter.name
@@ -1166,7 +1182,7 @@ class MainWindow(QMainWindow):
                          'Along normal (+)' if name == 'distance' else 'Opposite normal (−)') if extrusion and entity.extent in ('symmetric', 'two_sides') else name.replace('_', ' ').title()
                 self.entity_form.addRow(label, field)
             self.entity_shown = {n: f.value() for n, f in self.entity_fields.items()}
-            self.entity_apply = QPushButton('Apply chamfer distance' if chamfer else "Apply extrusion distance" if extrusion else "Apply entity parameters")
+            self.entity_apply = QPushButton('Apply fillet radius' if fillet else 'Apply chamfer distance' if chamfer else "Apply extrusion distance" if extrusion else "Apply entity parameters")
             self.entity_apply.clicked.connect(self.apply_dimensions)
             self.entity_form.addRow(self.entity_apply)
             if extrusion:
@@ -1217,7 +1233,7 @@ class MainWindow(QMainWindow):
 
     def update_history_inspector(self):
         key = self.browser_key
-        identifier = key[1] if key and key[0] in ('box', 'sketch', 'extrude', 'boolean', 'chamfer', 'offset_plane', 'entity', 'body', *HOUSING_TYPES) else None
+        identifier = key[1] if key and key[0] in ('box', 'sketch', 'extrude', 'boolean', 'chamfer', 'fillet', 'offset_plane', 'entity', 'body', *HOUSING_TYPES) else None
         if identifier and any(f.id == identifier for f in self.document.features):
             text = feature_history_text(self.document, identifier)
         else:
@@ -1281,6 +1297,9 @@ class MainWindow(QMainWindow):
                 elif feature.type == 'boolean':
                     item = QTreeWidgetItem(history, [f"Combine · {feature.parameters.operation}"])
                     key = ('boolean', feature.id)
+                elif feature.type == 'fillet':
+                    item = QTreeWidgetItem(history, [f'Fillet · R{feature.parameters.radius:g} mm'])
+                    key = ('fillet', feature.id)
                 elif feature.type == 'chamfer':
                     number = len([k for k in self.browser_items if k[0] == 'chamfer']) + 1
                     item = QTreeWidgetItem(history, [f'Chamfer {number} · {feature.parameters.distance:g} mm'])
@@ -1372,9 +1391,9 @@ class MainWindow(QMainWindow):
         with QSignalBlocker(self.browser):
             self.browser.setCurrentItem(self.browser_items.get(key), 0, QItemSelectionModel.NoUpdate)
         self.entity_context = (key[1], key[2]) if key and key[0] == 'entity' else None
-        if key and key[0] in ('extrude', 'chamfer'):
+        if key and key[0] in ('extrude', 'chamfer', 'fillet'):
             self.entity_context = (key[0], key[1])
-        self.viewport.sketch.select_entity(self.entity_context[1] if self.entity_context and self.entity_context[0] not in ('extrude', 'chamfer') else None)
+        self.viewport.sketch.select_entity(self.entity_context[1] if self.entity_context and self.entity_context[0] not in ('extrude', 'chamfer', 'fillet') else None)
         self.show_properties()
         self.highlight_bodies(self.selected_body_ids())
         if self.profile_action.isChecked() and not self.viewport.sketch.active_id:
@@ -1388,7 +1407,7 @@ class MainWindow(QMainWindow):
         if not ref:
             return feature.parameters.plane
         parent = self.document.feature(ref.parent_id)
-        label = 'Box' if parent.type == 'box' else 'Combine' if parent.type == 'boolean' else self.body_label(parent.id) if parent.type in ('chamfer',*HOUSING_TYPES,'transform','extrude_part') else 'Extrusion ' + str(
+        label = 'Box' if parent.type == 'box' else 'Combine' if parent.type == 'boolean' else self.body_label(parent.id) if parent.type in ('chamfer','fillet',*HOUSING_TYPES,'transform','extrude_part') else 'Extrusion ' + str(
             [f.id for f in self.document.features if f.type == 'extrude'].index(parent.id)+1)
         face = {'start': 'Start Face', 'end': 'End Face', 'side': 'Side Face', 'evaluated': 'Evaluated Planar Face'}.get(ref.face, ref.face)
         return f'{label} / {face}' + (f' / {ref.boundary_id} / {ref.segment}' if ref.face == 'side' else '')
@@ -1398,6 +1417,10 @@ class MainWindow(QMainWindow):
             return
         self.viewport.select_face(hit[0], hit[1])
         menu = QMenu(self)
+        menu.addAction('Select All Eligible Body Edges', lambda: self.select_face_perimeter(hit[0], 'body'))
+        perimeter = menu.addMenu('Select Face Perimeter')
+        for label, scope in [('Entire perimeter', 'all'), ('Exterior boundary only', 'outer'), ('Interior boundaries only', 'inner')]:
+            perimeter.addAction(label, lambda checked=False, value=scope: self.select_face_perimeter(hit[0], value))
         menu.addAction('Choose overlapping face…',lambda:self.choose_face_candidates(position))
         if len(self.selected_body_ids()) >= 2:
             menu.addAction(self.combine_action)
@@ -1672,11 +1695,11 @@ class MainWindow(QMainWindow):
             menu.addAction('Delete', self.delete_selected)
         if key and key[0] == 'entity' and self.selected_construction_curves():
             menu.addAction('Toggle Construction', self.convert_construction)
-        if key and key[0] in ('extrude','extrude_part','transform','boolean','chamfer',*HOUSING_TYPES):
+        if key and key[0] in ('extrude','extrude_part','transform','boolean','chamfer','fillet',*HOUSING_TYPES):
             menu.addAction('Edit Operation…',self.edit_operation)
-        if key and key[0] in ('extrude_part','transform','boolean','chamfer',*HOUSING_TYPES):
+        if key and key[0] in ('extrude_part','transform','boolean','chamfer','fillet',*HOUSING_TYPES):
             menu.addAction('Delete',self.delete_selected)
-        if key and key[0] in ('entity', 'box', 'extrude', 'chamfer'):
+        if key and key[0] in ('entity', 'box', 'extrude', 'chamfer', 'fillet'):
             menu.addAction('Edit Parameters', self.focus_parameters)
         if key and key[0] in ('entity', 'sketch', 'extrude'):
             menu.addAction(self.edit_sketch_action)
@@ -1788,7 +1811,7 @@ class MainWindow(QMainWindow):
         key = self.browser_key
         if key and key[0] == 'body':
             key = (self.document.feature(key[1]).type,key[1])
-        if not key or key[0] not in ('extrude','extrude_part','transform','boolean','chamfer',*HOUSING_TYPES):
+        if not key or key[0] not in ('extrude','extrude_part','transform','boolean','chamfer','fillet',*HOUSING_TYPES):
             return
         if self.has_pending_edits() and not self.apply_dimensions():
             return
@@ -1804,7 +1827,7 @@ class MainWindow(QMainWindow):
             if feature.type == 'split_part':
                 feature = self.document.feature(p.split_id)
             return mobile_housing.open_form(self, getattr(mobile_housing, feature.type), feature)
-        if feature.type == 'chamfer':
+        if feature.type in ('chamfer', 'fillet'):
             self.operation_panel.open_chamfer(p, feature=feature)
             return
         self.operation_panel.open(feature=feature,
@@ -1842,11 +1865,72 @@ class MainWindow(QMainWindow):
             self.viewport.show_selection()
         menu = QMenu(self)
         menu.addAction(self.tangent_chain_action)
+        menu.addAction(self.connected_chain_action)
+        menu.addAction(self.fillet_action)
         menu.addAction(self.chamfer_action)
         menu.popup(position)
         self._context_menu = menu
 
+    def select_face_perimeter(self, face, scope='all'):
+        from hero_cad.chamfers import face_perimeter
+        doc = self.document
+        owners = [i for i in doc.active_body_ids
+                  if any(face.IsSame(f) for f, _ in doc.face_lineages[i])]
+        try:
+            if len(owners) != 1:
+                raise ValueError('Select a face belonging to one current body.')
+            target = owners[0]
+            if scope == 'body':
+                from OCP.TopAbs import TopAbs_EDGE
+                from hero_cad.chamfers import edge_reference
+                from hero_cad.face_history import subshapes
+                edges = []
+                for edge in subshapes(doc.solid_shapes[target], TopAbs_EDGE):
+                    try:
+                        edge_reference(edge, doc.face_lineages[target])
+                    except ValueError:
+                        continue
+                    edges.append(edge)
+            else:
+                edges = face_perimeter(face, doc.face_lineages[target], scope)
+            if not edges:
+                raise ValueError('This boundary contains no eligible edges.')
+            doc.edge_references(edges)
+            if self.viewport.selection_mode in ('face', 'profile'):
+                self.selection_choice.setCurrentIndex(self.selection_choice.findData('edge'))
+            self.viewport.select_edges(edges)
+            self.statusBar().showMessage(f'{len(edges)} boundary edges selected. Shift-click to adjust.', 8000)
+        except ValueError as error:
+            self.statusBar().showMessage(str(error), 8000)
+
+    def select_connected_chain(self):
+        from hero_cad.chamfers import connected_candidates, edge_description
+        from PySide6.QtGui import QCursor
+        selected, reason = self.selected_chamfer_edge()
+        if selected is None:
+            self.statusBar().showMessage(reason, 5000)
+            return
+        target, _ = selected
+        edges = [item.shape for item in self.viewport.selections]
+        doc = self.document
+        candidates = connected_candidates(edges, doc.solid_shapes[target], doc.face_lineages[target])
+        if not candidates:
+            self.statusBar().showMessage('No adjacent eligible edges remain.', 5000)
+            return
+        menu = QMenu('Add a connected edge', self)
+        for edge in candidates:
+            _, ref = doc.edge_reference(edge)
+            action = menu.addAction(edge_description(ref))
+            action.hovered.connect(lambda e=edge: self.viewport.select_edges((*edges, e)))
+            action.triggered.connect(lambda checked=False, e=edge: self.viewport.select_edges((*edges, e)))
+        menu.aboutToHide.connect(lambda: self.viewport.select_edges(edges))
+        self._context_menu = menu
+        menu.popup(QCursor.pos())
+
     def chamfer_selected(self):
+        self.treat_selected_edges(fillet=False)
+
+    def treat_selected_edges(self, *, fillet):
         if self.viewport.sketch.active_id:
             return
         if self.has_pending_edits() and not self.apply_dimensions():
@@ -1856,7 +1940,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(reason, 5000)
             return
         target, edge = selected
-        self.operation_panel.open_chamfer(ChamferParameters(target, edge))
+        parameters = FilletParameters(target, edge) if fillet else ChamferParameters(target, edge)
+        self.operation_panel.open_chamfer(parameters)
 
     def extrude_selected(self):
         selected = self.viewport.profiles.selection
