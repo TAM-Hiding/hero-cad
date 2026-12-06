@@ -62,7 +62,17 @@ These cases establish the result-validation stage for this fixture. They do
 not establish the failure cause of an operator's separate bayonet model.
 See the [raw probe](../artifacts/mechanical-edge-treatment/baseline-slot-probe.json).
 
-A second independent component uses both milled openings and exterior corners.
+A separate two-bore enclosure exposed a reproducible reference-acquisition
+failure. Two R4 through-bores in a 60 × 32 × 18 mm block were followed by a
+1.5 mm inward Shell. The two upper circular edges are native manifold
+boundaries. PR #56 could not identify the two adjacent faces because the bore
+walls shared a cylindrical support classification. The current version
+distinguishes the trimmed faces, resolves both circles, and applies a 0.35 mm
+equal-distance chamfer. Measured material removal of 3.168558 mm³ agrees with
+two analytical countersinks. The regression also checks native reopen and
+body ownership. See the [document-level fixture](../tests/test_shell_bore_edge_treatment.py).
+
+The integrated instrument housing uses both milled openings and exterior corners.
 The 0.75 mm bevel on the four top pocket edges traverses two lines and two
 arcs. The 2 mm fillet at the pocket floor generates two cylindrical faces and
 two toroidal faces. The lower exterior edge adds a convex R1.25 fillet.
