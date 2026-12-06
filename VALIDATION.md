@@ -2,6 +2,43 @@
 
 # Core interaction consolidation — 2026-12-05
 
+### Initial complete CI and fixture corrections
+
+Complete candidate `600c9377217ade6ad43f37e82becfb130de9d7cb` reached all tests.
+Push run 317: Ubuntu 24.04 **1,680 passed, 22 failed, 279 warnings**, 916.97 s;
+PR run 318: **1,680 passed, 22 failed, 279 warnings**, 998.79 s. Both canceled
+Ubuntu 22.04 through the existing fail-fast matrix. No geometry/export failure
+was ignored. The 22 failures were investigated as these explicit test contracts:
+
+- Nine origin/grid-only cases now also acquire real box endpoints on origin planes.
+  Their fixture is intentionally empty; existing model-reference tests retain the
+  endpoint coverage. The old multi-tool fixture also retains a visible camera span
+  formerly supplied by its box.
+- Five invalid-input cases still expected one Escape to leave Circle. They now
+  assert cleared transient state/history with Circle ready, then second Escape to Select.
+- Two XZ face-access cases left visible/coincident source profiles. Their deliberate
+  face workflow uses Faces Only, with separate Smart region coverage unchanged.
+- One reset case assumed the former combined Viewport category. It resets Sketch
+  Visibility and X-ray Appearance independently, asserting unrelated settings/history remain.
+- Four new raster negative controls and one legacy translucent control allowed live
+  observers to restore the very uniforms/opacity they deliberately invalidated.
+  Settled fixed physical viewport dimensions plus frozen updates/recoloring during
+  negative capture retain the same positive/negative thresholds and exact coordinates.
+
+These corrections change **tests only**; application source, model and exports
+remain identical to the reviewed candidate. Focused semantic/persistence groups:
+**50 passed**, 14 upstream warnings, 142.09 s. The same 13 rendering/reset cases
+pass at **1280×1024** (32 warnings, 43.88 s) and **1600×1100** (32 warnings,
+23.18 s), without summing the repeated cases. A transient test-edit indentation
+error caused collection to stop and was corrected before these runs. An interrupted
+focused run and stale local Xvfb lock are not claimed as completed verification.
+The corrected complete candidate is being sent through full Ubuntu CI.
+
+The initial local consolidated run also exposed an Expanded operation-placement
+assertion; its isolated case passed and all **13 operation-appearance cases passed**,
+13.27 s. Remaining full-run details are recorded below once collected; it is not
+represented as a passing Debian run.
+
 Baseline PR #55 head `4eae246a2cfcaccaa7751e21f83599dba5f53d1d` remains
 draft/unmerged. Its exact-head Actions run 314 passed both Ubuntu jobs (24.04:
 1,599 passed, 256 warnings, 1265.31 s). The five stacked head runs/ancestry and

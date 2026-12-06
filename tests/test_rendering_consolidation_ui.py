@@ -4,7 +4,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QPushButton
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from hero_cad.document import Document
 from hero_cad.features import BoxParameters
@@ -51,7 +51,7 @@ def family_coverage(v, frame, pixels):
 
 
 @pytest.mark.parametrize('support', ['XY', 'XZ', 'face', 'offset'])
-def test_grid_two_families_keep_equal_coverage_after_fractional_pan_and_tiny_roll(qtbot, tmp_path, support):
+def test_grid_two_families_keep_equal_coverage_after_fractional_pan_and_tiny_roll(qtbot, tmp_path, support, monkeypatch):
     w = window(qtbot, tmp_path)
     d, v = w.document, w.viewport
     if support in ('XY', 'XZ'):
@@ -74,6 +74,12 @@ def test_grid_two_families_keep_equal_coverage_after_fractional_pan_and_tiny_rol
     v.support_actor.VisibilityOff()
     for _, actor in (w.construction_planes.normal, w.construction_planes.selected):
         actor.VisibilityOff()
+    # The negative control reproduces a specific physical-pixel phase. Settle
+    # native layout before choosing a 10-physical-pixel interval; a pending
+    # three-pixel viewport resize would otherwise change that phase on CI.
+    v.setFixedSize(672, 696)
+    QApplication.processEvents()
+    qtbot.waitUntil(lambda: tuple(v.GetRenderWindow().GetSize()) == (672, 696))
     frame = d.feature(sid).parameters.frame
     camera, g = v.renderer.GetActiveCamera(), v.sketch.guides
     camera.SetViewUp(*frame.v)
@@ -92,11 +98,16 @@ def test_grid_two_families_keep_equal_coverage_after_fractional_pan_and_tiny_rol
     # two half-strength pixels, the other concentrated in one. Total coverage
     # stays equal, so this is a legibility defect, not lost geometric lines.
     uniforms = g.minor_actor.GetShaderProperty().GetVertexCustomUniforms()
-    uniforms.SetUniformf('gridCenter', .5)
-    original = family_coverage(v, frame, capture(v))
+    with monkeypatch.context() as patch:
+        # Camera/layout observers must not restore the corrected uniform while
+        # deliberately rendering its former value for this negative control.
+        patch.setattr(g, 'update', lambda: None)
+        uniforms.SetUniformf('gridAlign', 1.)
+        uniforms.SetUniformf('gridCenter', .5)
+        original = family_coverage(v, frame, capture(v))
     assert abs(original[0, 0]-original[1, 0]) >= 10
     assert abs(original[0, 1]-original[1, 1]) <= 2
-    uniforms.SetUniformf('gridCenter', .75)
+    g.update()
     for mode in ('Orange', 'Celadon', 'Off'):
         v.set_xray_mode(mode)
         w.presentation.set_high_vis(mode != 'Off')

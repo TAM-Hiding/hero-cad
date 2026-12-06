@@ -172,8 +172,18 @@ print(json.dumps(Preferences(QSettings(sys.argv[1],QSettings.IniFormat)).values)
 def test_defaults_reset_only_by_explicit_button_and_invalid_general_pref(qtbot,tmp_path):
     w=window(qtbot);dialog=settings(w)
     type_number(qtbot,dialog.controls[SKETCH],10);type_number(qtbot,dialog.controls[GENERAL],90)
+    w.preference_store.set('grid/v1/color','Purple')
+    w.preference_store.set('presentation/v1/high_vis_body_brightness',121)
+    before=w.document.features,tuple(w.document._undo),tuple(w.document._redo)
+    dialog.categories.setCurrentRow(CATEGORIES.index('Sketch Visibility'))
+    qtbot.mouseClick(dialog.restore_button,Qt.LeftButton)
+    assert dialog.controls[SKETCH].value()==35 and dialog.controls[GENERAL].value()==90
+    dialog.categories.setCurrentRow(CATEGORIES.index('X-ray Appearance'))
     qtbot.mouseClick(dialog.restore_button,Qt.LeftButton)
     assert dialog.controls[SKETCH].value()==35 and dialog.controls[GENERAL].value()==85
+    assert w.preference_store.get('grid/v1/color')=='Purple'
+    assert w.preference_store.get('presentation/v1/high_vis_body_brightness')==121
+    assert (w.document.features,tuple(w.document._undo),tuple(w.document._redo))==before
     for invalid in (-1,101,True,3.5,float('nan'),'bad'):
         with pytest.raises(ValueError):w.preference_store.set(GENERAL,invalid)
     saved=QSettings(str(tmp_path/'bad.ini'),QSettings.IniFormat);saved.setValue(GENERAL,'bad')

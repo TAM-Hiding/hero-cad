@@ -65,7 +65,9 @@ def test_finish_explicit_profile_access_extrude_reopen_and_normal_faces(qtbot,pl
     sid=enter(w,plane);c=Circle(10,10,3);w.document.add_entity(sid,c);w.refresh()
     frame=w.document.feature(sid).parameters.frame
     w.finish_sketch();view_plane(v,frame)
-    # In normal model mode, a click inside the hidden profile picks the real body.
+    # Deliberate face access overrides a visible/coincident source region in
+    # Smart Select, while the explicit profile workflow below remains available.
+    w.selection_choice.setCurrentIndex(w.selection_choice.findData('face'))
     qtbot.mouseClick(v,Qt.LeftButton,pos=pixel(v,frame.to_world((10,10))))
     assert v.selection and v.selection.kind=='face'
     w.browser.setCurrentItem(w.browser_items[('sketch',sid)])
