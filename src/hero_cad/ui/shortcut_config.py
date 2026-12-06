@@ -20,7 +20,7 @@ RESERVED = {
     'Ctrl+N': 'file.new', 'Ctrl+O': 'file.open', 'Ctrl+S': 'file.save',
     'Ctrl+Shift+S': 'file.save_as', 'Ctrl+Z': 'edit.undo',
     'Ctrl+Shift+Z': 'edit.redo', 'Ctrl+Y': 'edit.redo',
-    'Ctrl+C': None, 'Ctrl+V': None, 'Ctrl+X': None, 'Ctrl+A': None,
+    'Ctrl+C': 'edit.copy', 'Ctrl+V': 'edit.paste', 'Ctrl+X': None, 'Ctrl+A': None,
     'Alt+F4': None, 'Alt+F': None, 'Alt+E': None, 'Alt+V': None, 'Alt+S': None,
 }
 
