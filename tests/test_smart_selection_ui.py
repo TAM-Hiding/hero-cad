@@ -65,7 +65,9 @@ def test_smart_region_entity_multiselect_and_actual_extrude(qtbot, tmp_path):
     w = window(qtbot, empty=True)
     sid = enter(w)
     v, d = w.viewport, w.document
-    circles = (Circle(-6, 0, 4), Circle(6, 0, 4))
+    # Deliberately select in the opposite order to UUID canonicalization.
+    circles = (Circle(-6, 0, 4, id='ffffffff-ffff-4fff-8fff-ffffffffffff'),
+               Circle(6, 0, 4, id='00000000-0000-4000-8000-000000000001'))
     for entity in circles:
         d.add_entity(sid, entity)
     w.refresh(fit=True)
@@ -87,7 +89,10 @@ def test_smart_region_entity_multiselect_and_actual_extrude(qtbot, tmp_path):
     w.extrude_action.trigger()
     p = w.operation_panel
     p.distance.setValue(3)
-    assert tuple(p.definition().parameters.profiles) == tuple(r.reference for _, r in selected)
+    actual = p.definition().parameters.profiles
+    expected = tuple(r.reference for _, r in selected)
+    assert len(actual) == len(expected) == 2
+    assert frozenset(actual) == frozenset(expected)
     assert p.preview() and p.commit()
     assert len(d.active_body_ids) == 2
     assert sum(volume(d.solid_shapes[i]) for i in d.active_body_ids) == pytest.approx(96*np.pi)
