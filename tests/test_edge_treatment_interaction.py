@@ -140,3 +140,29 @@ def test_connected_branch_hover_cancel_then_select_one_neighbor(qtbot):
     assert len(v.selections) == 2
     assert sum(item.shape.IsSame(seed) for item in v.selections) == 1
     assert not w.document.can_undo
+
+
+def test_diagnose_contour_highlights_extra_edges_before_explicit_acceptance(qtbot):
+    w = slot_window(qtbot)
+    p, doc, v = w.operation_panel, w.document, w.viewport
+    before = state(doc)
+    undo, redo = list(doc._undo), list(doc._redo)
+    click(qtbot, v, (16, 7, 20))
+    w.chamfer_action.trigger()
+    p.quick_distance.setText('.5')
+    assert not p.automatic_preview()
+    qtbot.mouseClick(p.treatment.diagnose_button, Qt.LeftButton)
+    assert p.treatment.issue_actor.GetVisibility()
+    assert p.treatment.issue_mapper.GetInput().GetNumberOfLines() >= 3
+    assert '3 additional' in p.feedback.text()
+    assert p.treatment.accept_button.isVisible()
+    assert len(p.definition().parameters.edges) == 1
+    qtbot.mouseClick(p.treatment.accept_button, Qt.LeftButton)
+    assert len(p.definition().parameters.edges) == 4
+    assert p.automatic_preview()
+    assert not p.treatment.issue_actor.GetVisibility()
+    assert all(a is b for a, b in zip(state(doc), before))
+    assert (doc._undo, doc._redo) == (undo, redo)
+    qtbot.mouseClick(p.apply_button, Qt.LeftButton)
+    assert len(doc.features[-1].parameters.edges) == 4
+    assert len(doc._undo) == len(undo) + 1
