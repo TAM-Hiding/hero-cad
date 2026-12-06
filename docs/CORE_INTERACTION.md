@@ -138,6 +138,10 @@ associative source feature would violate the requested independence. No body cop
 or new native format was introduced. Advanced selection cycling, curved-edge/grid
 intersections, driving dimensions and persistent geometric constraints remain future work.
 
+For an independent repeated prismatic component, copy its source sketch into a new
+sketch, extrude New Body, then use Move/Rotate. This recreates a parameter-defined
+part; it does not claim to freeze or duplicate an arbitrary body's feature history.
+
 ## Install/update and operator checklist
 
 From the existing repository, preserving any local work:

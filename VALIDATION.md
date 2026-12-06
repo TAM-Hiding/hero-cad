@@ -32,12 +32,50 @@ pass at **1280×1024** (32 warnings, 43.88 s) and **1600×1100** (32 warnings,
 23.18 s), without summing the repeated cases. A transient test-edit indentation
 error caused collection to stop and was corrected before these runs. An interrupted
 focused run and stale local Xvfb lock are not claimed as completed verification.
-The corrected complete candidate is being sent through full Ubuntu CI.
+The corrected complete candidate and final verification are recorded below.
 
-The initial local consolidated run also exposed an Expanded operation-placement
-assertion; its isolated case passed and all **13 operation-appearance cases passed**,
-13.27 s. Remaining full-run details are recorded below once collected; it is not
-represented as a passing Debian run.
+The initial local consolidated run finished **1,682 passed, 20 failed, 291 warnings**,
+2714.98 s. It retained the old in-memory test definitions while fixtures were being
+corrected: one face-cap default, one category reset, two face access, nine origin
+endpoint cases, five Escape cases and one legacy raster negative control. Its
+filesystem-scanning rebranding test also saw the transient test-edit indentation
+error; corrected AST/installed identity coverage passes **1 test**, 2.33 s.
+This mixed-time diagnostic is not represented as a passing/final Debian run.
+
+A provisional progress-to-test mapping used a different collection count and
+misidentified an Expanded placement assertion. The final report shows no such
+failure (nor a palette/scope failure). The isolated placement case and all **13
+operation-appearance cases pass**, 13.27 s. Only final pytest reports determine
+the failure list. The corrected full CI uses immutable checkouts and is the
+authoritative complete-candidate verification.
+
+### Corrected complete CI
+
+The fixture-corrected candidate `f2fe172c42131a1a5474f864e2227ee5edd29ae8`
+completed run 319 on Ubuntu 22.04 with **1,701 passed, one failed, 291 warnings**,
+1025.63 s. Run 320 independently reached the same single failure on 22.04
+(1444.21 s), while 24.04 passed **all 1,702 tests**, 291 warnings, 1026.13 s.
+The remaining failure compared selection click order against the existing canonical
+UUID ordering. Complete persistent profile identities matched. The test now checks
+exact membership and cardinality, with fixed UUIDs deliberately opposing click order;
+application behavior was not changed. The complete Smart Select group then passed
+**24 tests**, two upstream warnings, 206.97 s.
+
+Final test candidate: `1b80559f535804820c7c5c9ceee4b4f2326e6576`.
+[Actions 322](https://github.com/TAM-Hiding/hero-cad/actions/runs/47612712662)
+uses clean immutable checkouts, Python 3.12, Qt xcb/Xvfb and Mesa software OpenGL.
+
+| Platform | Result | Elapsed |
+| --- | --- | --- |
+| Ubuntu 22.04 | 1,702 passed, 291 warnings | 1670.20 s |
+| Ubuntu 24.04 | 1,702 passed, 291 warnings | 1027.23 s |
+
+Both jobs are successful; clean installations and dependency consistency checks
+pass. Neither final job fails or skips any tests. Warnings are upstream VTK/NumPy
+2.5 shape-assignment deprecations
+and the existing Qt `setActiveWindow` deprecation; Actions' Node 20 migration notices
+are separate runner notices. Later documentation-only completion changes do not
+change source, tests, tools, models or manufacturing exports from this candidate.
 
 Baseline PR #55 head `4eae246a2cfcaccaa7751e21f83599dba5f53d1d` remains
 draft/unmerged. Its exact-head Actions run 314 passed both Ubuntu jobs (24.04:
@@ -91,9 +129,9 @@ All were fixed with negative real-widget coverage. Reviewer initial focused grou
 original reproductions: **11 passed**, no warnings, 12.73 s; no residual findings.
 No third independent review was performed.
 
-Complete local consolidated regression is running; its final results and candidate
-CI are recorded in the completion entry before final handoff. All failures are
-investigated rather than dismissed as baseline.
+The initial local consolidated result and corrected immutable candidate CI results
+are recorded above.
+All failures are investigated rather than dismissed as baseline.
 
 Compilation/scoped source/docs whitespace checks pass. `python -m pip check` cannot
 run because this reused uv environment has no pip module; `uv pip check --python

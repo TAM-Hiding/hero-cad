@@ -12,9 +12,9 @@ ancestor chain; `git merge-base --is-ancestor` passed for each consecutive head.
 | [53](https://github.com/TAM-Hiding/hero-cad/pull/53) | `3afe371bbd14fd15d55d32177b4cff77d581e7f5` | #52 branch | [296: success](https://github.com/TAM-Hiding/hero-cad/actions/runs/46842957405) |
 | [54](https://github.com/TAM-Hiding/hero-cad/pull/54) | `32b8412cceafc2720655dacf0ff39bb68e2947d8` | #53 branch | [307: success](https://github.com/TAM-Hiding/hero-cad/actions/runs/47008374169) |
 | [55](https://github.com/TAM-Hiding/hero-cad/pull/55) | `4eae246a2cfcaccaa7751e21f83599dba5f53d1d` | #54 branch | [314: success](https://github.com/TAM-Hiding/hero-cad/actions/runs/47497676905) |
-| Core interaction sprint | `feature/core-interaction-consolidation` | #55 branch | See final VALIDATION.md results |
+| [56](https://github.com/TAM-Hiding/hero-cad/pull/56) | `1b80559f535804820c7c5c9ceee4b4f2326e6576` (verified test candidate; completion commit changes docs only) | #55 branch | [322: success, both platforms](https://github.com/TAM-Hiding/hero-cad/actions/runs/47612712662) |
 
-All five inspected PRs remain draft/open, unmerged, and GitHub reports each
+All six inspected PRs remain draft/open, unmerged, and GitHub reports each
 mergeable against its current base. The API lists no submitted GitHub reviews;
 independent engineering reviews are recorded in the PR descriptions/validation
 documents, not misrepresented as formal GitHub approvals. Final head CI statuses
@@ -29,6 +29,11 @@ heads also have successful CI, including run 314 at the exact #55 baseline.
 The current sprint adds consolidated verification, rather than rerunning every
 older branch independently. Earlier warnings and corrected failures remain in
 their original reports; they are not erased by this assessment.
+
+PR #56's immutable final test candidate passes **1,702 tests on Ubuntu 22.04 and
+1,702 on Ubuntu 24.04**, with 291 upstream deprecation warnings per job, no failures
+and no skipped tests. The completion commit only updates documentation; application
+source, tests, tools and acceptance artifacts remain identical to that candidate.
 
 Operator-confirmed acceptance includes #51 exact references, configurable symbols
 and the ghosting correction; recent interactive extrusion/cutting, custom Tool
