@@ -1,0 +1,3815 @@
+{
+  "source": "/tmp/hero-core-baseline/src/hero_cad/__init__.py",
+  "samples": [
+    {
+      "sketch_count": 47,
+      "initial_bodies": 3,
+      "initial": {
+        "distance_text": "0",
+        "operation": "join",
+        "candidate_created": false,
+        "preview_timer_active": false
+      },
+      "operations": [
+        {
+          "operation": "extrude_activation_sync",
+          "elapsed_ms": 39.60235699992154,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.0227140001006774,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.046870999971361,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 0.38404700001137826,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "initial_idle_260ms",
+          "elapsed_ms": 260.87226499998906,
+          "phases": []
+        },
+        {
+          "operation": "explicit_exact_preview",
+          "elapsed_ms": 130.7395290000386,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.3196220000963876,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.3396529999454287,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02335499993932899,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.020661000007748953,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015572000052088697,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.05808699995668576,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015200000007098424,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014901000099598605,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01495499998327432,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01450800004931807,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012590999972417194,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012945999969815603,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01227500001732551,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012843999911638093,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012373999993542384,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013908000028095557,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012262000041118881,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012029999993501406,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01265200000943878,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012783999977727944,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012766000054398319,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012394000009408046,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012905999938084278,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0129489999380894,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01309699996454583,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012101000038455823,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012248999951225414,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012796999953934574,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0117869999485265,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012199999900985858,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012032999961775204,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013276000004225352,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012441999956536165,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013083999988339201,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012038000022585038,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012011999956484942,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01243400004113937,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012449999985619797,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0124450000384968,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012419000086083543,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013226000078248035,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012212000001454726,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012407999975039274,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0169810000443249,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.18654899997727625,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.018605000036586716,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013815999977850879,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013465000051837706,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.1114809999762656,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015060999999150226,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01285700000153156,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013695000006919145,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0070759999744041124,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.0445460000028106,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.0612379999201949,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.extrude",
+              "elapsed_ms": 2.265460999979041,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.run",
+              "elapsed_ms": 5.289173999926788,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.propagate",
+              "elapsed_ms": 5.950601999984428,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.combine",
+              "elapsed_ms": 13.026813000010407,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.classify",
+              "elapsed_ms": 0.5837359999532055,
+              "outcome": "ok"
+            },
+            {
+              "phase": "preview.extrude.evaluate",
+              "elapsed_ms": 16.10382199999094,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 17.595894999999473,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.edit",
+              "elapsed_ms": 18.258567999964725,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 32.08754099989619,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 0.13061800007108104,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 0.04073299999163282,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 25.38209200008623,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 48.57747999994899,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "extrusion_commit",
+          "elapsed_ms": 95.34585900007642,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.0487220000641173,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.0899239999844212,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.643538000053013,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 5.152466000026834,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 5.132185999968897,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 24.358329000051526,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 4.0142699999705656,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 23.86653500002467,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 26.491621999980453,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 21.316682000019682,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 80.90851399992971,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "undo",
+          "elapsed_ms": 132.2225139999773,
+          "phases": [
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02439200000026176,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01937999991241668,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.016407999964940245,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.021607000007861643,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01489700002821337,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014979999946262978,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015133000033529243,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013842000043950975,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01362000000426633,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01493100000971026,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013918000036028388,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012505000086093787,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012282000056984543,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02941800005373807,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014414000020224194,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.017933999970409786,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013947999946140044,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012932999993608973,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014009999972586229,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013114000012137694,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013900999988436524,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013521000028049457,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01346099998045247,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01472600001761748,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013623999961964728,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013327000033314107,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013891000094190531,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013125999998919724,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013134000028003356,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012983000033273129,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013014000046496221,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013136999996277154,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014319000001705717,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012151000078119978,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01290299996981048,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012473000083446095,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012957999956597632,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012254000012035249,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01388299995142006,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012493000099311757,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014778000036130834,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012741999967147422,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01493000002028566,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014759000009689771,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013515999967239622,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012667999953919207,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012544000014713674,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013513999988390424,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013274000025376154,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011777999930018268,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 1.2460710000823383,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 21.034860999975535,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 0.9521040000208814,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 25.354748000040672,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 2.124266999999236,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 24.79203299992605,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 30.384608999952434,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 8.052134000081423,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 1.9401239999297104,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 30.902181999977074,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 75.93373700001393,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "redo",
+          "elapsed_ms": 139.6498409999367,
+          "phases": [
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.023802999976396677,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.019601999952101323,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.016705000007277704,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.018825999973159924,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014251000038711936,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014666999959445093,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.023601000066264533,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.18369800000073155,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.016008999978112115,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014014000043971464,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0466660000029151,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.018004000025939604,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01410900006248994,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01387299994348723,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014100000043981709,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014349999901241972,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012111999922126415,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012765999940711481,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013407999972514517,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012521000030574214,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012270000070202514,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012599999990925426,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013669999930243648,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012255999990884447,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012617999914255051,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01272199995128176,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012770000012096716,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01263900003323215,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013280999951348349,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013765000062448962,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013275000014800753,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012372000014693185,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011967000091317459,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013225999964561197,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012188000027890666,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012301999959163368,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012931000014759775,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011886000038430211,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01291399996716791,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013273999911689316,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01257100007023837,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01831600002333289,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013336000051822339,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012967000088792702,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011857000004056317,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012599999990925426,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01291499995659251,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011963000019932224,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012806999961867405,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.1889549999987139,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.006972999926802004,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.0659990000476682,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.0815169999887075,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.extrude",
+              "elapsed_ms": 2.2068220000619476,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.run",
+              "elapsed_ms": 2.7134160000059637,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.propagate",
+              "elapsed_ms": 5.742899999972906,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.combine",
+              "elapsed_ms": 9.744912999963162,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.classify",
+              "elapsed_ms": 0.4663879999498022,
+              "outcome": "ok"
+            },
+            {
+              "phase": "preview.extrude.evaluate",
+              "elapsed_ms": 12.666354000089086,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 14.241891999972722,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 34.19249000000946,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.7703770000707664,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 39.04953900007513,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 2.2907789999635497,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 24.47799699996267,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 23.376481000013882,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 3.7253030000101717,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 1.067344000034609,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 24.707911999939824,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 57.582566999940354,
+              "outcome": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sketch_count": 47,
+      "initial_bodies": 3,
+      "initial": {
+        "distance_text": "0",
+        "operation": "join",
+        "candidate_created": false,
+        "preview_timer_active": false
+      },
+      "operations": [
+        {
+          "operation": "extrude_activation_sync",
+          "elapsed_ms": 43.919726000012815,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 0.8905469999263005,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 0.9074170000076265,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 0.3876410000884789,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "initial_idle_260ms",
+          "elapsed_ms": 260.5819610000708,
+          "phases": []
+        },
+        {
+          "operation": "explicit_exact_preview",
+          "elapsed_ms": 153.2318510001005,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.4484289999927569,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.4707560000033482,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.1052470000786343,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01871500001016102,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.017329000002064276,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.018638000028659008,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01492000001235283,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01499999996212864,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0151589999859425,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01489600003878877,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014132999922367162,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013713000043935608,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013686999977835512,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012717999993583362,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012385999980324414,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013628000033349963,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.017397999954482657,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013184000067667512,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013250000051812094,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.11036000000785862,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015065999946273223,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01262800003587472,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012739999988298223,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013250000051812094,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013805999969918048,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013644000091517228,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012225999967085954,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01276799991956068,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013383999998950458,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013173000070310081,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012790000027962378,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012091999906260753,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013264999893181084,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012284000035833742,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012850999951297126,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013090000038573635,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012971000046491099,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012359000038486556,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012717000004158763,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013719999969907803,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012392000030558847,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011986999993496283,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013451999961944239,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012420000075508142,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01343799999631301,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012594999930115591,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01222800005962199,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011841999935313652,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01252699996712181,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01200299993797671,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012401000049067079,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013612999964607297,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0053080000270711025,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 0.8867239999972298,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 0.8990139999696112,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.extrude",
+              "elapsed_ms": 2.4775159999990137,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.run",
+              "elapsed_ms": 2.6901100000031875,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.propagate",
+              "elapsed_ms": 7.0212720000881745,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.combine",
+              "elapsed_ms": 11.444685000014942,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.classify",
+              "elapsed_ms": 0.5178100000193808,
+              "outcome": "ok"
+            },
+            {
+              "phase": "preview.extrude.evaluate",
+              "elapsed_ms": 15.055754000059096,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 16.382509999971262,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.edit",
+              "elapsed_ms": 17.24626299994725,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 32.597226999996565,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 0.09868699999060482,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 0.033949999988180934,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 28.045260999988386,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 64.48625099994842,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "extrusion_commit",
+          "elapsed_ms": 99.95638599991707,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.7786360000400236,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.7970009999999093,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.754575999939334,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 4.704712000034306,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 2.9200300000411517,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 24.391310999931193,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 4.155199000024368,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 23.465346999955727,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 27.540792999957375,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 21.921023000004425,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 84.13802200004739,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "undo",
+          "elapsed_ms": 187.6629180000009,
+          "phases": [
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.20732799998768314,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.021821000018462655,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01612799997019465,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02174600001580984,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014875000033498509,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014674999988528725,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015579999967485492,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013488000035977166,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013896000041313528,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012965999985681265,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01236699995388335,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013953000006949878,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012528000070233247,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01331200007825828,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012592000075528631,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012183999956505431,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013657000067723857,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012578999985635164,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013560000070356182,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013717000001634005,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01307399998040637,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012983000033273129,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012995000020055159,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012564000030579336,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01259400005437783,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013365999961933994,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012599999990925426,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014187000033416552,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012934999972458172,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01812100003917294,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014690999933009152,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014955999972698919,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015139999959501438,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01751700006025203,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014534999991155928,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013522000017474056,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013418999969871948,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012962999903720629,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013160000094103452,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012467000033211662,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012808999940716603,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012948000062351639,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014261999922382529,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012293000054341974,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01356300003862998,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012461999972401827,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012778000041180348,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013348000038604368,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011952000022574794,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012889000004179252,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 1.478551999980482,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 82.20234599991727,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.8285139999534294,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 88.38660999992953,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 3.9353949999849647,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 32.022313999959806,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 24.76152600002024,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 5.602502000101595,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 1.480786000001899,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 23.894547000054445,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 59.053101000017705,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "redo",
+          "elapsed_ms": 163.30792399992333,
+          "phases": [
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.024910000092859264,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.019314000041958934,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015552000036223035,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.020252000012987992,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015735000033600954,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015528000062658975,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.016541000036340847,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014587000009669282,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012934999972458172,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013352999985727365,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012860000083492196,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013352999985727365,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.017425000010007352,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015286000007108669,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013568999975177576,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01277600006233115,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012889000004179252,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012730999969789991,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013168000009500247,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012056999935339263,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012655999967137177,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012591999961841793,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013090999914311396,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01255900008345634,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012681999919550435,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012331999982961861,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01444299994091125,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013365999961933994,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012943999990966404,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011860999961754715,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012338000033196295,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012237999953867984,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.020683000002463814,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013265999996292521,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013796999951409816,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.033071000075324264,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013125000009495125,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013480999996318133,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01280000003589521,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012330999993537262,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012293000054341974,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013308000006873044,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0132210000174382,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012761999983013084,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012649000041164982,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012755000057040888,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012516999959188979,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.10537699995438743,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015434000033565098,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012824000009459269,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.005276999900161172,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.49007499999243,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.5079560000685888,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.extrude",
+              "elapsed_ms": 3.5887200000388475,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.run",
+              "elapsed_ms": 3.899626000020362,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.propagate",
+              "elapsed_ms": 6.106338999984473,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.combine",
+              "elapsed_ms": 11.252062999915324,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.classify",
+              "elapsed_ms": 0.4987800000435527,
+              "outcome": "ok"
+            },
+            {
+              "phase": "preview.extrude.evaluate",
+              "elapsed_ms": 15.620984999941356,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 17.16753699997753,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 46.38079500000458,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.6607059999387275,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 51.102388000003884,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 3.122813999993923,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 33.19810499999676,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 23.452696999925138,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 5.399674999921444,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 1.1591930000349748,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 22.777756999971643,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 56.20529700001953,
+              "outcome": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sketch_count": 47,
+      "initial_bodies": 3,
+      "initial": {
+        "distance_text": "0",
+        "operation": "join",
+        "candidate_created": false,
+        "preview_timer_active": false
+      },
+      "operations": [
+        {
+          "operation": "extrude_activation_sync",
+          "elapsed_ms": 49.16292699999758,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.1208710000119027,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.178901000002952,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 0.3996209999286293,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "initial_idle_260ms",
+          "elapsed_ms": 260.7328140001073,
+          "phases": []
+        },
+        {
+          "operation": "explicit_exact_preview",
+          "elapsed_ms": 161.70185100008894,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 0.9942460000047504,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.013286999977936,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.021003000028940733,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.018137000097340206,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015275000009751238,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.017228999922735966,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014725999903930642,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014003999922351795,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01555899996219523,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012900000001536682,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013530000046557689,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013849000083610008,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.11821099997177953,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01552499998069834,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013413000033324352,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014744999930371705,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013203000094108575,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013476000049195136,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012568000101964572,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012178000019957835,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013994000028105802,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012585000035869598,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012528999945971009,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012061999996149098,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012319999996179831,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012428000104591774,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013010999964535586,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013899000009587326,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013290000083543418,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012493999975049519,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012212000001454726,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012147999996159342,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012577000006785966,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013118999959260691,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011997000001429114,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0123109999776716,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011844000027849688,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012844000025324931,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012349000030553725,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011914000083379506,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011863999930028513,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011754000070141046,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012633999972422316,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012539000067590678,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014676999967377924,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011874000051648181,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012695000009443902,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012392000030558847,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012289999972381338,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012305999916861765,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012374999982966983,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013763999959337525,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0053659999821320525,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 0.7003780000331972,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 0.7110420000344675,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.extrude",
+              "elapsed_ms": 1.822869999955401,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.run",
+              "elapsed_ms": 2.1053599999731887,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.propagate",
+              "elapsed_ms": 5.382517999919401,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.combine",
+              "elapsed_ms": 8.814464000010958,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.classify",
+              "elapsed_ms": 0.491280000005645,
+              "outcome": "ok"
+            },
+            {
+              "phase": "preview.extrude.evaluate",
+              "elapsed_ms": 11.307651999914015,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 12.4899429999914,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.edit",
+              "elapsed_ms": 13.201466000055007,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 32.478452000077596,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 0.20338699994226772,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 0.04938699999001983,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 38.47027699998762,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 71.36556400007521,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "extrusion_commit",
+          "elapsed_ms": 109.13688300001922,
+          "phases": [
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 0.9466689999726441,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 0.9619669999665348,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.4129049999382914,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 3.7364920000300117,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 2.3337530000162587,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 26.141703999996935,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 4.426086000080431,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 36.19770899990726,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 40.64170499998454,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 23.37707300000602,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 99.16241100006573,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "undo",
+          "elapsed_ms": 158.22964999995293,
+          "phases": [
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.034860000027947535,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.027659000011226453,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.026002000026892347,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.07689899996421445,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.029603000029965187,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02600700008770218,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02363999999488442,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0843610000629269,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.14407699995899748,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.03221300005407102,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.055434999921999406,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.04789499996604718,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.021455000023706816,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.38505700001678633,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.023510999994869053,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.026793999950314173,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 5.876792000094611,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.08627700003671634,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01976300006845122,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.016757000025791058,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.055650000035711855,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01754199990955385,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015721000067969726,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013441999954011408,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.025704999984554888,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015677000078540004,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013781999996353989,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013670000043930486,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013752000086242333,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012695999998868501,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012016000027870177,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01241000006757531,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012373000004117785,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015410000060001039,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015791000009812706,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014054000075702788,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012438999988262367,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01276400007554912,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012577000006785966,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013006000017412589,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013077000062367006,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015748000009807583,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.12361100004909531,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.018720999946708616,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01611999994111102,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014815999975326122,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01625100003366242,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.039913999898999464,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013554000020121748,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013358999922274961,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 11.781548999920233,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 23.211268999943968,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.0606799999095529,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 30.36683699997411,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 4.838335999920673,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 35.529737000047135,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 27.57503300006192,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 4.002033000006122,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 1.3870789999828048,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 35.12998599990169,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 71.78568899996662,
+              "outcome": "ok"
+            }
+          ]
+        },
+        {
+          "operation": "redo",
+          "elapsed_ms": 169.43523099996582,
+          "phases": [
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.09688700004062412,
+              "outcome": "ok",
+              "kind": "box"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02108600006067718,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.016611000091870665,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.02311799994458852,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015500999893447442,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.014827999962108152,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.015880999967521348,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01397300002281554,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013264000017443323,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013442000067698245,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01419199998053955,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012825999988308467,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012077999940629525,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013453000065055676,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013259999946058088,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012383000012050616,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012193999964438262,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.011924000091312337,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013949999924989243,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012165000043751206,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012326000046414265,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012221000019962958,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01242400003320654,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013189000014790508,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012499000035859353,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012793999985660776,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012995000020055159,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01317600003858388,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013005999903725751,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0125629999274679,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013061000004199741,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012819000062336272,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012979000075574731,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01257100007023837,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.0120590000278753,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013866000017515034,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013581999951384205,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013482999975167331,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013093999996272032,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013201999990997138,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012840999943364295,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012448000006770599,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013612000088869536,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012046999927406432,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013537999961954483,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01261600004909269,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012061000006724498,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.013291000072968018,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.012566000009428535,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.01421499996467901,
+              "outcome": "ok",
+              "kind": "sketch"
+            },
+            {
+              "phase": "document.dependencies",
+              "elapsed_ms": 0.069568999947478,
+              "outcome": "ok",
+              "kind": "extrude"
+            },
+            {
+              "phase": "profile.legacy",
+              "elapsed_ms": 1.260953000041809,
+              "outcome": "ok"
+            },
+            {
+              "phase": "profile.resolve",
+              "elapsed_ms": 1.2757810000039171,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.extrude",
+              "elapsed_ms": 3.8023500000008426,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.run",
+              "elapsed_ms": 4.741185999932895,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.propagate",
+              "elapsed_ms": 6.656097000018235,
+              "outcome": "ok"
+            },
+            {
+              "phase": "kernel.boolean.combine",
+              "elapsed_ms": 15.612181999927088,
+              "outcome": "ok"
+            },
+            {
+              "phase": "face_history.classify",
+              "elapsed_ms": 0.6727759999876071,
+              "outcome": "ok"
+            },
+            {
+              "phase": "preview.extrude.evaluate",
+              "elapsed_ms": 20.29028100002961,
+              "outcome": "ok"
+            },
+            {
+              "phase": "document.regenerate",
+              "elapsed_ms": 21.86146099995767,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.tessellate",
+              "elapsed_ms": 43.07652499994674,
+              "outcome": "ok"
+            },
+            {
+              "phase": "display.edge_mesh",
+              "elapsed_ms": 1.388571999996202,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.prepare_display",
+              "elapsed_ms": 47.115754000060406,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.publish_display",
+              "elapsed_ms": 2.7103950000082477,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 30.446193999978277,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 27.739490000044498,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.browser",
+              "elapsed_ms": 3.4691509999902337,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.properties",
+              "elapsed_ms": 0.9511729999758245,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.render",
+              "elapsed_ms": 29.950643000006494,
+              "outcome": "ok"
+            },
+            {
+              "phase": "ui.refresh",
+              "elapsed_ms": 64.85679699994762,
+              "outcome": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "median_ms": {
+    "extrude_activation_sync": 43.919726000012815,
+    "initial_idle_260ms": 260.7328140001073,
+    "explicit_exact_preview": 153.2318510001005,
+    "extrusion_commit": 99.95638599991707,
+    "undo": 158.22964999995293,
+    "redo": 163.30792399992333
+  },
+  "semantics": "Synchronous callback samples with Render; fixed 260ms initial idle separately includes event delivery and any automatically scheduled evaluation. Phases are inclusive. No physical workstation claim.",
+  "runtime": {
+    "python": "3.12.16",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "qt": "6.8.3",
+    "ocp": "7.9.3.1.1",
+    "vtk": "9.6.2",
+    "display": "localhost:735",
+    "rendering": "Xvfb software GL, LP_NUM_THREADS=2"
+  }
+}

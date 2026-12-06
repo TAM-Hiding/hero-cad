@@ -1,0 +1,389 @@
+{
+  "samples": 60,
+  "elapsed_ms": [
+    68.37285599999632,
+    52.32758800002557,
+    52.28752499988332,
+    49.6719430000212,
+    52.38918400004877,
+    51.15050999984305,
+    48.703412000122626,
+    49.667415000158144,
+    49.757515000010244,
+    50.22856000005049,
+    50.50737800002025,
+    49.42862000007153,
+    50.40479900003447,
+    49.468926999907126,
+    51.849149999952715,
+    50.13741699985985,
+    49.91833300005055,
+    48.07011100001546,
+    48.83385199991608,
+    49.3770929999755,
+    48.64366200013137,
+    53.33837599982871,
+    51.4787869999509,
+    59.96826099999453,
+    138.89152199999444,
+    60.976621999998315,
+    58.272183000099176,
+    62.94089299990446,
+    57.58369299996957,
+    62.21890599999824,
+    60.50281900002119,
+    55.856960000028266,
+    57.49747499999103,
+    53.82584499989207,
+    55.97439799998938,
+    54.669428999886804,
+    54.03190400011226,
+    50.167952000037985,
+    51.55510700001287,
+    48.52415700020174,
+    54.727660000025935,
+    51.08094999991408,
+    55.146949999880235,
+    46.25114100008432,
+    49.54901900009645,
+    47.768853999969,
+    60.999959000128,
+    69.04117499993845,
+    51.612040000009074,
+    52.98977000006744,
+    50.19764500002566,
+    62.342798999907245,
+    56.8923129999348,
+    52.068069000142714,
+    68.23606199986898,
+    61.69439699988288,
+    68.55016300005445,
+    62.94126900002084,
+    52.15610899995227,
+    58.168543999954636
+  ],
+  "median_ms": 52.307556499954444,
+  "max_ms": 138.89152199999444,
+  "phases": [
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 65.90988799985098,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 50.27579700004026,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 50.27329200015629,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 47.828550000076575,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 50.918742000021666,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 49.46305399994344,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 46.97954599987497,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.20367599995734,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 47.92518899989773,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.79185899994809,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.85209400003987,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.167396000053486,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.98045599998113,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.14088999978594,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 50.35657500002344,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.624242999949274,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.1196099999579,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 46.37413199998264,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 47.11605100010274,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 47.75372700009939,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 47.260359000119934,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 51.69699100019898,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 49.52467400016758,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 57.240401000171914,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 136.59163300008004,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 59.1985900000509,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 55.110435999949914,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 60.40444299992487,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 55.6365029999597,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 59.941459000128816,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 58.05796399999963,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 53.83091099997728,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 55.37111700004971,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 51.75551999991512,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 54.161488999852736,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 53.08690099991509,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 52.28028299984544,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.25624799991601,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 49.88448099993548,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 46.606943000142564,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 53.17920100014817,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 49.71192800007884,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 53.525372999956744,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 44.67509000005521,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 47.519375999854674,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 46.10848199990869,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 59.65089699998316,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 67.2280179999234,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 49.63476799980526,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 51.13319199995203,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 48.38267599984647,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 59.8398790000374,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 55.17879399985759,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 50.462096000046586,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 66.14921999994294,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 59.36127800009672,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 66.62767800003166,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 60.7816350000121,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 49.618737000173496,
+      "outcome": "ok"
+    },
+    {
+      "phase": "ui.render",
+      "elapsed_ms": 56.43281700008629,
+      "outcome": "ok"
+    }
+  ],
+  "last_point": [
+    8.0,
+    10.3
+  ],
+  "last_reference": "ENDPOINT",
+  "last_direction": "VERTICAL",
+  "checks": {
+    "no_history_mutation": true,
+    "no_kernel_or_regeneration_phases": true,
+    "reused_grid_buffers": true,
+    "reused_solid_edge_buffer": true
+  },
+  "screenshots": [
+    "machine-slide.png",
+    "machine-slide-high-vis.png",
+    "combined-inference.png"
+  ],
+  "limitations": "Actual Qt events and VTK offscreen readback under Linux xcb/Xvfb software GL; no physical desktop/NVIDIA acceptance. Shared-host samples overlap other verification; not isolated latency measurements.",
+  "display": "localhost:736",
+  "rendering": "software GL, LP_NUM_THREADS=2"
+}

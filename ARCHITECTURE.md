@@ -1,5 +1,37 @@
 # Architecture
 
+## Core interaction consolidation
+
+`ui/snapping.py` resolves precise points, exact straight-edge/grid intersections
+and bounded local angular inference in one path. Transient `AngularInference`
+records an anchor, direction and optional source; exact finite-line/circle
+intersections preserve compatible conditions. Modifiers and numeric overrides
+do not become constraints. `SketchView.acquire` is shared with clipboard placement,
+and immutable entity/frame/display-edge identities invalidate analytical caches.
+Coplanar solid references are eligible on all active sketch planes; no off-plane
+projection or camera-derived placement is introduced.
+
+`ui/smart_selection.py` shares existing surface/edge maps and analytic ProfileView
+regions for hover and click. Explicit filters, occlusion, narrow-face access and
+overlapping-face disambiguation remain. Gesture cancellation lives in the viewport;
+operation cancellation also handles numerical-only modeless forms. No history is
+evaluated merely to preselect a candidate.
+
+`sketch_copy.py` translates immutable parameters with fresh IDs; application-local
+clipboard placement is one ordinary document/display transaction. Preview geometry
+and exact numerical deltas remain transient. Independent body duplication is
+deferred instead of introducing serialized B-rep snapshots or associative copies.
+
+`ui/preview_edges.py` caches actual B-rep outlines beside shaded tessellation;
+rigid preview matrices transport the retained outline buffer without kernel calls.
+Grid/axis buffers are reused, with bounded near-axis pixel-phase correction that
+does not alter their mathematical lattice. Separate High Vis context brightness
+and categorized X-ray preferences retain existing keys and explicit choices.
+
+See [the interaction guide](docs/CORE_INTERACTION.md) and
+[constraint architecture findings](docs/CONSTRAINT_FOUNDATIONS.md). Native format,
+features, solid kernels and atomic persistence are unchanged by this sprint.
+
 Production body identity, schema 19, incremental evaluation and exact face
 candidate selection are described in [the production sprint](docs/PRODUCTION_USABILITY.md).
 

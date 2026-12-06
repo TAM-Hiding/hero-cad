@@ -1,5 +1,91 @@
 > Historical records below PR #18 retain the original STAR-CAD commands and repository URLs as tested. Current commands are in README.md and MIGRATION.md; the old document-format marker remains intentional.
 
+# Core interaction consolidation — 2026-12-05
+
+Baseline PR #55 head `4eae246a2cfcaccaa7751e21f83599dba5f53d1d` remains
+draft/unmerged. Its exact-head Actions run 314 passed both Ubuntu jobs (24.04:
+1,599 passed, 256 warnings, 1265.31 s). The five stacked head runs/ancestry and
+empty GitHub review/thread lists were freshly checked; prior independent reviews
+remain recorded in their descriptions. Main remains merged #50. See
+docs/STACK_INTEGRATION.md for the concrete merge-commit sequence and operator gates.
+
+Local environment: Debian 13, CPython 3.12.16, PySide6 6.8.3,
+cadquery-ocp 7.9.3.1.1, VTK 9.6.2. Existing locked packages reused; no dependency
+change. Official Debian Xvfb packages were unpacked for testing; xcb uses TCP
+loopback because sandbox Unix sockets are unavailable. Software GL, LP_NUM_THREADS=2.
+Physical native-desktop/NVIDIA automation and the private detailed lathe model
+are unavailable. Actual Qt events/VTK readbacks are not physical acceptance.
+
+Local baseline before implementation: `tests/test_document.py` **23 passed**, 1.35 s;
+`test_dimension_focus.py test_model_references_ui.py` **23 passed**, 63.42 s. The
+verified Ubuntu full baseline was reused. A first grouped command named nonexistent
+`test_preferences.py` and collected none; the correct file is `test_preferences_ui.py`.
+
+Focused results (overlap; do not sum):
+
+- Inference/reference/indicator group **87 passed**, no warnings, 16.42 s, including
+  ten real Qt cases covering all local planes, off-grid/angle combinations, modifiers,
+  precise numeric entry, origin/offset coplanarity, camera changes and Undo/Redo.
+- Smart Select/staged cancellation **24 new UI passed**, two warnings, 47.85 s;
+  existing viewport/sketch/extrusion/multi-profile/chamfer group **38 passed**,
+  12 warnings, 153.06 s; final hover cleanup **2 passed**.
+- Clipboard pure/Qt **15 passed**, two warnings, 11.06 s; reviewed invalid-placement
+  corrections expand this to **18 passed**, two warnings, 13.82 s.
+- Existing rendering/preferences/Move **56 passed**, 32 warnings, 74.32 s; grid/new
+  rendering **13 passed**, 55 warnings, 20.76 s. Broader group **71 passed/one failed**,
+  37 warnings, 84.66 s: old one-Escape expectation corrected to two stages while
+  preserving geometry assertions. Corrected legacy case **1 passed**, 4.76 s.
+- Phase-sensitive background check now hides the separately tested grid before its
+  unchanged >60% blank-background threshold. A three-pixel viewport-height difference
+  crossed the prior raster threshold even with the original shader phase. All
+  green/orange/cyan curve checks remain, and new grid tests retain both-family
+  coverage and exact-lattice checks. Corrected case **1 passed**, four warnings, 3.65 s.
+- Main preferences/clipboard/adaptive group **55 passed**, three warnings, 55.40 s.
+  Integrated actual Ctrl+C/V, settings restart, numerical cancellation, Smart Select
+  → neutral Extrude, native/export artifact builder **5 passed**, 7.95 s.
+- Review-correction clipboard/integration group **22 passed**, two warnings, 24.65 s;
+  cached Move outline recovery **1 passed**, 3.12 s.
+
+One independent integrated review reproduced three P2 defects: invalid ray-plane
+paste could commit an old location; non-preview Shell/Split/numerical Arc forms
+evaded viewport cancellation; and correcting invalid Move input lost its outlines.
+All were fixed with negative real-widget coverage. Reviewer initial focused group
+**51 passed**, 30 warnings, 21.76 s. The single targeted follow-up reran all three
+original reproductions: **11 passed**, no warnings, 12.73 s; no residual findings.
+No third independent review was performed.
+
+Complete local consolidated regression is running; its final results and candidate
+CI are recorded in the completion entry before final handoff. All failures are
+investigated rather than dismissed as baseline.
+
+Compilation/scoped source/docs whitespace checks pass. `python -m pip check` cannot
+run because this reused uv environment has no pip module; `uv pip check --python
+.venv/bin/python` checks all **23 packages compatible**. OCCT-generated STEP trailing
+whitespace is retained and excluded from source whitespace claims.
+
+The acceptance builder creates five named valid bodies, exact analytic acquisition
+witnesses, independent copied annuli/construction geometry, and carriage Saved
+Positions. Analytical volumes, native reopen, upstream thickness regeneration,
+Undo/Redo, independent STEP readback and five validated Fine STL files pass. Software
+Qt/VTK screenshots were captured and inspected for nonblank geometry; no private
+operator model or physical fabrication qualification is claimed.
+
+Matching three-sample 47-sketch/three-body fixture medians before→after (ms):
+activation43.92→35.20; exact preview153.23→172.95; commit99.96→91.16;
+Undo158.23→99.68; Redo163.31→122.40. True B-rep outlines add preview work; no general
+speedup is claimed. These samples preceded review-only cancellation/outline-recovery
+fixes; benchmarked operation semantics did not change. Shared software GL and
+overlapping host/test load limit comparisons. Sixty actual Qt pointer events measured
+52.31 ms median, with no captured kernel/regeneration phases or history mutation
+and identical solid/grid buffers. Raw inclusive timings/environment are committed.
+
+The grid correction addresses reproduced near-axis subpixel antialias coverage
+imbalance (equal integrated coverage, unequal peak contrast); it does not prove
+the exact cause of the operator's hardware screenshot. Physical grid/High Vis and
+interaction checks remain in docs/CORE_INTERACTION.md. Body duplication, curved-edge
+grid intersections, advanced cycling, paste rotation/mirror and persistent constraints
+remain deferred. Native schema, solid kernels and atomic persistence are unchanged.
+
 # M0 validation
 
 Environment: Ubuntu 24.04.3 x86-64, CPython 3.12.14. Versions are recorded in requirements-dev.lock.
