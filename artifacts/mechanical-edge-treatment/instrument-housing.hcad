@@ -1,0 +1,647 @@
+{
+  "format": "hero-cad",
+  "version": 21,
+  "units": "mm",
+  "features": [
+    {
+      "id": "d181c3d7-0e5d-4553-8861-ef3a5034f1d1",
+      "type": "box",
+      "parameters": {
+        "width": 100,
+        "depth": 65.0,
+        "height": 26.0
+      },
+      "references": [],
+      "body_name": "Instrument housing",
+      "body_spatial": {
+        "initial_pose": {
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "positions": [
+          {
+            "id": "3975f9ad-fabb-488e-bb90-67ba5019d802",
+            "name": "Installed",
+            "pose": {
+              "translation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "d964731c-4b63-49ae-b03a-c4aade73f604",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": 8.0
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "9b25a092-23fe-4517-9dd4-4e0601a677b6",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0.0,
+            0.0,
+            8.0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "slot",
+            "parameters": {
+              "x": 29,
+              "y": 32,
+              "radius": 8,
+              "distance": 25,
+              "angle": 0.0,
+              "id": "c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02"
+            }
+          }
+        ],
+        "plane_id": "d964731c-4b63-49ae-b03a-c4aade73f604"
+      },
+      "references": [
+        "d964731c-4b63-49ae-b03a-c4aade73f604"
+      ]
+    },
+    {
+      "id": "e2354349-50ca-4ea3-95cd-c689137e7b65",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "9b25a092-23fe-4517-9dd4-4e0601a677b6",
+        "outer_id": "c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02",
+        "hole_ids": [],
+        "distance": 25,
+        "operation": "cut",
+        "target_id": "d181c3d7-0e5d-4553-8861-ef3a5034f1d1",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "9b25a092-23fe-4517-9dd4-4e0601a677b6",
+        "d181c3d7-0e5d-4553-8861-ef3a5034f1d1"
+      ]
+    },
+    {
+      "id": "6f80daab-72f0-4d73-89d9-7f75e2fa6f19",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 80,
+              "y": 32,
+              "radius": 5,
+              "id": "fcd0427f-4ca8-407d-ab77-d9d6c573a126"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "59770751-7333-4b01-9e3e-aaebca044553",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "6f80daab-72f0-4d73-89d9-7f75e2fa6f19",
+        "outer_id": "fcd0427f-4ca8-407d-ab77-d9d6c573a126",
+        "hole_ids": [],
+        "distance": 35,
+        "operation": "cut",
+        "target_id": "e2354349-50ca-4ea3-95cd-c689137e7b65",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "6f80daab-72f0-4d73-89d9-7f75e2fa6f19",
+        "e2354349-50ca-4ea3-95cd-c689137e7b65"
+      ]
+    },
+    {
+      "id": "674b4835-f46c-4050-b8a9-2eabf57e531a",
+      "type": "chamfer",
+      "parameters": {
+        "target_id": "59770751-7333-4b01-9e3e-aaebca044553",
+        "distance": 0.75,
+        "edges": [
+          {
+            "endpoints": [
+              [
+                29.0,
+                24.0,
+                26.0
+              ],
+              [
+                29.0,
+                40.0,
+                26.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"curve\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"endA\"]]"
+              ]
+            ],
+            "curve_type": "arc",
+            "center": [
+              29.0,
+              32.0,
+              26.0
+            ],
+            "radius": 8.0,
+            "axis": [
+              0.0,
+              -0.0,
+              1.0
+            ],
+            "midpoint": [
+              21.0,
+              32.0,
+              26.0
+            ]
+          },
+          {
+            "endpoints": [
+              [
+                54.0,
+                24.0,
+                26.0
+              ],
+              [
+                54.0,
+                40.0,
+                26.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"curve\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"endB\"]]"
+              ]
+            ],
+            "curve_type": "arc",
+            "center": [
+              54.0,
+              32.0,
+              26.0
+            ],
+            "radius": 8.0,
+            "axis": [
+              0.0,
+              -0.0,
+              1.0
+            ],
+            "midpoint": [
+              62.0,
+              32.0,
+              26.0
+            ]
+          },
+          {
+            "endpoints": [
+              [
+                29.0,
+                24.0,
+                26.0
+              ],
+              [
+                54.0,
+                24.0,
+                26.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"side\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"tangent0\"]]"
+              ]
+            ]
+          },
+          {
+            "endpoints": [
+              [
+                29.0,
+                40.0,
+                26.0
+              ],
+              [
+                54.0,
+                40.0,
+                26.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"side\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"tangent1\"]]"
+              ]
+            ]
+          }
+        ]
+      },
+      "references": [
+        "59770751-7333-4b01-9e3e-aaebca044553"
+      ]
+    },
+    {
+      "id": "eedd4b8f-1147-40d8-9d9a-6d9d4c4d7a5e",
+      "type": "chamfer",
+      "parameters": {
+        "target_id": "674b4835-f46c-4050-b8a9-2eabf57e531a",
+        "distance": 2.0,
+        "mode": "two_distances",
+        "flipped": false,
+        "reference_faces": [
+          [
+            "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+          ]
+        ],
+        "distance_b": 10.0,
+        "edge": {
+          "endpoints": [
+            [
+              0.0,
+              0.0,
+              26.0
+            ],
+            [
+              100.0,
+              0.0,
+              26.0
+            ]
+          ],
+          "neighbors": [
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+            ],
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"-Y\"]"
+            ]
+          ]
+        }
+      },
+      "references": [
+        "674b4835-f46c-4050-b8a9-2eabf57e531a"
+      ]
+    },
+    {
+      "id": "4b7957ee-24a4-4c52-bc44-f795ebc79ef1",
+      "type": "chamfer",
+      "parameters": {
+        "target_id": "eedd4b8f-1147-40d8-9d9a-6d9d4c4d7a5e",
+        "distance": 2.0,
+        "mode": "two_distances",
+        "flipped": true,
+        "reference_faces": [
+          [
+            "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+          ]
+        ],
+        "distance_b": 10.0,
+        "edge": {
+          "endpoints": [
+            [
+              0.0,
+              65.0,
+              26.0
+            ],
+            [
+              100.0,
+              65.0,
+              26.0
+            ]
+          ],
+          "neighbors": [
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Y\"]"
+            ],
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+Z\"]"
+            ]
+          ]
+        }
+      },
+      "references": [
+        "eedd4b8f-1147-40d8-9d9a-6d9d4c4d7a5e"
+      ]
+    },
+    {
+      "id": "dd0e2c85-8083-4520-9cc9-7d28e533a697",
+      "type": "chamfer",
+      "parameters": {
+        "target_id": "4b7957ee-24a4-4c52-bc44-f795ebc79ef1",
+        "distance": 3.0,
+        "mode": "distance_angle",
+        "flipped": false,
+        "reference_faces": [
+          [
+            "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"-Z\"]"
+          ]
+        ],
+        "angle": 30.0,
+        "edge": {
+          "endpoints": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              65.0,
+              0.0
+            ]
+          ],
+          "neighbors": [
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"-X\"]"
+            ],
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"-Z\"]"
+            ]
+          ]
+        }
+      },
+      "references": [
+        "4b7957ee-24a4-4c52-bc44-f795ebc79ef1"
+      ]
+    },
+    {
+      "id": "355020de-f109-41a0-8269-fd805b649a09",
+      "type": "chamfer",
+      "parameters": {
+        "target_id": "dd0e2c85-8083-4520-9cc9-7d28e533a697",
+        "distance": 1.5,
+        "mode": "two_distances",
+        "flipped": false,
+        "reference_faces": [
+          [
+            "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"-Z\"]"
+          ]
+        ],
+        "distance_b": 2.5,
+        "edge": {
+          "endpoints": [],
+          "neighbors": [
+            [
+              "[\"59770751-7333-4b01-9e3e-aaebca044553\",[\"curve\",\"fcd0427f-4ca8-407d-ab77-d9d6c573a126\",\"circle\"]]"
+            ],
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"-Z\"]"
+            ]
+          ],
+          "curve_type": "circle",
+          "center": [
+            80.0,
+            32.0,
+            0.0
+          ],
+          "radius": 5.0,
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "midpoint": null
+        }
+      },
+      "references": [
+        "dd0e2c85-8083-4520-9cc9-7d28e533a697"
+      ]
+    },
+    {
+      "id": "b7fd4048-e4da-42cb-a8b5-4c144e15022d",
+      "type": "fillet",
+      "parameters": {
+        "target_id": "355020de-f109-41a0-8269-fd805b649a09",
+        "radius": 1.25,
+        "edge": {
+          "endpoints": [
+            [
+              100.0,
+              0.0,
+              0.0
+            ],
+            [
+              100.0,
+              65.0,
+              0.0
+            ]
+          ],
+          "neighbors": [
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"+X\"]"
+            ],
+            [
+              "[\"d181c3d7-0e5d-4553-8861-ef3a5034f1d1\",\"-Z\"]"
+            ]
+          ]
+        }
+      },
+      "references": [
+        "355020de-f109-41a0-8269-fd805b649a09"
+      ]
+    },
+    {
+      "id": "6fd87c34-91a4-4476-ba11-5871b31ab29e",
+      "type": "fillet",
+      "parameters": {
+        "target_id": "b7fd4048-e4da-42cb-a8b5-4c144e15022d",
+        "radius": 2.0,
+        "edges": [
+          {
+            "endpoints": [
+              [
+                29.0,
+                24.0,
+                8.0
+              ],
+              [
+                29.0,
+                40.0,
+                8.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"curve\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"endA\"]]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"start\",null,null]]"
+              ]
+            ],
+            "curve_type": "arc",
+            "center": [
+              29.0,
+              32.0,
+              8.0
+            ],
+            "radius": 8.0,
+            "axis": [
+              0.0,
+              -0.0,
+              1.0
+            ],
+            "midpoint": [
+              21.0,
+              32.0,
+              8.0
+            ]
+          },
+          {
+            "endpoints": [
+              [
+                54.0,
+                24.0,
+                8.0
+              ],
+              [
+                54.0,
+                40.0,
+                8.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"curve\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"endB\"]]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"start\",null,null]]"
+              ]
+            ],
+            "curve_type": "arc",
+            "center": [
+              54.0,
+              32.0,
+              8.0
+            ],
+            "radius": 8.0,
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "midpoint": [
+              62.0,
+              32.0,
+              8.0
+            ]
+          },
+          {
+            "endpoints": [
+              [
+                29.0,
+                24.0,
+                8.0
+              ],
+              [
+                54.0,
+                24.0,
+                8.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"side\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"tangent0\"]]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"start\",null,null]]"
+              ]
+            ]
+          },
+          {
+            "endpoints": [
+              [
+                29.0,
+                40.0,
+                8.0
+              ],
+              [
+                54.0,
+                40.0,
+                8.0
+              ]
+            ],
+            "neighbors": [
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"side\",\"c3fc0bc1-d5ae-49a5-85ae-5e47f54edc02\",\"tangent1\"]]"
+              ],
+              [
+                "[\"e2354349-50ca-4ea3-95cd-c689137e7b65\",[\"start\",null,null]]"
+              ]
+            ]
+          }
+        ]
+      },
+      "references": [
+        "b7fd4048-e4da-42cb-a8b5-4c144e15022d"
+      ]
+    }
+  ]
+}

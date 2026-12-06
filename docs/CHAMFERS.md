@@ -1,5 +1,9 @@
 # Parametric edge chamfers — Work Orders 035, 038 and 039
 
+This document records the original equal-distance implementation. See the
+[current operator guide](MECHANICAL_EDGE_TREATMENT.md) for all modes, fillets,
+selection, preview and desktop acceptance.
+
 ## Workflow
 
 1. Finish sketch editing. Choose **Select edges** and select one or more

@@ -13,17 +13,14 @@ Lightweight, Linux-native parametric mechanical CAD for STR-GZR OS. Fusion-inspi
 
 A Qt desktop app with exact Open CASCADE solids, editable sketches, model browser and properties panel. New documents start empty; **Model → Create Box…** creates an intentional primitive. See [production workflow, benchmarks and acceptance checks](docs/PRODUCTION_USABILITY.md). All model coordinates are millimetres; the B-rep and stored parameters are authoritative, not the display mesh. The dark blue-gray background, shaded solids and one-pixel boundary lines are retained.
 
-### Edge chamfers
+### Mechanical edge treatments
 
-Select one or more straight, circular or eligible circular-arc edges on a
-single current body (Shift-click adds/removes), then choose **Chamfer…**. For a
-continuous rim, right-click one edge in **Select edges** mode and choose
-**Select Tangent Chain**, review the highlighted edges, then Chamfer. A complete
-obround slot rim is supported. Enter a shared positive distance in mm,
-Preview/Apply, and edit the resulting single Chamfer feature in Properties.
-Creation and edits support Undo/Redo and save/reopen. Missing or ambiguous edges
-make the whole feature unresolved. Unselected OCCT contour edges are refused;
-there is no hidden propagation. See [CHAMFERS.md](docs/CHAMFERS.md) for scope.
+Select one or more edges on a current solid and choose **Model → Chamfer** or
+**Fillet**. Chamfer supports equal setbacks, two independent setbacks and a
+setback with an angle measured to the reference face. Fillet uses a constant
+numerical radius. A face context menu selects exterior, interior or all boundary
+wires. Both tools show an exact temporary result before Apply. See the
+[operator guide, sample housing and acceptance checklist](docs/MECHANICAL_EDGE_TREATMENT.md).
 
 ### Interactive modeling and presentation
 

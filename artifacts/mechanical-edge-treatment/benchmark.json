@@ -1,0 +1,298 @@
+{
+  "block": {
+    "activate.equal": {
+      "median_ms": 21.164,
+      "samples_ms": [
+        36.026,
+        14.906,
+        36.261,
+        17.323,
+        21.164
+      ]
+    },
+    "activate.fillet": {
+      "median_ms": 14.178,
+      "samples_ms": [
+        19.645,
+        14.178,
+        13.365,
+        14.218,
+        12.125
+      ]
+    },
+    "activate.two_distances": {
+      "median_ms": 25.276,
+      "samples_ms": [
+        32.404,
+        26.233,
+        22.031,
+        25.276,
+        19.184
+      ]
+    },
+    "commit.fillet": {
+      "median_ms": 110.49,
+      "samples_ms": [
+        118.296,
+        111.297,
+        110.49,
+        103.197,
+        108.82
+      ]
+    },
+    "connected_candidates": {
+      "median_ms": 0.845,
+      "samples_ms": [
+        0.882,
+        0.422,
+        0.845,
+        0.698,
+        1.001
+      ]
+    },
+    "diagnose_four_edges": {
+      "median_ms": 51.548,
+      "samples_ms": [
+        65.275,
+        51.548,
+        43.683,
+        60.693,
+        51.384
+      ]
+    },
+    "perimeter": {
+      "median_ms": 0.686,
+      "samples_ms": [
+        0.744,
+        0.423,
+        0.686,
+        0.451,
+        0.811
+      ]
+    },
+    "preview.equal": {
+      "median_ms": 34.941,
+      "samples_ms": [
+        59.749,
+        29.323,
+        34.941,
+        35.105,
+        28.458
+      ]
+    },
+    "preview.fillet": {
+      "median_ms": 38.142,
+      "samples_ms": [
+        37.815,
+        42.736,
+        37.097,
+        38.142,
+        58.533
+      ]
+    },
+    "preview.two_distances": {
+      "median_ms": 31.943,
+      "samples_ms": [
+        33.208,
+        31.943,
+        30.186,
+        38.243,
+        24.905
+      ]
+    },
+    "redo": {
+      "median_ms": 61.596,
+      "samples_ms": [
+        60.91,
+        99.054,
+        61.596,
+        69.252,
+        52.45
+      ]
+    },
+    "rejected_preview": {
+      "median_ms": 12.359,
+      "samples_ms": [
+        16.128,
+        12.359,
+        9.959,
+        15.621,
+        9.077
+      ]
+    },
+    "undo": {
+      "median_ms": 47.969,
+      "samples_ms": [
+        49.976,
+        52.035,
+        46.455,
+        47.969,
+        41.507
+      ]
+    },
+    "witness_acquisition": {
+      "median_ms": 2.08,
+      "samples_ms": [
+        2.08,
+        1.237,
+        2.525,
+        1.629,
+        2.811
+      ]
+    }
+  },
+  "housing": {
+    "activate.equal": {
+      "median_ms": 33.856,
+      "samples_ms": [
+        52.62,
+        29.509,
+        54.622,
+        23.676,
+        33.856
+      ]
+    },
+    "activate.fillet": {
+      "median_ms": 21.964,
+      "samples_ms": [
+        12.773,
+        25.224,
+        21.536,
+        23.296,
+        21.964
+      ]
+    },
+    "activate.two_distances": {
+      "median_ms": 38.347,
+      "samples_ms": [
+        38.13,
+        51.1,
+        87.498,
+        32.616,
+        38.347
+      ]
+    },
+    "commit.fillet": {
+      "median_ms": 192.921,
+      "samples_ms": [
+        123.361,
+        192.921,
+        186.826,
+        196.324,
+        217.611
+      ]
+    },
+    "connected_candidates": {
+      "median_ms": 1.729,
+      "samples_ms": [
+        1.015,
+        1.38,
+        3.163,
+        1.729,
+        1.795
+      ]
+    },
+    "diagnose_four_edges": {
+      "median_ms": 159.879,
+      "samples_ms": [
+        146.944,
+        199.164,
+        114.934,
+        159.879,
+        165.573
+      ]
+    },
+    "perimeter": {
+      "median_ms": 1.256,
+      "samples_ms": [
+        0.927,
+        1.154,
+        2.032,
+        1.268,
+        1.256
+      ]
+    },
+    "preview.equal": {
+      "median_ms": 92.648,
+      "samples_ms": [
+        92.648,
+        115.687,
+        150.523,
+        76.019,
+        66.914
+      ]
+    },
+    "preview.fillet": {
+      "median_ms": 90.948,
+      "samples_ms": [
+        61.92,
+        92.64,
+        90.948,
+        84.102,
+        112.766
+      ]
+    },
+    "preview.two_distances": {
+      "median_ms": 113.501,
+      "samples_ms": [
+        104.303,
+        166.87,
+        143.698,
+        96.624,
+        113.501
+      ]
+    },
+    "redo": {
+      "median_ms": 148.947,
+      "samples_ms": [
+        147.881,
+        148.947,
+        128.119,
+        179.813,
+        183.159
+      ]
+    },
+    "rejected_preview": {
+      "median_ms": 34.563,
+      "samples_ms": [
+        31.353,
+        34.846,
+        23.076,
+        34.563,
+        39.503
+      ]
+    },
+    "undo": {
+      "median_ms": 95.128,
+      "samples_ms": [
+        67.61,
+        95.128,
+        116.003,
+        93.069,
+        128.22
+      ]
+    },
+    "witness_acquisition": {
+      "median_ms": 11.596,
+      "samples_ms": [
+        5.359,
+        12.381,
+        16.756,
+        9.107,
+        11.596
+      ]
+    }
+  },
+  "environment": {
+    "qt_platform": "offscreen",
+    "vtk_window_request": "vtkOSOpenGLRenderWindow",
+    "window_px": [
+      1000,
+      720
+    ],
+    "samples_per_operation": 5,
+    "units": "milliseconds; local inclusive single-operation wall time",
+    "preview": "synchronous panel evaluation, tessellation, display and render; debounce delay excluded",
+    "rejected_preview": "time to reject a 999 mm equal-distance request and display the failure"
+  }
+}
