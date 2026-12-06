@@ -157,7 +157,7 @@ def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame
             raise AttachmentError(resolution.reason, resolution.state)
         return resolution
     parent = definitions.get(reference.parent_id)
-    if parent is None or parent.type not in ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part', 'extrude_part', 'transform'):
+    if parent is None or parent.type not in ('box', 'extrude', 'boolean', 'chamfer', 'fillet', 'revolve', 'shell', 'split', 'split_part', 'extrude_part', 'transform'):
         raise AttachmentError('Attachment parent must be a solid feature')
     key = reference.face if parent.type == 'box' else reference_key(reference)
     face = face_maps.get(parent.id, {}).get(key)
@@ -170,7 +170,9 @@ def resolve_face_attachment(reference, face_maps, definitions, *, previous_frame
         up = BRepAdaptor_Surface(face).Plane().YAxis().Direction().Coord()
         return FaceResolution(ResolutionState.RESOLVED, face,
                               frame=planar_frame(face,up=up,surface_handedness=True))
-    if reference.face == 'evaluated' or (parent.type == 'chamfer' and reference.face == 'bevel'):
+    if (reference.face == 'evaluated'
+            or parent.type == 'chamfer' and reference.face == 'bevel'
+            or parent.type == 'fillet' and reference.face == 'round'):
         # OCCT's source plane provides a deterministic model-space anchor.
         # No pick point, camera state, or nearest-face fallback is used.
         return FaceResolution(ResolutionState.RESOLVED, face, frame=planar_frame(face,surface_handedness=housing))

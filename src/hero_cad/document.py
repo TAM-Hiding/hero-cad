@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 from hero_cad.perf import timed, timing
-from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, ExtrudePartParameters, SurfaceReference, ProfileReference, Feature, FeatureError, FeatureStatus
+from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, FilletParameters, OffsetPlaneParameters, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, ExtrudePartParameters, SurfaceReference, ProfileReference, Feature, FeatureError, FeatureStatus
 from hero_cad.geometry import make_box, make_sketch, compound
 from hero_cad.profiles import extrude_region, resolve_region, regions, legacy_regions, ProfileError
 from hero_cad.persistence import deserialize, require_document_extension, serialize
@@ -13,10 +13,10 @@ from hero_cad.sketch import Arc, Circle, Line, Rectangle, Slot, PLANES, SketchPa
 from hero_cad.booleans import combine, through_distance, OperationError
 from hero_cad.attachments import AttachmentError, resolve_attachment, resolve_offset_support, identify_face
 from hero_cad.face_history import primitive_lineage, evaluated_faces
-from hero_cad.chamfers import edge_reference, resolve_edges, make_chamfer, tangent_chain
+from hero_cad.chamfers import edge_reference, resolve_edges, make_chamfer, make_fillet, tangent_chain
 from hero_cad.surface_references import resolve_surface, targets as surface_targets, housing_faces, housing_sources
 
-SOLID_TYPES = ('box', 'extrude', 'boolean', 'chamfer', 'revolve', 'shell', 'split', 'split_part', 'extrude_part', 'transform')
+SOLID_TYPES = ('box', 'extrude', 'boolean', 'chamfer', 'fillet', 'revolve', 'shell', 'split', 'split_part', 'extrude_part', 'transform')
 
 
 def _validate_position_ids(features):
@@ -250,8 +250,8 @@ class Document:
                         p = feature.parameters
                         if feature.references != (p.target_id, *p.tool_ids):
                             raise ValueError('Boolean references must match target and tools')
-                    if feature.type == 'chamfer' and feature.references != (feature.parameters.target_id,):
-                        raise ValueError('Chamfer must reference exactly its target body')
+                    if feature.type in ('chamfer', 'fillet') and feature.references != (feature.parameters.target_id,):
+                        raise ValueError(f'{feature.type.title()} must reference exactly its target body')
                     if feature.type in ('revolve','split'):
                         p = feature.parameters
                         if feature.references != p.dependencies or definitions[p.sketch_id].type != 'sketch':
@@ -267,7 +267,7 @@ class Document:
                     if feature.type == 'split' and sum(f.type == 'split_part' and f.parameters.split_id == feature.id for f in features) != 1:
                         raise ValueError('A split must retain both output bodies')
                     targets = ((feature.parameters.target_id, *feature.parameters.tool_ids) if feature.type == 'boolean'
-                               else (feature.parameters.target_id,) if feature.type in ('extrude','chamfer','revolve','shell','split','transform') and feature.parameters.target_id else ())
+                               else (feature.parameters.target_id,) if feature.type in ('extrude','chamfer','fillet','revolve','shell','split','transform') and feature.parameters.target_id else ())
                     if any(definitions[t].type not in SOLID_TYPES for t in targets):
                         raise ValueError('Operation inputs must be earlier solid features')
                     geometry = lambda row: replace(row, sketch_visible=True, plane_visible=True,
@@ -279,10 +279,10 @@ class Document:
                         changed.add(feature.id)
                 blocked = next((ref for ref in feature.references if ref in statuses and not statuses[ref].valid), None)
                 if blocked:
-                    if (existing is not None and (feature.type == 'chamfer' or
+                    if (existing is not None and (feature.type in ('chamfer', 'fillet') or
                             feature.type == 'extrude' and (feature.parameters.additional_profiles or feature.parameters.extent == 'to_face'))
                             and (feature.id not in existing or feature != self.feature(feature.id))):
-                        raise OperationError(f"Cannot commit {'chamfer' if feature.type == 'chamfer' else 'multi-profile extrusion'}: target body is unresolved")
+                        raise OperationError(f"Cannot commit {feature.type if feature.type in ('chamfer', 'fillet') else 'multi-profile extrusion'}: target body is unresolved")
                     statuses[feature.id] = FeatureStatus(False, f'Unresolved dependency {blocked}: {statuses[blocked].error}', blocked_by=blocked)
                 else:
                     try:
@@ -346,9 +346,10 @@ class Document:
                                                               [solids[t] for t in targets[1:]],
                                                               lineages=[lineages[t] for t in targets])
                                     faces = evaluated_faces(lineage)
-                                elif feature.type == 'chamfer':
-                                    result, lineage, sources = make_chamfer(feature.parameters, solids[targets[0]],
-                                                                           lineages[targets[0]], feature.id)
+                                elif feature.type in ('chamfer', 'fillet'):
+                                    builder = make_chamfer if feature.type == 'chamfer' else make_fillet
+                                    result, lineage, sources = builder(feature.parameters, solids[targets[0]],
+                                                                       lineages[targets[0]], feature.id)
                                     source_faces[feature.id] = sources
                                     faces = evaluated_faces(lineage)
                                     faces.update(sources)
@@ -430,7 +431,7 @@ class Document:
                                 lineages[feature.id] = lineage
                                 active.difference_update(targets)
                                 active.add(feature.id)
-                        referenced = (feature.type in ('chamfer', 'offset_plane')
+                        referenced = (feature.type in ('chamfer', 'fillet', 'offset_plane')
                                       or feature.type == 'sketch' and (feature.parameters.attachment or feature.parameters.plane_id))
                         statuses[feature.id] = FeatureStatus(True, reference_state='resolved' if referenced else None)
                     except (OperationError, ProfileError) as error:
@@ -439,7 +440,7 @@ class Document:
                         # Direct distance edits must not replace a valid model
                         # with failed output. Upstream invalidation and accepted
                         # history restoration instead preserve unresolved features.
-                        if (existing is not None and (feature.type in ('chamfer','revolve','shell','split','split_part','extrude_part','transform') or
+                        if (existing is not None and (feature.type in ('chamfer','fillet','revolve','shell','split','split_part','extrude_part','transform') or
                                 feature.type == 'extrude' and (feature.parameters.additional_profiles or feature.parameters.extent == 'to_face'))
                                 and feature != self.feature(feature.id)):
                             raise
@@ -870,10 +871,17 @@ class Document:
         self.edge_references(edges)  # Reject ambiguous/duplicate witnesses before selection publication.
         return edges
 
-    def add_chamfer(self, target_id, edge, distance=1.0):
+    def add_chamfer(self, target_id, edge, distance=1.0, **options):
         if target_id not in self.active_body_ids:
             raise OperationError('Chamfer target must be a current resolved solid body')
-        feature = Feature('chamfer', ChamferParameters(target_id, edge, distance), (target_id,))
+        feature = Feature('chamfer', ChamferParameters(target_id, edge, distance, **options), (target_id,))
+        self.set_features(self.features + (feature,))
+        return feature.id
+
+    def add_fillet(self, target_id, edges, radius=1.0):
+        if target_id not in self.active_body_ids:
+            raise OperationError('Fillet target must be a current resolved solid body')
+        feature = Feature('fillet', FilletParameters(target_id, edges, radius), (target_id,))
         self.set_features(self.features + (feature,))
         return feature.id
 
