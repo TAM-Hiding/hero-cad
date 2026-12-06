@@ -358,6 +358,7 @@ class OperationPanel(QDockWidget):
         transient, self.transient = self.transient, None
         if transient is not None:
             transient.cancel(render=False)
+            transient.deleteLater()
 
     def automatic_preview(self):
         """Evaluate this extrusion only; Apply owns dependent regeneration."""
