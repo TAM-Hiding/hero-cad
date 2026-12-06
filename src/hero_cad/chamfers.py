@@ -1,13 +1,14 @@
 """Explicit-edge native chamfers and conservative, body-scoped edge witnesses."""
 from dataclasses import dataclass
-from math import dist, pi, cos
+from math import dist, pi, cos, radians
 from hashlib import sha256
 import json
 from OCP.BRepAdaptor import BRepAdaptor_Curve
+from OCP.BRepTools import BRepTools
 from OCP.BRep import BRep_Tool
-from OCP.BRepFilletAPI import BRepFilletAPI_MakeChamfer
+from OCP.BRepFilletAPI import BRepFilletAPI_MakeChamfer, BRepFilletAPI_MakeFillet
 from OCP.GeomAbs import GeomAbs_Line, GeomAbs_Circle
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_WIRE, TopAbs_VERTEX
 from OCP.TopoDS import TopoDS
 from hero_cad.sketch import numbers, decode_face_origin
 from hero_cad.face_history import subshapes, propagate, primitive_lineage
@@ -103,7 +104,7 @@ def edge_neighbors(edge, lineage):
                         if any(edge.IsSame(candidate) for candidate in subshapes(face, TopAbs_EDGE))))
 
 
-def edge_reference(edge, lineage):
+def _curve_witness(edge):
     edge = TopoDS.Edge_s(edge)
     curve = BRepAdaptor_Curve(edge)
     kind = curve.GetType()
@@ -124,6 +125,11 @@ def edge_reference(edge, lineage):
                         midpoint=None if full else rounded_point(curve.Value((first+last)/2)))
         if full:
             points = ()  # A full circle has no persistent seam/start parameter.
+    return points, geometry
+
+
+def edge_reference(edge, lineage):
+    points, geometry = _curve_witness(edge)
     adjacent = edge_neighbors(edge, lineage)
     if len(adjacent) != 2 or any(not tokens for tokens in adjacent):
         raise OperationError('Chamfer requires a manifold edge with two identified adjacent faces')
@@ -207,6 +213,69 @@ def tangent_chain(seed, body, lineage):
     return tuple(entries[i][0] for i in sorted(visited))
 
 
+def face_perimeter(face, lineage, scope='all'):
+    """Acquire exact wire edges; reject an incomplete or unsupported boundary."""
+    if scope not in ('all', 'outer', 'inner'):
+        raise OperationError('Unknown face perimeter scope')
+    if not any(face.IsSame(current) for current, _ in lineage):
+        raise OperationError('Select a face on the current body')
+    face = TopoDS.Face_s(face)
+    outer = BRepTools.OuterWire_s(face)
+    result = []
+    for wire in subshapes(face, TopAbs_WIRE):
+        if scope != 'all' and (scope == 'outer') != wire.IsSame(outer):
+            continue
+        for raw in subshapes(wire, TopAbs_EDGE):
+            edge = TopoDS.Edge_s(raw)
+            # A periodic surface seam or collapsed pole is a parameter-space
+            # boundary, not a mechanical edge between two adjacent faces.
+            if BRep_Tool.IsClosed_s(edge, face) or BRep_Tool.Degenerated_s(edge):
+                continue
+            edge_reference(edge, lineage)
+            if not any(edge.IsSame(existing) for existing in result):
+                result.append(edge)
+    return tuple(result)
+
+
+def connected_candidates(selected, body, lineage):
+    """One topological step. Leave every branch choice to the operator."""
+    vertices = [v for edge in selected for v in subshapes(edge, TopAbs_VERTEX)]
+    result = []
+    for edge in subshapes(body, TopAbs_EDGE):
+        if any(edge.IsSame(item) for item in selected):
+            continue
+        if any(a.IsSame(b) for a in subshapes(edge, TopAbs_VERTEX) for b in vertices):
+            try:
+                edge_reference(edge, lineage)
+            except OperationError:
+                continue
+            result.append(TopoDS.Edge_s(edge))
+    return tuple(result)
+
+
+def adjacent_faces(edge, lineage):
+    return tuple((TopoDS.Face_s(face), tuple(sorted(tokens))) for face, tokens in lineage
+                 if any(edge.IsSame(candidate) for candidate in subshapes(face, TopAbs_EDGE)))
+
+
+def reference_face_tokens(edge, face, lineage):
+    adjacent = adjacent_faces(edge, lineage)
+    matches = [tokens for candidate, tokens in adjacent if candidate.IsSame(face)]
+    if len(adjacent) != 2 or len(matches) != 1 or not matches[0] or adjacent[0][1] == adjacent[1][1]:
+        raise OperationError('Unresolved reference face: select a uniquely identified adjacent face')
+    return matches[0]
+
+
+def oriented_faces(edge, tokens, flipped, lineage):
+    pair = adjacent_faces(edge, lineage)
+    if len(pair) != 2 or sum(candidate == tokens for _, candidate in pair) != 1:
+        raise OperationError('Unresolved reference face: adjacent ancestry is missing or ambiguous')
+    first, second = pair
+    if (first[1] == tokens) == flipped:
+        first, second = second, first
+    return first[0], second[0]
+
+
 def base_edge_identity(reference):
     """Only two unmixed principal faces of one box qualify for transport.
 
@@ -267,31 +336,84 @@ def resolve_edge(reference, body, lineage):
 
 
 def make_chamfer(parameters, body, lineage, identifier):
-    """Build on candidate geometry; return validated solid and existing lineage."""
+    return _make_treatment(parameters, body, lineage, identifier, 'chamfer')
+
+
+def make_fillet(parameters, body, lineage, identifier):
+    return _make_treatment(parameters, body, lineage, identifier, 'fillet')
+
+
+def _prepare_contours(parameters, body, lineage, kind):
+    """Resolve exact references and query the native contour without building a solid."""
     stage = 'edge_resolution'
     try:
         edges = resolve_edges(parameters.edges, body, lineage)
-        if any(a.IsSame(b) for i,a in enumerate(edges) for b in edges[i+1:]):
-            raise OperationError('Duplicate resolved chamfer edges')
+        if any(a.IsSame(b) for i, a in enumerate(edges) for b in edges[i+1:]):
+            raise OperationError(f'Duplicate resolved {kind} edges')
         stage = 'input_validation'
         one_solid(body)
-        stage = 'chamfer_construction'
-        builder = BRepFilletAPI_MakeChamfer(body)
-        for edge in edges:
-            if builder.Contour(edge) == 0:
+        mode = getattr(parameters, 'mode', 'equal')
+        oriented = ()
+        if kind == 'chamfer' and mode != 'equal':
+            stage = 'reference_resolution'
+            if len(parameters.reference_faces) != len(edges):
+                raise OperationError('Each asymmetric chamfer edge needs a reference face')
+            oriented = tuple(oriented_faces(edge, tokens, parameters.flipped, lineage)
+                             for edge, tokens in zip(edges, parameters.reference_faces))
+        stage = f'{kind}_construction'
+        builder = BRepFilletAPI_MakeFillet(body) if kind == 'fillet' else BRepFilletAPI_MakeChamfer(body)
+        for index, edge in enumerate(edges):
+            if builder.Contour(edge):
+                continue
+            if kind == 'fillet':
+                builder.Add(parameters.radius, edge)
+            elif mode == 'equal':
                 builder.Add(parameters.distance, edge)
+            elif mode == 'two_distances':
+                builder.Add(parameters.distance, parameters.distance_b, edge, oriented[index][0])
+            elif mode == 'distance_angle':
+                builder.AddDA(parameters.distance, radians(parameters.angle), edge, oriented[index][0])
+            else:
+                raise OperationError('Unknown chamfer mode')
+        if oriented:
+            # OCCT takes only one face for the entire contour. Verify that one
+            # complete side is the same face, including when Flip makes it B.
+            for contour in range(1, builder.NbContours() + 1):
+                pairs = [pair for edge, pair in zip(edges, oriented) if builder.Contour(edge) == contour]
+                if pairs and not any(all(pair[side].IsSame(pairs[0][side]) for pair in pairs)
+                                     for side in (0, 1)):
+                    raise OperationError('Cannot establish consistent A/B sides along tangent contour')
         covered = [builder.Edge(i,j) for i in range(1,builder.NbContours()+1)
                    for j in range(1,builder.NbEdges(i)+1)]
+        if (not covered or any(not any(edge.IsSame(item) for item in covered) for edge in edges)):
+            raise OperationError(f'OCCT could not include every selected {kind} edge; no partial {kind} applied')
+        return builder, edges, tuple(covered)
+    except OperationError as error:
+        raise OperationError(str(error), stage=error.stage or stage) from error
+    except Exception as error:
+        raise OperationError(f'OCCT {kind} failed during {stage.replace("_", " ")}: {error}', stage=stage) from error
+
+
+
+def required_contour_edges(parameters, body, lineage):
+    from hero_cad.features import FilletParameters
+    kind = 'fillet' if isinstance(parameters, FilletParameters) else 'chamfer'
+    return _prepare_contours(parameters, body, lineage, kind)[2]
+
+
+def _make_treatment(parameters, body, lineage, identifier, kind):
+    """Build on candidate geometry; return validated solid and existing lineage."""
+    builder, edges, covered = _prepare_contours(parameters, body, lineage, kind)
+    stage = f'{kind}_construction'
+    try:
         if any(not any(edge.IsSame(selected) for selected in edges) for edge in covered):
             raise OperationError('OCCT requires additional tangent-connected edges; edge-chain propagation requires explicit selection. Use Select Tangent Chain or select the full contour manually.')
-        if (not covered or any(not any(edge.IsSame(item) for item in covered) for edge in edges)):
-            raise OperationError('OCCT could not include every selected chamfer edge; no partial chamfer applied')
         builder.Build()
         if not builder.IsDone():
-            raise OperationError('OCCT could not build this chamfer; reduce the distance or choose another eligible edge')
+            raise OperationError(f'OCCT could not build this {kind}; try a smaller dimension or another eligible edge')
         shape = builder.Shape()
         if shape.IsNull():
-            raise OperationError('OCCT chamfer construction completed but returned a null shape')
+            raise OperationError(f'OCCT {kind} construction completed but returned a null shape')
         stage = 'result_validation'
         try:
             result = one_solid(shape)
@@ -301,10 +423,10 @@ def make_chamfer(parameters, body, lineage, identifier):
             from OCP.TopAbs import TopAbs_SOLID
             details = (f'topology_valid={BRepCheck_Analyzer(shape).IsValid()}, '
                        f'solids={len(subshapes(shape, TopAbs_SOLID))}, volume_mm3={volume(shape):.9g}')
-            raise OperationError(f'OCCT chamfer result validation failed: {error} ({details}); '
+            raise OperationError(f'OCCT {kind} result validation failed: {error} ({details}); '
                                  'requested distance was not changed') from error
         if abs(volume(result)-volume(body)) <= max(1e-15, volume(body)*1e-12):
-            raise OperationError('Chamfer did not remove or add measurable material; choose another edge or distance')
+            raise OperationError(f'{kind.title()} did not remove or add measurable material; choose another edge or dimension')
         stage = 'reference_publication'
         sources = {}
         generated = [(reference, [TopoDS.Face_s(f) for f in builder.Generated(edge)
@@ -316,7 +438,7 @@ def make_chamfer(parameters, body, lineage, identifier):
             if len(faces) == 1 and not any(faces[0].IsSame(other) for ref,others in generated
                                           if ref != reference for other in others):
                 segment = None if len(edges) == 1 else bevel_segment(reference)
-                sources[('bevel', None, segment)] = faces[0]
+                sources[('round' if kind == 'fillet' else 'bevel', None, segment)] = faces[0]
         ancestry = propagate(builder, result, lineage)
         # Seed only the native builder's generated bevel face. Existing faces
         # retain Modified/Generated ancestry through the established path.
@@ -327,5 +449,5 @@ def make_chamfer(parameters, body, lineage, identifier):
     except OperationError as error:
         raise OperationError(str(error), stage=error.stage or stage) from error
     except Exception as error:
-        raise OperationError(f'OCCT chamfer failed during {stage.replace("_", " ")}: {error}', stage=stage) from error
+        raise OperationError(f'OCCT {kind} failed during {stage.replace("_", " ")}: {error}', stage=stage) from error
 
