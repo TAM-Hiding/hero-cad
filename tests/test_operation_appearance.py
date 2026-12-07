@@ -131,10 +131,11 @@ def test_constrained_screen_scrolls_form_without_hiding_title_or_controls(qtbot)
     QApplication.processEvents()
     assert area.contains(p.frameGeometry())
     assert p.scroll.verticalScrollBar().maximum() > 0
-    p.scroll.ensureWidgetVisible(p.apply_button)
+    button_position = p.apply_button.mapTo(p, QPoint())
+    p.scroll.verticalScrollBar().setValue(p.scroll.verticalScrollBar().maximum())
     QApplication.processEvents()
-    button_rect = QRect(p.apply_button.mapTo(p.scroll.viewport(),QPoint()),p.apply_button.size())
-    assert p.scroll.viewport().rect().contains(button_rect.center())
+    assert p.apply_button.mapTo(p, QPoint()) == button_position
+    assert p.rect().contains(QRect(button_position, p.apply_button.size()))
     # QDockWidget can itself use a frameless Tool window on X11. Preserve Qt's
     # native choice rather than requiring a platform-specific flag value.
     native = QDockWidget(w)
