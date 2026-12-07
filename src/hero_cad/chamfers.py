@@ -417,6 +417,43 @@ def make_fillet(parameters, body, lineage, identifier):
     return _make_treatment(parameters, body, lineage, identifier, 'fillet')
 
 
+def _contour_sides_follow(first, second, joints):
+    if first.IsSame(second):
+        return True
+    # Across a split of a supporting face the two patches meet on a native
+    # boundary incident to this particular contour joint. A common point or
+    # matching normal alone would not establish which side continues.
+    left = subshapes(first, TopAbs_EDGE)
+    right = subshapes(second, TopAbs_EDGE)
+    return any(a.IsSame(b) and any(vertex.IsSame(joint)
+               for vertex in subshapes(a, TopAbs_VERTEX) for joint in joints)
+               for a in left for b in right)
+
+
+def _check_contour_orientation(contour, edges, oriented):
+    assignments = [next((pair for edge, pair in zip(edges, oriented) if edge.IsSame(member)), None)
+                   for member in contour]
+    # Incomplete contours can be inspected but cannot enter Build(). Recheck
+    # every assignment after the operator explicitly accepts the entire group.
+    if any(pair is None for pair in assignments) or len(assignments) < 2:
+        return
+    if any(all(pair[side].IsSame(assignments[0][side]) for pair in assignments)
+           for side in (0, 1)):
+        return
+    vertices = [subshapes(e, TopAbs_VERTEX) for e in contour]
+    for i, previous in enumerate(assignments):
+        j = (i + 1) % len(contour)
+        joints = [a for a in vertices[i] if any(a.IsSame(b) for b in vertices[j])]
+        if not joints and j == 0:
+            continue  # Open native contour.
+        current = assignments[j]
+        aligned = all(_contour_sides_follow(previous[k], current[k], joints) for k in (0, 1))
+        swapped = all(_contour_sides_follow(previous[k], current[1-k], joints) for k in (0, 1))
+        if not joints or not aligned or swapped:
+            raise OperationError('Inconsistent or ambiguous A/B reference-face assignment along '
+                                 'native tangent contour', stage='contour_orientation')
+
+
 def _prepare_contours(parameters, body, lineage, kind):
     """Resolve exact references and query the native contour without building a solid."""
     stage = 'edge_resolution'
@@ -437,6 +474,7 @@ def _prepare_contours(parameters, body, lineage, kind):
                              for edge, tokens in zip(edges, parameters.reference_faces))
         stage = f'{kind}_construction'
         builder = BRepFilletAPI_MakeFillet(body) if kind == 'fillet' else BRepFilletAPI_MakeChamfer(body)
+        stage = 'contour_registration'
         for index, edge in enumerate(edges):
             if builder.Contour(edge):
                 continue
@@ -450,19 +488,15 @@ def _prepare_contours(parameters, body, lineage, kind):
                 builder.AddDA(parameters.distance, radians(parameters.angle), edge, oriented[index][0])
             else:
                 raise OperationError('Unknown chamfer mode')
+        contours = tuple(tuple(builder.Edge(i, j) for j in range(1, builder.NbEdges(i)+1))
+                         for i in range(1, builder.NbContours()+1))
         if oriented:
-            # OCCT takes only one face for the entire contour. Verify that one
-            # complete side is the same face, including when Flip makes it B.
-            for contour in range(1, builder.NbContours() + 1):
-                pairs = [pair for edge, pair in zip(edges, oriented) if builder.Contour(edge) == contour]
-                if pairs and not any(all(pair[side].IsSame(pairs[0][side]) for pair in pairs)
-                                     for side in (0, 1)):
-                    raise OperationError('Cannot establish consistent A/B sides along tangent contour')
-        covered = [builder.Edge(i,j) for i in range(1,builder.NbContours()+1)
-                   for j in range(1,builder.NbEdges(i)+1)]
+            for contour in contours:
+                _check_contour_orientation(contour, edges, oriented)
+        covered = tuple(edge for contour in contours for edge in contour)
         if (not covered or any(not any(edge.IsSame(item) for item in covered) for edge in edges)):
             raise OperationError(f'OCCT could not include every selected {kind} edge; no partial {kind} applied')
-        return builder, edges, tuple(covered)
+        return builder, edges, contours
     except OperationError as error:
         raise OperationError(str(error), stage=error.stage or stage) from error
     except Exception as error:
@@ -470,19 +504,25 @@ def _prepare_contours(parameters, body, lineage, kind):
 
 
 
-def required_contour_edges(parameters, body, lineage):
+def required_contours(parameters, body, lineage):
+    """Ordered native groups; this query only registers contours."""
     from hero_cad.features import FilletParameters
     kind = 'fillet' if isinstance(parameters, FilletParameters) else 'chamfer'
     return _prepare_contours(parameters, body, lineage, kind)[2]
 
 
+def required_contour_edges(parameters, body, lineage):
+    return tuple(edge for contour in required_contours(parameters, body, lineage) for edge in contour)
+
+
 def _make_treatment(parameters, body, lineage, identifier, kind):
     """Build on candidate geometry; return validated solid and existing lineage."""
-    builder, edges, covered = _prepare_contours(parameters, body, lineage, kind)
+    builder, edges, contours = _prepare_contours(parameters, body, lineage, kind)
+    covered = tuple(edge for contour in contours for edge in contour)
     stage = f'{kind}_construction'
     try:
         if any(not any(edge.IsSame(selected) for selected in edges) for edge in covered):
-            raise OperationError('OCCT requires additional tangent-connected edges; edge-chain propagation requires explicit selection. Use Select Tangent Chain or select the full contour manually.')
+            raise OperationError('OCCT requires additional tangent-connected edges; edge-chain propagation requires explicit selection. Use Select Tangent Chain or select the full contour manually.', stage='contour_expansion')
         builder.Build()
         if not builder.IsDone():
             raise OperationError(f'OCCT could not build this {kind}; try a smaller dimension or another eligible edge')
