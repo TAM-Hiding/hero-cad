@@ -851,6 +851,41 @@ class Document:
         from hero_cad.edge_diagnostics import diagnose_edges
         return diagnose_edges(self, tuple(edges), contour=contour, kind=kind)
 
+    def probe_edge_treatment_sizes(self, kind, parameters):
+        """Evaluate at most two smaller settings against the exact requested selection."""
+        from uuid import uuid4
+
+        expected = {'fillet': FilletParameters, 'chamfer': ChamferParameters}.get(kind)
+        if type(parameters) is not expected or expected is None:
+            raise ValueError('Treatment kind and parameters must agree')
+        target = parameters.target_id
+        body = self.solid_shapes[target]
+        lineage = self.treatment_lineage(target)
+        identifier = str(uuid4())
+        results = []
+        for scale in (0.5, 0.1):
+            if kind == 'fillet':
+                dimensions = {'radius': parameters.radius * scale}
+                build = make_fillet
+            else:
+                dimensions = {'distance': parameters.distance * scale}
+                if parameters.distance_b is not None:
+                    dimensions['distance_b'] = parameters.distance_b * scale
+                build = make_chamfer
+            try:
+                trial = replace(parameters, **dimensions)
+            except ValueError:
+                # Dimensions below the supported minimum cannot be evaluated.
+                continue
+            try:
+                build(trial, body, lineage, identifier)
+            except OperationError as error:
+                outcome = str(error)
+            else:
+                outcome = 'Valid solid'
+            results.append((trial, outcome))
+        return tuple(results)
+
     def edge_reference(self, edge):
         target, references = self.edge_references((edge,))
         return target, references[0]
