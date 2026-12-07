@@ -78,7 +78,7 @@ Run from the repository root using the locked Linux environment:
 PYTHONPATH=src .venv/bin/python tools/audit_edge_matrix.py /tmp/edge-matrix.csv
 ```
 
-## Integrated result at 1a7a399
+## Integrated result at bf3c324
 
 The [candidate table](integrated.csv) repeats all 400 cases. All 34 comparable
 equal-valued two-distance selections now match the equal-distance geometry.
