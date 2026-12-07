@@ -1,0 +1,40 @@
+"""Scrollable operation parameters above a persistent action row."""
+from PySide6.QtCore import Qt, QSize
+from PySide6.QtWidgets import (QComboBox, QFormLayout, QLabel, QScrollArea,
+                               QSizePolicy, QVBoxLayout, QWidget)
+
+
+class OperationScrollArea(QScrollArea):
+    def sizeHint(self):
+        form = self.widget()
+        if form is None:
+            return super().sizeHint()
+        hint = form.sizeHint()
+        return QSize(min(500, hint.width()+18), min(530, hint.height()+4))
+
+
+def operation_layout(content, form, footer, parent=None):
+    root = QWidget() if parent is None else parent
+    root.setMinimumSize(320, 175)
+    layout = QVBoxLayout(root)
+    layout.setContentsMargins(4, 4, 4, 4)
+    form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+    form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+    for control in content.findChildren(QComboBox):
+        control.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        control.setMinimumContentsLength(10)
+        control.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        control.currentTextChanged.connect(control.setToolTip)
+        control.setToolTip(control.currentText())
+    for label in content.findChildren(QLabel):
+        label.setWordWrap(True)
+        label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+    scroll = OperationScrollArea()
+    scroll.setObjectName('operationScroll')
+    scroll.viewport().setObjectName('operationScrollViewport')
+    scroll.setWidgetResizable(True)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    scroll.setWidget(content)
+    layout.addWidget(scroll, 1)
+    layout.addWidget(footer)
+    return root, scroll

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QDialog, QFormLayout, QLabel, QPushButton, QHBoxL
 from hero_cad.sketch import Line
 from hero_cad.ui.dimension_spinbox import DimensionSpinBox
 from hero_cad.ui.operation_appearance import OPERATION_STYLE
+from hero_cad.ui.operation_layout import operation_layout
 from hero_cad.document import SOLID_TYPES
 
 
@@ -21,7 +22,8 @@ class HousingDialog(QDialog):
         self.setWindowTitle(title)
         self.setObjectName('housingOperation')
         self.setStyleSheet(OPERATION_STYLE)
-        self.form = QFormLayout(self)
+        self.surface = QWidget()
+        self.form = QFormLayout(self.surface)
         self.feedback = QLabel('All dimensions use the sketch plane, independently of the camera.')
         self.feedback.setWordWrap(True)
         self.form.addRow(self.feedback)
@@ -52,7 +54,7 @@ class HousingDialog(QDialog):
         return field
 
     def present(self):
-        self.form.addRow(self.buttons)
+        _, self.scroll = operation_layout(self.surface, self.form, self.buttons, self)
         self.window.housing_dialog = self
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.show()

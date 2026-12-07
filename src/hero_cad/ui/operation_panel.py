@@ -14,10 +14,7 @@ from hero_cad.ui.preview_edges import PreviewEdges
 from hero_cad.ui.operation_appearance import OPERATION_STYLE, place_operation, fit_operation_size
 
 
-class OperationScrollArea(QScrollArea):
-    """Report the current form hint; scroll only when the screen constrains it."""
-    def sizeHint(self):
-        return self.widget().sizeHint() if self.widget() is not None else super().sizeHint()
+from hero_cad.ui.operation_layout import operation_layout
 
 
 class OperationPanel(QDockWidget):
@@ -62,12 +59,6 @@ class OperationPanel(QDockWidget):
         widget.setObjectName('operationSurface')
         widget.setAttribute(Qt.WA_StyledBackground)
         widget.setLayout(form)
-        self.scroll = OperationScrollArea()
-        self.scroll.setObjectName('operationScroll')
-        self.scroll.viewport().setObjectName('operationScrollViewport')
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setWidget(widget)
-        self.setWidget(self.scroll)
         self.operation, self.target = QComboBox(), QComboBox()
         self.target.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.target.setMinimumContentsLength(16)
@@ -131,7 +122,8 @@ class OperationPanel(QDockWidget):
         row.setContentsMargins(0,0,0,0)
         for button in (self.preview_button,self.cancel_button,self.apply_button):
             row.addWidget(button)
-        form.addRow(buttons)
+        container, self.scroll = operation_layout(widget, form, buttons)
+        self.setWidget(container)
         self.preview_button.clicked.connect(lambda: self.automatic_preview() if self.chamfer_parameters is not None else self.preview())
         self.apply_button.clicked.connect(self.apply_input)
         self.cancel_button.clicked.connect(self.cancel)
