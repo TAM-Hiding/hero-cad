@@ -45,9 +45,12 @@ records.
   preview. Open **Edit Operation** on the history feature to adjust its dimensions.
 - **Diagnose selection** checks for a required expanded native contour. Review
   the highlighted additional edges and choose **Accept highlighted contour**
-  to include them. Where a combined build fails, diagnosis can check up to 12
-  selected edges independently. Individual success cannot guarantee that
-  neighbouring surfaces will intersect successfully in the combined result.
+  to include them. Diagnosis reports the combined selection, individual edges and native contours.
+  Select a row to highlight it. HERO evaluates up to 12 additional coherent
+  groups and identifies unevaluated rows. **Test smaller dimensions** checks half
+  and one tenth of the requested linear dimensions where supported. The angle
+  and selected sides stay fixed. Only the original panel inputs can be applied.
+  See the [reliability audit and workstation checklist](EDGE_TREATMENT_AUDIT.md).
 
 ## Selecting boundaries and termination faces in the viewport
 
