@@ -10,8 +10,8 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHeaderView, QLabel,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
 from hero_cad.face_history import subshapes
-from hero_cad.geometry import compound
-from hero_cad.ui.display_geometry import edge_mesh
+from hero_cad.ui.display_geometry import selected_mesh
+from vtkmodules.vtkFiltersCore import vtkAppendPolyData
 
 
 def owner_of(document, shape, kind):
@@ -183,10 +183,18 @@ class EdgeDiagnostics(QDialog):
         self.resize(690, 340)
 
     def highlight(self, shapes):
-        if shapes:
-            self.mapper.SetInputData(edge_mesh(compound(shapes)))
-        self.actor.SetVisibility(bool(shapes))
-        self.window.viewport.GetRenderWindow().Render()
+        viewport = self.window.viewport
+        mesh = viewport.edge_mapper.GetInput()
+        indices = [i for i, edge in enumerate(viewport.edges)
+                   if any(edge.IsSame(shape) for shape in shapes)]
+        if mesh is not None and indices:
+            append = vtkAppendPolyData()
+            for index in indices:
+                append.AddInputData(selected_mesh(mesh, 'edge_id', index))
+            append.Update()
+            self.mapper.SetInputData(append.GetOutput())
+        self.actor.SetVisibility(mesh is not None and bool(indices))
+        viewport.GetRenderWindow().Render()
 
     def inspect_row(self, item, previous):
         if item is not None:
