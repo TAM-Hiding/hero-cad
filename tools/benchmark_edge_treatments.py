@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 
-from hero_cad.chamfers import connected_candidates, face_perimeter, reference_face_tokens
+from hero_cad.chamfers import (connected_candidates, face_perimeter, reference_face_tokens,
+                               required_contour_edges)
 from hero_cad.document import Document
 from hero_cad.features import BoxParameters, ChamferParameters, FilletParameters
 from hero_cad.perf import capture_timings, timing
@@ -44,6 +45,9 @@ def measure(document, settings, samples):
                                                   distance_b=10., reference_faces=(token,)),
                 'fillet': FilletParameters(target, refs, 2.),
             }
+            with timing('bench.identify_contour'):
+                covered = required_contour_edges(definitions['equal'], shape, lineage)
+                assert len(covered) == 1 and covered[0].IsSame(seed)
             for name, definition in definitions.items():
                 with timing('bench.activate.'+name):
                     panel.open_chamfer(definition)
@@ -68,11 +72,20 @@ def measure(document, settings, samples):
                     panel.cancel()
             _, perimeter_refs = document.edge_references(boundary)
             panel.open_chamfer(ChamferParameters(target, perimeter_refs, 1.))
+            panel.preview_timer.stop()
+            with timing('bench.diagnose_valid_combination'):
+                panel.treatment.diagnose()
             panel.quick_distance.setText('999')
             panel.preview_timer.stop()
             with timing('bench.rejected_preview'):
                 assert not panel.automatic_preview()
             with timing('bench.diagnose_four_edges'):
+                panel.treatment.diagnose()
+            assert document.features == before
+            panel.cancel()
+            panel.open_chamfer(ChamferParameters(target, refs, 999.))
+            panel.preview_timer.stop()
+            with timing('bench.diagnose_one_failing_contour'):
                 panel.treatment.diagnose()
             assert document.features == before
             panel.cancel()
@@ -85,7 +98,7 @@ def measure(document, settings, samples):
     return measurements
 
 
-def run(directory, samples):
+def run(directory, samples, output=None):
     app = QApplication.instance() or QApplication([])
     simple = Document(BoxParameters(100, 65, 26))
     complex_doc = Document.load(directory/'instrument-housing.hcad')
@@ -101,12 +114,13 @@ def run(directory, samples):
         'units': 'milliseconds; local inclusive single-operation wall time',
         'preview': 'synchronous panel evaluation, tessellation, display and render; debounce delay excluded',
         'rejected_preview': 'time to reject a 999 mm equal-distance request and display the failure'}
-    (directory/'benchmark.json').write_text(json.dumps(result, indent=2)+'\n')
+    (output or directory/'benchmark.json').write_text(json.dumps(result, indent=2)+'\n')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
     parser.add_argument('--samples', type=int, default=5)
+    parser.add_argument('--output', type=Path, help='Write results here instead of the fixture directory')
     args = parser.parse_args()
-    run(args.destination, args.samples)
+    run(args.destination, args.samples, args.output)

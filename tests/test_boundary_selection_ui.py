@@ -140,3 +140,31 @@ def test_compound_angle_body_uses_local_face_normal(qtbot):
         for vertex in subshapes(item.shape, TopAbs_VERTEX):
             world = BRep_Tool.Pnt_s(TopoDS.Vertex_s(vertex)).Coord()
             assert abs(inverse.point(world)[1]) < 1e-7
+
+
+def test_hover_click_and_loop_selection_leave_treatment_builders_idle(qtbot, monkeypatch):
+    import hero_cad.chamfers as kernel
+    w = slot_window(qtbot)
+    v = w.viewport
+    calls = []
+
+    def recording_constructor(constructor):
+        def construct(*args, **kwargs):
+            calls.append(constructor.__name__)
+            return constructor(*args, **kwargs)
+        return construct
+
+    for name in ('BRepFilletAPI_MakeChamfer', 'BRepFilletAPI_MakeFillet'):
+        monkeypatch.setattr(kernel, name, recording_constructor(getattr(kernel, name)))
+    point = (16, 7, 20)
+    qtbot.mouseMove(v, pos=pixel(v, point))
+    click(qtbot, v, point)
+    assert w.chamfer_action.isEnabled() and w.fillet_action.isEnabled()
+    click_twice(qtbot, v, point)
+    assert_highlights(v, 4)
+    assert calls == []
+    # Positive control: the explicitly requested native-contour diagnosis
+    # exercises the same instrumentation, independently of viewport rendering.
+    w.diagnose_edges_action.trigger()
+    assert calls and w.edge_diagnostics.isVisible()
+    w.edge_diagnostics.close()
