@@ -315,6 +315,10 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self.fillet_action)
         self.connected_chain_action = QAction('Select Connected Chain…', self)
         self.connected_chain_action.triggered.connect(self.select_connected_chain)
+        from hero_cad.ui.boundary_selection import double_click_boundary, show_diagnostics
+        self.viewport.edgeBoundaryRequested.connect(lambda hit: double_click_boundary(self, hit))
+        self.diagnose_edges_action = QAction('Diagnose Selected Edges…', self)
+        self.diagnose_edges_action.triggered.connect(lambda: show_diagnostics(self))
         self.tangent_chain_action = QAction('Select Tangent Chain', self)
         self.tangent_chain_action.setToolTip('Expand one selected edge to its unambiguous tangent-connected chain')
         self.tangent_chain_action.triggered.connect(self.select_tangent_chain)
@@ -423,6 +427,7 @@ class MainWindow(QMainWindow):
         self.model_menu.addAction(self.fillet_action)
         self.model_menu.addAction(self.tangent_chain_action)
         self.model_menu.addAction(self.connected_chain_action)
+        self.model_menu.addAction(self.diagnose_edges_action)
         from hero_cad.ui.body_management import install as install_bodies
         install_bodies(self)
         from hero_cad.ui.body_transform import install as install_move
@@ -575,6 +580,7 @@ class MainWindow(QMainWindow):
         edge, edge_reason = self.selected_chamfer_edge() if not active else (None, 'Finish the current sketch first.')
         self.commands.enable('model.chamfer', edge is not None, edge_reason)
         self.commands.enable('model.fillet', edge is not None, edge_reason)
+        self.diagnose_edges_action.setEnabled(not active and any(i.kind == 'edge' for i in self.viewport.selections))
         self.connected_chain_action.setEnabled(not active and edge is not None)
         self.tangent_chain_action.setEnabled(not active and edge is not None and len(self.viewport.selections) == 1)
         if not self.viewport.sketch.features and self.profile_action.isChecked():
@@ -1878,40 +1884,15 @@ class MainWindow(QMainWindow):
         menu.addAction(self.connected_chain_action)
         menu.addAction(self.fillet_action)
         menu.addAction(self.chamfer_action)
+        menu.addAction(self.diagnose_edges_action)
+        from hero_cad.ui.coplanar_loop import add_coplanar_menu
+        add_coplanar_menu(self, menu, hit.shape)
         menu.popup(position)
         self._context_menu = menu
 
     def select_face_perimeter(self, face, scope='all'):
-        from hero_cad.chamfers import face_perimeter
-        doc = self.document
-        owners = [i for i in doc.active_body_ids
-                  if any(face.IsSame(f) for f, _ in doc.face_lineages[i])]
-        try:
-            if len(owners) != 1:
-                raise ValueError('Select a face belonging to one current body.')
-            target = owners[0]
-            if scope == 'body':
-                from OCP.TopAbs import TopAbs_EDGE
-                from hero_cad.chamfers import edge_reference
-                from hero_cad.face_history import subshapes
-                edges = []
-                for edge in subshapes(doc.solid_shapes[target], TopAbs_EDGE):
-                    try:
-                        edge_reference(edge, doc.face_lineages[target])
-                    except ValueError:
-                        continue
-                    edges.append(edge)
-            else:
-                edges = face_perimeter(face, doc.face_lineages[target], scope)
-            if not edges:
-                raise ValueError('This boundary contains no eligible edges.')
-            doc.edge_references(edges)
-            if self.viewport.selection_mode in ('face', 'profile'):
-                self.selection_choice.setCurrentIndex(self.selection_choice.findData('edge'))
-            self.viewport.select_edges(edges)
-            self.statusBar().showMessage(f'{len(edges)} boundary edges selected. Shift-click to adjust.', 8000)
-        except ValueError as error:
-            self.statusBar().showMessage(str(error), 8000)
+        from hero_cad.ui.boundary_selection import face_selection
+        face_selection(self, face, scope)
 
     def select_connected_chain(self):
         from hero_cad.chamfers import connected_candidates, edge_description
@@ -1923,7 +1904,7 @@ class MainWindow(QMainWindow):
         target, _ = selected
         edges = [item.shape for item in self.viewport.selections]
         doc = self.document
-        candidates = connected_candidates(edges, doc.solid_shapes[target], doc.face_lineages[target])
+        candidates = connected_candidates(edges, doc.solid_shapes[target], doc.treatment_lineage(target))
         if not candidates:
             self.statusBar().showMessage('No adjacent eligible edges remain.', 5000)
             return
