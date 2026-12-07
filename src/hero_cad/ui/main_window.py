@@ -78,6 +78,7 @@ class MainWindow(QMainWindow):
         panel = QWidget()
         form = QFormLayout(panel)
         self.fields = {}
+        self._box_property_id = None
         for name, label in (("width", "Width · X"), ("depth", "Depth · Y"), ("height", "Height · Z")):
             field = DimensionSpinBox()
             field.setDecimals(3)
@@ -664,19 +665,24 @@ class MainWindow(QMainWindow):
         menu.addAction(action)
         return action
 
-    def field_parameters(self):
-        for field in self.fields.values():
+    def interpret_property_text(self):
+        if not self.entity_context and self._box_property_id is None:
+            return
+        fields = self.entity_fields if self.entity_context else self.fields
+        for field in fields.values():
             field.interpretText()
+
+    def field_parameters(self):
+        current = self.document.feature(self._box_property_id).parameters
         return BoxParameters(**{
-            n: (f.value() if f.value() != self._shown_values[n]
-                else getattr(self.document.feature(self.browser_key[1]).parameters if self.browser_key and self.browser_key[0] == 'box' else self.document.parameters, n))
+            n: f.value() if f.value() != self._shown_values[n] else getattr(current, n)
             for n, f in self.fields.items()
         })
 
     def has_pending_edits(self):
         if self.entity_context:
             return any(f.value() != self.entity_shown[n] for n, f in self.entity_fields.items())
-        return hasattr(self, '_shown_values') and any(f.value() != self._shown_values[n] for n, f in self.fields.items())
+        return self._box_property_id is not None and any(f.value() != self._shown_values[n] for n, f in self.fields.items())
 
     def update_actions(self):
         # Signals can arrive while the property panel is being constructed.
@@ -947,6 +953,9 @@ class MainWindow(QMainWindow):
 
     def apply_dimensions(self):
         try:
+            self.interpret_property_text()
+            if not self.has_pending_edits():
+                return True
             if self.entity_context:
                 entity = self.current_entity()
                 values = self.entity_values()
@@ -957,11 +966,9 @@ class MainWindow(QMainWindow):
                     self.edit_document(lambda d: d.update_entity(self.entity_context[0], replace(entity, **values)), reuse_unchanged_solids=True)
             else:
                 parameters = self.field_parameters()
-                key = self.browser_key
-                if key and key[0] == 'box':
-                    self.edit_document(lambda d:d.replace_feature(replace(d.feature(key[1]),parameters=parameters)),reuse_unchanged_solids=True)
-                else:
-                    self.edit_document(lambda d: d.set_box(parameters), reuse_unchanged_solids=True)
+                feature = self.document.feature(self._box_property_id)
+                self.edit_document(lambda d: d.replace_feature(replace(feature, parameters=parameters)),
+                                   reuse_unchanged_solids=True)
         except Exception as error:
             QMessageBox.warning(self, "Cannot update parameters", str(error))
             return False
@@ -1068,9 +1075,7 @@ class MainWindow(QMainWindow):
 
     def confirm_replace(self):
         # Commit text to spinbox values before checking staged edits.
-        self.field_parameters()
-        if self.entity_context:
-            self.entity_values()
+        self.interpret_property_text()
         if not (self.document.dirty or self.has_pending_edits()):
             return True
         answer = QMessageBox.question(
@@ -1132,13 +1137,12 @@ class MainWindow(QMainWindow):
 
     def entity_values(self):
         entity = self.current_entity()
-        for field in self.entity_fields.values():
-            field.interpretText()
         return {n: (f.value() if f.value() != self.entity_shown[n] else getattr(entity, n))
                 for n, f in self.entity_fields.items()}
 
     @timed('ui.properties')
     def show_properties(self):
+        self._box_property_id = None
         self.update_history_inspector()
         self.edit_operation_button.setVisible(bool(self.browser_key and (self.browser_key[0] in ('extrude','extrude_part','transform','boolean','chamfer','fillet',*HOUSING_TYPES) or self.browser_key[0] == 'body' and self.document.feature(self.browser_key[1]).type != 'box')))
         if self.entity_context:
@@ -1220,8 +1224,11 @@ class MainWindow(QMainWindow):
             else:
                 self.property_info.setText("Select an Origin plane or right-click a supported solid face for New Sketch.")
         else:
-            if any(f.type == 'box' for f in self.document.features):
-                parameters = self.document.feature(self.browser_key[1]).parameters if self.browser_key and self.browser_key[0] == 'box' else self.document.parameters
+            box = (self.document.feature(self.browser_key[1]) if self.browser_key else
+                   next((f for f in self.document.features if f.type == 'box'), None))
+            if box:
+                self._box_property_id = box.id
+                parameters = box.parameters
                 for name,field in self.fields.items():
                     with QSignalBlocker(field):
                         field.setValue(getattr(parameters,name))
