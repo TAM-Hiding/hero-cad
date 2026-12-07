@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 
+from hero_cad.booleans import bounds
 from hero_cad.chamfers import (connected_candidates, face_perimeter, reference_face_tokens,
                                required_contour_edges)
 from hero_cad.document import Document
@@ -29,6 +30,14 @@ def measure(document, settings, samples):
     shape, lineage = document.solid_shapes[target], document.face_lineages[target]
     top = level_face(shape, 26.)
     before = document.features
+    pocket_edges = tuple(edge for edge in face_perimeter(top, lineage, 'inner') if bounds(edge)[1] < 70)
+    pocket = None
+    if pocket_edges:
+        _, mixed_refs = document.edge_references(pocket_edges)
+        assert sorted(ref.curve_type for ref in mixed_refs) == ['arc', 'arc', 'line', 'line']
+        token = reference_face_tokens(pocket_edges[0], top, lineage)
+        pocket = ChamferParameters(target, mixed_refs, .01, mode='two_distances',
+                                   distance_b=.01, reference_faces=(token,) * 4)
     with capture_timings() as records:
         for _ in range(samples):
             with timing('bench.perimeter'):
@@ -48,6 +57,15 @@ def measure(document, settings, samples):
             with timing('bench.identify_contour'):
                 covered = required_contour_edges(definitions['equal'], shape, lineage)
                 assert len(covered) == 1 and covered[0].IsSame(seed)
+            if pocket is not None:
+                with timing('bench.identify_mixed_pocket_contour'):
+                    covered = required_contour_edges(pocket, shape, lineage)
+                assert len(covered) == 4
+                panel.open_chamfer(pocket)
+                panel.preview_timer.stop()
+                with timing('bench.diagnose_mixed_pocket_contour'):
+                    panel.treatment.diagnose()
+                panel.cancel()
             for name, definition in definitions.items():
                 with timing('bench.activate.'+name):
                     panel.open_chamfer(definition)
