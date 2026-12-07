@@ -1,7 +1,7 @@
 """Strict versioned parameter serialization; no native shapes or transient selection."""
 from dataclasses import asdict
 from hero_cad.perf import timed
-from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, OffsetPlaneParameters, ProfileReference, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, ExtrudePartParameters, SurfaceReference, Feature
+from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, FilletParameters, OffsetPlaneParameters, ProfileReference, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, ExtrudePartParameters, SurfaceReference, Feature
 from hero_cad.chamfers import EdgeReference
 from hero_cad.transforms import serialize_spatial, deserialize_spatial, serialize_transform, deserialize_transform
 from hero_cad.sketch import Arc, Circle, Line, Rectangle, SketchParameters, Slot, PlaneFrame, FaceReference, FaceSupport, FaceSnapshot
@@ -36,19 +36,33 @@ def serialize(features):
                 parameters['profile'] = serialize_profile(feature.parameters.profile)
             if feature.type == 'shell':
                 parameters['removed_faces'] = [serialize_surface(r) for r in feature.parameters.removed_faces]
-        elif feature.type in ('box', 'extrude', 'boolean', 'chamfer'):
-            parameters = asdict(feature.parameters)
-            if feature.type == 'chamfer':
+        elif feature.type in ('chamfer', 'fillet'):
+            treatment = feature.parameters
+            parameters = {'target_id': treatment.target_id}
+            edges = treatment.edges
+            if feature.type == 'fillet':
+                version = max(version, 21)
+                parameters['radius'] = treatment.radius
+            else:
                 version = max(version, 12)
-                parameters.pop('edges')
-                edges = feature.parameters.edges
-                if len(edges) == 1:
-                    parameters['edge'] = serialize_edge(edges[0])
-                    if edges[0].curve_type != 'line':
-                        version = max(version, 13)
-                else:
-                    version = max(version, 14)
-                    parameters['edges'] = [serialize_edge(edge) for edge in edges]
+                parameters['distance'] = treatment.distance
+                if treatment.mode != 'equal':
+                    version = max(version, 21)
+                    parameters.update(mode=treatment.mode, flipped=treatment.flipped,
+                                      reference_faces=[list(face) for face in treatment.reference_faces])
+                    if treatment.mode == 'two_distances':
+                        parameters['distance_b'] = treatment.distance_b
+                    else:
+                        parameters['angle'] = treatment.angle
+            if len(edges) == 1:
+                parameters['edge'] = serialize_edge(edges[0])
+                if edges[0].curve_type != 'line':
+                    version = max(version, 13)
+            else:
+                version = max(version, 14)
+                parameters['edges'] = [serialize_edge(edge) for edge in edges]
+        elif feature.type in ('box', 'extrude', 'boolean'):
+            parameters = asdict(feature.parameters)
             if feature.type == 'extrude':
                 distance2 = parameters.pop('distance2')
                 component_profiles = parameters.pop('component_profiles')
@@ -147,7 +161,7 @@ def deserialize(data):
     if data.get('units') != 'mm':
         raise ValueError('Expected a HERO-CAD document in millimetres')
     version = data.get('version')
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21):
         raise ValueError('Unsupported document version')
     if version == 1:
         fields(data, ('format', 'version', 'units', 'box'))
@@ -297,18 +311,36 @@ def deserialize(data):
             if not isinstance(parameters['tool_ids'], list):
                 raise ValueError('Boolean tools must be a list')
             value = BooleanParameters(parameters['operation'], parameters['target_id'], tuple(parameters['tool_ids']))
-        elif item['type'] == 'chamfer' and version >= 12:
+        elif (item['type'] == 'chamfer' and version >= 12 or item['type'] == 'fillet' and version >= 21):
             multiple = isinstance(parameters, dict) and 'edges' in parameters
             key = 'edges' if multiple and version >= 14 else 'edge'
-            fields(parameters, ('target_id', key, 'distance'))
+            fillet = item['type'] == 'fillet'
+            expected = ['target_id', key, 'radius' if fillet else 'distance']
+            options = {}
+            if not fillet and version >= 21 and isinstance(parameters, dict) and 'mode' in parameters:
+                mode = parameters['mode']
+                if mode not in ('two_distances', 'distance_angle'):
+                    raise ValueError('Unsupported persisted oriented chamfer mode')
+                dimension = 'distance_b' if mode == 'two_distances' else 'angle'
+                expected += ['mode', 'flipped', 'reference_faces', dimension]
+                fields(parameters, expected)
+                faces = parameters['reference_faces']
+                if not isinstance(faces, list) or any(not isinstance(face, list) for face in faces):
+                    raise ValueError('Expected persisted reference-face ancestry lists')
+                options = {'mode': mode, 'flipped': parameters['flipped'], dimension: parameters[dimension],
+                           'reference_faces': tuple(tuple(face) for face in faces)}
+            fields(parameters, expected)
             if multiple:
                 records = parameters['edges']
                 if not isinstance(records, list) or not 2 <= len(records) <= 256:
-                    raise ValueError('Expected 2–256 persisted chamfer edges')
+                    raise ValueError('Expected 2–256 persisted treatment edges')
                 edges = tuple(deserialize_edge(edge, version) for edge in records)
             else:
                 edges = (deserialize_edge(parameters['edge'], version),)
-            value = ChamferParameters(parameters['target_id'], edges, parameters['distance'])
+            if fillet:
+                value = FilletParameters(parameters['target_id'], edges, parameters['radius'])
+            else:
+                value = ChamferParameters(parameters['target_id'], edges, parameters['distance'], **options)
         else:
             raise ValueError('Unsupported feature type')
         result.append(Feature(item['type'], value, tuple(item['references']), item['id'], item.get('sketch_visible', True),
@@ -372,6 +404,8 @@ def deserialize_face(attachment, version):
         raise ValueError('Evaluated face references require document version 7')
     if version < 8 and attachment['segment'] == 'line':
         raise ValueError('Line-profile side references require document version 8')
+    if version < 21 and attachment['face'] == 'round':
+        raise ValueError('Fillet face references require document version 21')
     if version < 14 and attachment['face'] == 'bevel' and attachment.get('segment') is not None:
         raise ValueError('Multi-edge bevel references require document version 14')
     if version < 12 and attachment['face'] == 'bevel':

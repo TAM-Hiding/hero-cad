@@ -242,3 +242,19 @@ def test_curved_chamfer_pick_preview_cancel_apply_properties_and_bevel_selection
     assert BRepAdaptor_Surface(v.selection.shape).GetType()==GeomAbs_Cone
     with pytest.raises(ValueError,match='planar'):
         doc.face_reference(v.selection.shape)
+
+
+def test_live_treatment_preview_reuses_and_releases_renderers(qtbot):
+    from hero_cad.ui.temporary_preview import TemporaryPreview
+    w = window(qtbot)
+    select_edge(w)
+    w.chamfer_action.trigger()
+    panel = w.operation_panel
+    for i in range(8):
+        panel.quick_distance.setText(str(1 + i / 10))
+        assert panel.automatic_preview()
+        assert len(panel.findChildren(TemporaryPreview)) == 1
+    assert panel.transient.evaluations == 8
+    panel.cancel()
+    qtbot.waitUntil(lambda: not panel.findChildren(TemporaryPreview))
+    assert w.temporary_preview is None

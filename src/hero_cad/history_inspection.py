@@ -3,7 +3,7 @@ from collections import Counter
 from hero_cad.chamfers import edge_description
 
 
-TYPE_LABELS = {'box': 'Box', 'sketch': 'Sketch', 'extrude': 'Extrusion', 'extrude_part':'Extrusion component', 'transform':'Move / Rotate', 'boolean': 'Combine', 'chamfer': 'Chamfer', 'offset_plane': 'Construction Plane', 'revolve':'Revolve', 'shell':'Shell', 'split':'Split first part', 'split_part':'Split second part'}
+TYPE_LABELS = {'box': 'Box', 'sketch': 'Sketch', 'extrude': 'Extrusion', 'extrude_part':'Extrusion component', 'transform':'Move / Rotate', 'boolean': 'Combine', 'chamfer': 'Chamfer', 'fillet': 'Fillet', 'offset_plane': 'Construction Plane', 'revolve':'Revolve', 'shell':'Shell', 'split':'Split first part', 'split_part':'Split second part'}
 
 
 def first_failure(document):
@@ -51,8 +51,8 @@ def feature_history_text(document, identifier):
                 return f'Boolean target body · {p.operation.title()}'
         if child.type == 'boolean':
             return 'Boolean target body' if parent_id == p.target_id else 'Boolean tool body'
-        if child.type == 'chamfer':
-            return 'Chamfer target body / selected edge'
+        if child.type in ('chamfer', 'fillet'):
+            return f'{child.type.title()} target body / selected edge'
         return 'Feature dependency'
 
     status = document.statuses[identifier]
@@ -75,7 +75,7 @@ def feature_history_text(document, identifier):
         if not status.valid:
             lines.append('Geometry: No evaluated output')
     if status.reference_state:
-        kind = ('Edge' if feature.type == 'chamfer' else 'Plane' if feature.type == 'offset_plane'
+        kind = ('Edge' if feature.type in ('chamfer','fillet') else 'Plane' if feature.type == 'offset_plane'
                 or feature.type == 'sketch' and feature.parameters.plane_id else 'Face')
         lines.append(f'{kind} reference: {status.reference_state.title()}')
     if status.error:
@@ -179,8 +179,19 @@ def feature_history_text(document, identifier):
     elif feature.type == 'boolean':
         lines.extend([f'Operation: {p.operation.title()}', f'Target: {reference_label(p.target_id)}', 'Tools:'])
         lines.extend(reference_label(ref) for ref in p.tool_ids)
-    elif feature.type == 'chamfer':
-        lines.extend([f'Equal distance: {number(p.distance)} mm', f'Target: {reference_label(p.target_id)}',
+    elif feature.type in ('chamfer', 'fillet'):
+        if feature.type == 'fillet':
+            lines.append(f'Constant radius: {number(p.radius)} mm')
+        elif p.mode == 'equal':
+            lines.append(f'Equal distance: {number(p.distance)} mm')
+        else:
+            lines.append(f'Distance A: {number(p.distance)} mm')
+            lines.append(f'Distance B: {number(p.distance_b)} mm' if p.mode == 'two_distances'
+                         else f'Bevel angle from reference face: {number(p.angle)}°')
+            lines.append(f'Flipped: {"Yes" if p.flipped else "No"}')
+            identifiers.extend(f'Edge {index} reference face: {", ".join(face)}'
+                               for index, face in enumerate(p.reference_faces, 1))
+        lines.extend([f'Target: {reference_label(p.target_id)}',
                       f'Selected edges: {len(p.edges)}',
                       *([edge_description(p.edges[0])] if len(p.edges) == 1 else []),
                       'Edge identity: checked curve geometry and two adjacent face ancestries; unique principal Base Model edge fallback; no index fallback'])

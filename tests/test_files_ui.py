@@ -528,8 +528,9 @@ def test_open_updates_directory_and_current_document_has_priority(qtbot, tmp_pat
 
 
 def test_document_dialogs_share_palette_and_contrast_without_changing_file(qtbot, tmp_path):
+    from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QColor, QPalette
-    from PySide6.QtWidgets import QLabel, QLineEdit, QListView, QDialogButtonBox
+    from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QListView, QDialogButtonBox
     from hero_cad.palette import CONTRAST, ENABLED, PREFIX
     from hero_cad.ui.document_dialog import DocumentDialog, SaveDocumentDialog
 
@@ -542,7 +543,17 @@ def test_document_dialogs_share_palette_and_contrast_without_changing_file(qtbot
         return dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.Cancel)
 
     def button_fill(dialog):
-        image = cancel_button(dialog).grab().toImage()
+        # Qt shades a button for window activation, focus and pointer hover.
+        # Sample the same interaction state on the Open and Save dialogs.
+        dialog.activateWindow()
+        qtbot.waitUntil(dialog.isActiveWindow)
+        editor = dialog.findChild(QLineEdit, 'fileNameEdit')
+        editor.setFocus()
+        qtbot.waitUntil(editor.hasFocus)
+        button = cancel_button(dialog)
+        button.setAttribute(Qt.WA_UnderMouse, False)
+        QApplication.sendEvent(button, QEvent(QEvent.Leave))
+        image = button.grab().toImage()
         return image.pixelColor(5, image.height() // 2)
 
     defaults = []

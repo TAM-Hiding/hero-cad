@@ -220,7 +220,9 @@ class PaletteController(QObject):
                 extra.append(scope+' QLabel[paletteRole="heading"] {color:'+self.text_color(o['ui.heading'], colors[bg])+';}')
             if widget is w.operation_panel and 'operation.surround' in o:
                 extra.append('QDockWidget#operationDialog, QDockWidget#operationDialog::title, QScrollArea#operationScroll, QWidget#operationScrollViewport {background-color:'+o['operation.surround']+';}')
-            extra.append(self.controls(scope, colors, defaults))
+            # Field and footer buttons share an ancestor outside the scroll viewport.
+            controls_scope = 'QWidget#operationControls' if widget is w.operation_panel else scope
+            extra.append(self.controls(controls_scope, colors, defaults))
             self.install_style(widget, extra)
         self.apply_diagnostic()
         self.apply_finish_style(colors)

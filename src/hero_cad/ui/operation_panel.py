@@ -5,7 +5,7 @@ import re
 from PySide6.QtCore import Qt, QTimer, QSignalBlocker, QSize
 from PySide6.QtGui import QShortcut, QKeySequence
 from PySide6.QtWidgets import QDockWidget, QWidget, QFormLayout, QComboBox, QPushButton, QLabel, QLineEdit, QHBoxLayout, QScrollArea
-from hero_cad.features import Feature, ExtrudeParameters, BooleanParameters
+from hero_cad.features import Feature, ExtrudeParameters, BooleanParameters, FilletParameters
 from hero_cad.ui.dimension_spinbox import DimensionSpinBox
 from hero_cad.sketch import new_id
 from hero_cad.geometry import compound, volume
@@ -14,10 +14,7 @@ from hero_cad.ui.preview_edges import PreviewEdges
 from hero_cad.ui.operation_appearance import OPERATION_STYLE, place_operation, fit_operation_size
 
 
-class OperationScrollArea(QScrollArea):
-    """Report the current form hint; scroll only when the screen constrains it."""
-    def sizeHint(self):
-        return self.widget().sizeHint() if self.widget() is not None else super().sizeHint()
+from hero_cad.ui.operation_layout import OperationFeedback, operation_layout
 
 
 class OperationPanel(QDockWidget):
@@ -62,12 +59,6 @@ class OperationPanel(QDockWidget):
         widget.setObjectName('operationSurface')
         widget.setAttribute(Qt.WA_StyledBackground)
         widget.setLayout(form)
-        self.scroll = OperationScrollArea()
-        self.scroll.setObjectName('operationScroll')
-        self.scroll.viewport().setObjectName('operationScrollViewport')
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setWidget(widget)
-        self.setWidget(self.scroll)
         self.operation, self.target = QComboBox(), QComboBox()
         self.target.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.target.setMinimumContentsLength(16)
@@ -107,9 +98,11 @@ class OperationPanel(QDockWidget):
         self.advanced.toggled.connect(lambda _: self.layout_controls())
         self.tools_label = QLabel()
         self.tools_label.setWordWrap(True)
-        self.feedback = QLabel('Preview before applying. Negative distance reverses direction.')
+        self.feedback = OperationFeedback('Preview before applying. Negative distance reverses direction.')
         self.feedback.setWordWrap(True)
         form.addRow('Distance · mm',self.quick_distance)
+        from hero_cad.ui.edge_treatment import TreatmentControls
+        self.treatment = TreatmentControls(self)
         form.addRow('Operation',self.operation)
         form.addRow('Target body',self.target)
         form.addRow('Tool bodies',self.tools_label)
@@ -117,7 +110,10 @@ class OperationPanel(QDockWidget):
         form.addRow('Signed distance',self.distance)
         form.addRow('Opposite side (−)',self.distance2)
         form.addRow('Direction',self.direction)
-        form.addRow('Termination face',self.termination)
+        from hero_cad.ui.termination_picker import TerminationPicker
+        self.termination_picker = TerminationPicker(self)
+        form.addRow('Termination list', self.termination)
+        self.termination.currentIndexChanged.connect(self.termination_picker.field_changed)
         self.preview_button = QPushButton('Preview result')
         self.apply_button = QPushButton('Apply')
         self.apply_button.setProperty('operationRole', 'primary')
@@ -129,8 +125,10 @@ class OperationPanel(QDockWidget):
         row.setContentsMargins(0,0,0,0)
         for button in (self.preview_button,self.cancel_button,self.apply_button):
             row.addWidget(button)
-        form.addRow(buttons)
-        self.preview_button.clicked.connect(self.preview)
+        container, self.scroll = operation_layout(widget, form, buttons)
+        container.setObjectName('operationControls')
+        self.setWidget(container)
+        self.preview_button.clicked.connect(lambda: self.automatic_preview() if self.chamfer_parameters is not None else self.preview())
         self.apply_button.clicked.connect(self.apply_input)
         self.cancel_button.clicked.connect(self.cancel)
         self.operation.currentIndexChanged.connect(self.changed)
@@ -145,7 +143,7 @@ class OperationPanel(QDockWidget):
         window.addDockWidget(Qt.RightDockWidgetArea,self)
         self.escape = QShortcut(QKeySequence(Qt.Key_Escape),self)
         self.escape.setContext(Qt.WidgetWithChildrenShortcut)
-        self.escape.activated.connect(self.cancel)
+        self.escape.activated.connect(lambda: self.termination_picker.cancel_pick() or self.cancel())
         self.layout_controls()
         self.hide()
         window.auto_hide_sketches.toggled.connect(self.invalidate)
@@ -164,7 +162,14 @@ class OperationPanel(QDockWidget):
         for text,key in ([('New Body','new')] if source else []) + [('Join','join'),('Cut','cut'),('Intersect','intersect')]:
             self.operation.addItem(text,key)
         d = self.window.document
-        eligible = set(d.active_body_ids)
+        inputs = d
+        if feature and source:
+            # Reuse cached valid native inputs at the feature's own point in
+            # history. Later consuming operations may have replaced every face.
+            inputs = d.candidate()
+            inputs.set_features(d.features[:d.features.index(feature)])
+            self.termination_picker.history = inputs
+        eligible = set(inputs.active_body_ids)
         if source and not feature and not self.window.show_base_box.isChecked():
             eligible = {i for i in eligible if not (d.feature(i).type == 'box' and getattr(d.feature(i),'body_name',None) is None)}
         if feature:
@@ -179,9 +184,10 @@ class OperationPanel(QDockWidget):
                 self.target.addItem(self.window.body_label(f.id),f.id)
         self.termination.clear()
         if source:
-            for reference, face, label in d.surface_targets():
-                if reference.parent_id in eligible:
-                    self.termination.addItem(label,reference)
+            self.termination_picker.entries = tuple(row for row in inputs.surface_targets() if row[0].parent_id in eligible)
+            for reference, face, label in self.termination_picker.entries:
+                self.termination.addItem(label, reference)
+            self.termination.setCurrentIndex(-1)
             if feature and feature.parameters.termination is not None:
                 reference = feature.parameters.termination
                 if self.termination_index(reference) < 0:
@@ -189,7 +195,9 @@ class OperationPanel(QDockWidget):
                 self.termination.setCurrentIndex(self.termination_index(reference))
             elif self.window.viewport.selection is not None and self.window.viewport.selection.kind == 'face':
                 try:
-                    reference = d.surface_reference(self.window.viewport.selection.shape)
+                    reference = self.termination_picker.reference(self.window.viewport.selection)
+                    if reference is None:
+                        raise ValueError('No available termination reference')
                     index = self.termination_index(reference)
                     if index >= 0:
                         self.termination.setCurrentIndex(index)
@@ -356,12 +364,13 @@ class OperationPanel(QDockWidget):
         transient, self.transient = self.transient, None
         if transient is not None:
             transient.cancel(render=False)
+            transient.deleteLater()
 
     def automatic_preview(self):
         """Evaluate this extrusion only; Apply owns dependent regeneration."""
         if not self.active:
             return False
-        if self.chamfer_parameters is not None or not self.source:
+        if self.chamfer_parameters is None and not self.source:
             return self.preview()
         try:
             feature = self.definition()
@@ -369,11 +378,17 @@ class OperationPanel(QDockWidget):
             from hero_cad.ui.temporary_preview import TemporaryPreview, PreviewResult
             from hero_cad.extrusion_geometry import evaluate_extrusion
             def evaluate(parameters):
+                if self.chamfer_parameters is not None:
+                    from hero_cad.ui.edge_treatment import preview_result
+                    return preview_result(d, parameters, self.feature_id, self.edit_id,
+                                          getattr(self.window, '_isolated_body_ids', None))
                 if parameters.target_id is not None and parameters.target_id not in d.active_body_ids:
                     # An existing operation's own historical target is an
                     # intentional input; other consumed bodies remain invalid.
                     old = d.feature(self.edit_id) if self.edit_id else None
-                    if old is None or old.parameters.target_id != parameters.target_id:
+                    history = self.termination_picker.history
+                    if (old is None or (old.parameters.target_id != parameters.target_id
+                                        and not (history and parameters.target_id in history.active_body_ids))):
                         raise ValueError('Select a current target body.')
                 source = d.feature(parameters.sketch_id)
                 if not d.statuses[source.id].valid:
@@ -429,13 +444,15 @@ class OperationPanel(QDockWidget):
         self.edit_id = feature.id if feature else None
         self.feature_id = feature.id if feature else new_id()
         self.quick_mode = True
+        fillet = isinstance(parameters, FilletParameters)
+        self.treatment.populate(parameters)
         with QSignalBlocker(self.quick_distance):
-            self.quick_distance.setText(format(parameters.distance, '.17g'))
-        self.quick_distance.setAccessibleName('Chamfer distance in millimeters')
-        self.quick_distance.setToolTip('Positive equal distance on the two adjacent faces, in millimeters')
+            self.quick_distance.setText(format(parameters.radius if fillet else parameters.distance, '.17g'))
+        self.quick_distance.setAccessibleName('Fillet radius in millimeters' if fillet else 'Chamfer distance in millimeters')
+        self.quick_distance.setToolTip('Enter the exact treatment dimension in millimeters')
         self.tools_label.setText(self.window.body_label(parameters.target_id) + f'\nSelected edges: {len(parameters.edges)}')
         self.active = True
-        self.setWindowTitle('Chamfer')
+        self.setWindowTitle('Fillet' if fillet else 'Chamfer')
         self.invalidate()
         self.present()
 
@@ -497,15 +514,20 @@ class OperationPanel(QDockWidget):
             self.mapper.SetInputData(None)
             self.actor.VisibilityOff()
             self.apply_button.setEnabled(False)
-            self.feedback_text('Shared equal distance. Preview or Apply to evaluate all selected edges.')
+            if self.transient is not None:
+                self.transient.timer.stop()
+                self.transient.clear_display()
+            self.treatment.reset_diagnostics()
+            self.feedback_text('Evaluating selected edges…')
             if had_preview:
                 self.restore_display()
             try:
-                self.input_distance()
+                self.definition()
             except ValueError as error:
                 self.feedback_text(str(error), role='error')
             else:
                 self.apply_button.setEnabled(True)
+                self.preview_timer.start()
             self.layout_controls()
             self.window.viewport.GetRenderWindow().Render()
             return
@@ -533,6 +555,14 @@ class OperationPanel(QDockWidget):
             self.window.viewport.sketch.update(self.window.viewport.sketch.features)
             self.window.viewport.GetRenderWindow().Render()
         self.update_handles()
+        self.termination_picker.set_extent()
+        if self.termination_picker.enabled:
+            if self.termination_picker.acquiring or self.termination.currentData() is None:
+                self.feedback_text('Select a termination surface to preview the extrusion.')
+                return
+            self.apply_button.setEnabled(True)
+            self.preview_timer.start()
+            return
         if self.source and not self.edit_id and self.extent.currentData() in ('distance','symmetric','two_sides'):
             try:
                 neutral = self.input_distance() == 0
@@ -565,6 +595,7 @@ class OperationPanel(QDockWidget):
 
     def layout_controls(self):
         chamfer = self.chamfer_parameters is not None
+        self.treatment.layout(self.chamfer_parameters)
         self.form.setRowVisible(self.operation, not chamfer)
         self.form.labelForField(self.tools_label).setText('Target body' if chamfer else 'Tool bodies')
         if chamfer:
@@ -575,7 +606,6 @@ class OperationPanel(QDockWidget):
             self.quick_distance.setEnabled(True)
             self.preview_button.setVisible(True)
             self.feedback.setMaximumWidth(320)
-            self.feedback.setMaximumHeight(80)
             self.resize_visible_form()
             return
         quick = self.quick_mode
@@ -593,7 +623,6 @@ class OperationPanel(QDockWidget):
         self.form.setRowVisible(self.target,advanced and self.operation.currentData() != 'new')
         self.preview_button.setVisible(advanced)
         self.feedback.setMaximumWidth(320 if quick else 16777215)
-        self.feedback.setMaximumHeight(80 if quick else 16777215)
         if hasattr(self,'source'):
             self.quick_distance.setEnabled(bool(self.source) and not (
                 self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))
@@ -651,6 +680,8 @@ class OperationPanel(QDockWidget):
         self.invalidate()
 
     def apply_input(self):
+        if self.termination_picker.acquiring:
+            return False
         self.preview_timer.stop()
         if not self.quick_mode:
             if self.candidate is None and not self.preview():
@@ -675,8 +706,8 @@ class OperationPanel(QDockWidget):
 
     def definition(self):
         if self.chamfer_parameters is not None:
-            p = replace(self.chamfer_parameters, distance=self.input_distance())
-            return self.feature_definition('chamfer',p,(p.target_id,))
+            p = self.treatment.parameters(self.chamfer_parameters, self.input_distance())
+            return self.feature_definition('fillet' if isinstance(p, FilletParameters) else 'chamfer',p,(p.target_id,))
         op,target = self.operation.currentData(),self.target.currentData()
         if op != 'new' and target is None:
             raise ValueError('Select an available target body for this operation.')
@@ -778,6 +809,9 @@ class OperationPanel(QDockWidget):
         finally:
             self._applying = False
         self.handles.hide()
+        self.termination_picker.close()
+        self.treatment.clear_guide()
+        self.treatment.reset_diagnostics()
         self.guide_actor.VisibilityOff()
         self.preview_timer.stop()
         self.active = False
@@ -794,7 +828,7 @@ class OperationPanel(QDockWidget):
         if w.viewport.sketch.active_id:
             w.viewport.sketch.finish()
         w.profile_action.setChecked(False)
-        w.entity_context = (feature.type,feature.id) if feature.type in ('extrude', 'chamfer') else None
+        w.entity_context = (feature.type,feature.id) if feature.type in ('extrude', 'chamfer', 'fillet') else None
         w.browser_key = (feature.type,feature.id)
         w.refresh(fit=True)
         w.activateWindow()
@@ -823,6 +857,9 @@ class OperationPanel(QDockWidget):
     def cancel(self, *_, restore=True):
         self.clear_transient()
         self.handles.hide()
+        self.termination_picker.close()
+        self.treatment.clear_guide()
+        self.treatment.reset_diagnostics()
         self.guide_actor.VisibilityOff()
         self._guide = None
         self.window.clear_body_highlight()

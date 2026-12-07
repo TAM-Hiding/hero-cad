@@ -1,0 +1,52 @@
+{
+  "purpose": "Illustrative software acceptance geometry",
+  "dimensions_mm": [
+    100,
+    65,
+    26
+  ],
+  "pocket_radius_mm": 8.0,
+  "pocket_floor_z_mm": 8.0,
+  "perimeter_counts": {
+    "all": 9,
+    "outer": 4,
+    "inner": 5
+  },
+  "body_count": 1,
+  "volume_mm3": 153938.40192586425,
+  "step_volume_mm3": 153938.40192586448,
+  "feature_ids": {
+    "equal": "674b4835-f46c-4050-b8a9-2eabf57e531a",
+    "front": "eedd4b8f-1147-40d8-9d9a-6d9d4c4d7a5e",
+    "back": "4b7957ee-24a4-4c52-bc44-f795ebc79ef1",
+    "angle": "dd0e2c85-8083-4520-9cc9-7d28e533a697",
+    "curved": "355020de-f109-41a0-8269-fd805b649a09",
+    "convex": "b7fd4048-e4da-42cb-a8b5-4c144e15022d",
+    "rounded": "6fd87c34-91a4-4476-ba11-5871b31ab29e"
+  },
+  "measured_setbacks_mm": [
+    [
+      2,
+      10
+    ],
+    [
+      10,
+      2
+    ],
+    [
+      1.5,
+      2.5
+    ]
+  ],
+  "measured_angle_degrees": 30.0,
+  "floor_fillet_radius_mm": 2.0,
+  "outer_fillet_radius_mm": 1.25,
+  "verification": [
+    "native reopen and feature equality",
+    "upstream feature edit and undo",
+    "exact bevel vertex locations",
+    "five native fillet radius measurements",
+    "STEP topology and volume readback",
+    "Fine STL export validation"
+  ]
+}

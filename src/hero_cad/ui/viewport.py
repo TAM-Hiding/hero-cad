@@ -44,6 +44,7 @@ class Viewport(QVTKRenderWindowInteractor):
     displayModeChanged = Signal(str)
     sketchContextRequested = Signal(object, object)
     faceContextRequested = Signal(object, object)
+    edgeBoundaryRequested = Signal(object)
     edgeContextRequested = Signal(object, object)
     deleteRequested = Signal()
     cancelRequested = Signal()
@@ -666,6 +667,7 @@ class Viewport(QVTKRenderWindowInteractor):
         return bool(callback and callback())
 
     def mousePressEvent(self, event):
+        self._consume_boundary_release = False
         if event.button() == Qt.LeftButton and self.dimensions.editing:
             return
         self.preselection.clear()
@@ -729,6 +731,10 @@ class Viewport(QVTKRenderWindowInteractor):
             super().mouseMoveEvent(self.navigation_event(event))
 
     def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton and getattr(self, '_consume_boundary_release', False):
+            self._consume_boundary_release = False
+            event.accept()
+            return
         if event.button() == Qt.LeftButton and self.dimensions.editing:
             return
         if event.button() == Qt.RightButton and getattr(self, '_context_press', None) is not None:
@@ -780,6 +786,16 @@ class Viewport(QVTKRenderWindowInteractor):
                 self.preselection.pick(*self.display_position(event), additive=additive)
 
     def mouseDoubleClickEvent(self, event):
+        if (event.button() == Qt.LeftButton and event.modifiers() == Qt.NoModifier
+                and self.selection_mode in ('edge', 'smart') and not self.sketch.active_id
+                and not self.profiles.active and not self.operation_is_active()):
+            candidate = self.preselection.find(*self.display_position(event))
+            if candidate is not None and candidate.kind == 'edge':
+                self._press = None
+                self._consume_boundary_release = True
+                self.edgeBoundaryRequested.emit(candidate.value)
+                event.accept()
+                return
         if event.button() == Qt.RightButton and event.modifiers() & Qt.ShiftModifier and not self._last_right_dragged:
             # Qt sends press/release/double-click/release. The double-click
             # replaces the second press; consume its release rather than send

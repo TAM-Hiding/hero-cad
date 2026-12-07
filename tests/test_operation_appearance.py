@@ -131,10 +131,11 @@ def test_constrained_screen_scrolls_form_without_hiding_title_or_controls(qtbot)
     QApplication.processEvents()
     assert area.contains(p.frameGeometry())
     assert p.scroll.verticalScrollBar().maximum() > 0
-    p.scroll.ensureWidgetVisible(p.apply_button)
+    button_position = p.apply_button.mapTo(p, QPoint())
+    p.scroll.verticalScrollBar().setValue(p.scroll.verticalScrollBar().maximum())
     QApplication.processEvents()
-    button_rect = QRect(p.apply_button.mapTo(p.scroll.viewport(),QPoint()),p.apply_button.size())
-    assert p.scroll.viewport().rect().contains(button_rect.center())
+    assert p.apply_button.mapTo(p, QPoint()) == button_position
+    assert p.rect().contains(QRect(button_position, p.apply_button.size()))
     # QDockWidget can itself use a frameless Tool window on X11. Preserve Qt's
     # native choice rather than requiring a platform-specific flag value.
     native = QDockWidget(w)
@@ -225,3 +226,29 @@ def test_inline_slot_distance_keeps_geometry_anchor_precision_and_escape(qtbot):
     assert dim.input.hasFocus()
     qtbot.keyClick(dim.input,Qt.Key_Escape)
     assert w.document.features == before and not dim.isVisible()
+
+
+@pytest.mark.parametrize('tool', ['chamfer', 'extrude'])
+def test_quick_panel_long_error_is_fully_scrollable(qtbot, tool):
+    w = window(qtbot)
+    panel = w.operation_panel
+    if tool == 'chamfer':
+        from test_chamfer_ui import select_edge
+        select_edge(w)
+        w.chamfer_action.trigger()
+    else:
+        sketch = w.document.add_sketch('XY')
+        circle = Circle(60, 0, 2)
+        w.document.add_entity(sketch, circle)
+        w.refresh()
+        panel.open(source=(sketch, circle.id, ()))
+    wait_open(qtbot, panel)
+    panel.preview_timer.stop()
+    panel.setMaximumHeight(235)
+    panel.resize(340, 235)
+    panel.feedback_text('The selected circular boundary cannot be matched to one persistent face. ' * 10,
+                        role='error')
+    QApplication.processEvents()
+    assert panel.feedback.heightForWidth(panel.feedback.width()) > 80
+    assert panel.feedback.height() >= panel.feedback.heightForWidth(panel.feedback.width())
+    qtbot.waitUntil(lambda: panel.scroll.verticalScrollBar().maximum() > 0)

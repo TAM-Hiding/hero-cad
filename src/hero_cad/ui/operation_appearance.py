@@ -51,7 +51,7 @@ OPERATION_STYLE = f'''
     QScrollArea#operationScroll, QWidget#operationScrollViewport {{
         background: {SECONDARY_ORANGE}; border: none; }}
     QWidget#operationSurface {{ background: {ORANGE}; border: 1px solid {ACCENT}; border-radius: 8px; }}
-''' + _controls('QWidget#operationSurface', 4)
+''' + _controls('QWidget#operationControls', 4)
 
 INLINE_STYLE = f'''
     QWidget#constructionDimensions {{ background: {ORANGE}; border: 1px solid {ACCENT}; border-radius: 6px; }}

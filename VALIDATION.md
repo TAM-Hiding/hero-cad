@@ -1,5 +1,145 @@
 > Historical records below PR #18 retain the original STAR-CAD commands and repository URLs as tested. Current commands are in README.md and MIGRATION.md; the old document-format marker remains intentional.
 
+# Supplemental PR #57 desktop corrections — 2026-12-06
+
+The starting revision was `93c57b1`. Both Ubuntu jobs passed on that
+[baseline workflow](https://github.com/TAM-Hiding/hero-cad/actions/runs/47715590758).
+The locked Python 3.12 environment passed `python -m pip check`.
+
+## Document integrity and acquisition
+
+Desktop Save previously called Apply Properties with no selected box. Hidden
+40 × 30 × 20 mm defaults created and serialized a new solid. File → Save on a
+507.18 mm³ fixture reproduced the extra 24,000 mm³ before the fix. The command
+now flushes only edits bound to existing displayed features. Regression tests
+compare the native payload, feature and solid identity, visibility, names,
+Saved Positions, Undo/Redo and measured volumes. Tests exercise repeated Save,
+Save As, reopen, legacy-box deletion, an explicitly stored version-one box,
+and STEP/STL readback. A separate three-body fixture verifies visible-only and
+all-body STEP scopes after reopen. Existing older files retain their stored
+geometry.
+
+A slot cut, circular through-cut and three-edge chamfer produced an unnamed
+triangular corner face. The edges had two native adjacent faces. Missing
+ancestry originally blocked acquisition. An exact, unique body-scoped trimmed
+support now identifies that corner and survives native reopen, editing, Flip
+and all three chamfer modes plus constant-radius fillet. An independent probe
+changed the trim upstream and verified that the stale witness becomes
+unresolved and Undo restores it. No original operator model was supplied.
+
+## Desktop interaction and review
+
+Linux Qt/xcb and VTK with Mesa software rendering exercised staged cancellation,
+front and rear termination choices, a 15 mm planar Cut, inner-sphere Join,
+New Body, historical extrusion editing, rotated perimeters and mixed boundaries.
+The independent integrated review passed 60 tests. It found three additional
+defects and verified their corrections in a separate 20-case targeted run:
+
+| Finding | Follow-up observation |
+| --- | --- |
+| Editing a Join could lose its consumed termination input. | A cached historical display allows picking and highlighting earlier inputs. Cancel restores the prior display. Hidden and later bodies are excluded from viewport choices. |
+| Long operation feedback could still be capped at 80 px. | A 180 px wrapped error received its full height. The parameter form scrolls above the fixed footer. |
+| A periodic cylinder wire could select both rims after removing its seam. | Each seed selects its own connected rim. Explicit full perimeter includes both. A seam alone yields no mechanical loop. |
+
+The initial full regression found one additional rendering issue. Moving the
+action buttons below the scrollable form put them outside the selector used by
+the operation palette. Qt gave Apply keyboard focus, but painted none of the
+configured foreground color. All 1,750 other tests then collected passed. The
+new common control container restores the existing normal, hover and focus
+rules for both the fields and footer. The original pixel assertion passed
+without changes, and all 33 focused operation-appearance and sketch-palette
+tests passed. The additional three-body save/export check passed separately.
+
+On the corrected implementation at `12056b4`, the complete suite passed
+**1,752 tests** across four disjoint file groups (469, 422, 352 and 509) on
+Linux with real Qt/xcb, Xorg and software GL. The command was
+`python -m pytest -q --tb=short` with explicit test files, isolated X displays
+and per-group JUnit output. All 1,752 recorded test identities were distinct.
+There were zero failures, errors or skips. [Ubuntu matrix for the implementation](https://github.com/TAM-Hiding/hero-cad/actions/runs/47723307688).
+
+## Measured selection costs
+
+Five local samples on the Boolean-machined 100 × 65 × 26 mm housing, with
+a 1000 × 720 Qt window. Medians include synchronous UI work and software
+rendering where performed. Confirming the target schedules a later preview.
+The hover probe found zero extrusion evaluation, document regeneration or
+tessellation spans. An independent widget test also counted zero extrusion
+evaluations during pointer movement.
+
+| Action | Median ms |
+| --- | ---: |
+| Open Extrude | 51.5 |
+| Explicit exterior perimeter | 61.4 |
+| Double-click boundary handling and selection | 95.6 |
+| First termination hit and hover highlight | 55.8 |
+| Confirm target before coalesced preview | 101.7 |
+
+Placement of long names and operation errors on the operator's physical NVIDIA
+desktop remains a workstation check. The figures describe this fixture and
+runner. [Raw measurements](artifacts/mechanical-edge-treatment/selection-corrections-benchmark.json)
+and [operator acceptance checklist](docs/MECHANICAL_EDGE_TREATMENT.md).
+
+# Mechanical edge treatments — 2026-12-06
+
+PR #57 starts at PR #56 head `e6eec6e`. Its three documentation updates
+are the entire difference from tested candidate `1b80559`. The locked
+Python 3.12 environment passed `python -m pip check`.
+
+## Mechanical and desktop acceptance
+
+The 100 × 65 × 26 mm instrument housing exercises exterior and interior
+perimeters, flipped 2 × 10 mm bevels, a distance-angle chamfer, a circular
+asymmetric chamfer and concave and convex fillets after Boolean machining.
+The native file and STEP readback each produce one valid solid. Their measured
+volumes differ by less than 3 × 10⁻¹⁰ mm³. The Fine STL contains 7,562 facets
+and 11,343 distinct edges. Each edge occurs twice with opposite orientation.
+
+On an inward-shelled two-bore fixture, missing face identities prevented
+PR #56 from acquiring both rims. The new reference path acquired and chamfered
+both. On a separate narrow fin, OCCT returned a completed build with invalid
+topology at a limiting setback. The candidate rejected the result and preserved
+the document. The original operator models were unavailable.
+
+See the [operator guide and performance table](docs/MECHANICAL_EDGE_TREATMENT.md)
+and [native model, STEP, STL and raw measurements](artifacts/mechanical-edge-treatment/).
+
+## Integrated review and regression verification
+
+Independent review exercised the native history and geometry, Qt/VTK controls,
+and all three delivered models. The integrated review group passed 29 tests.
+It reproduced a preview-object leak during repeated edits and a missing edit
+path for individually oriented edges without a common face. After correction,
+two independent probes passed. Eight successive edits reused one preview
+object, and refining one edge's orientation preserved its neighbour through
+Apply, save, reopen and Edit Operation.
+
+Desktop regression testing used the pinned dependencies, Qt xcb, Xorg's
+dummy display driver and Mesa software rendering. The initial face-menu tests
+expected the old three-entry menu. The implementation preserves the original
+order and appends perimeter and body-edge acquisition. All 23 focused
+face-menu and edge-treatment widget tests then passed. A full-suite run also
+exposed a file-dialog test comparing the paint of two Cancel buttons with
+different interaction states. Its isolated rerun and all 26 file tests passed.
+The unchanged baseline passed the same preceding legacy files (151 tests).
+Running the new edge interactions before the file dialogs reproduced a stale
+button hover. Moving the pointer synthetically did not always clear it. The
+corrected test activates each dialog, focuses the filename field and sends
+the Cancel button a leave event before sampling its normal paint. The five
+edge interactions and all 26 file tests then passed together. Both rendered
+buttons measured `#4c3d64` with the custom palette and `#f4f4f4` with
+defaults. The application palette and pixel equality assertions are unchanged.
+
+The complete local suite passed **1,723 tests** in four disjoint file groups
+(349, 403, 448 and 523). The group containing the corrected paint assertion
+was rerun in full. The other groups used identical source and test files.
+JUnit records contain 1,723 unique test identities, zero skips, failures or
+errors. The commands used `python -m pytest -q` with explicit test file lists,
+separate X displays and the locked Linux environment. The preceding complete
+run recorded 1,722 passes and one file-dialog pixel comparison failure.
+
+Physical NVIDIA desktop interaction and the operator's own files remain
+workstation acceptance items.
+
 # Core interaction consolidation — 2026-12-05
 
 ### Initial complete CI and fixture corrections
@@ -3219,3 +3359,11 @@ artifacts are unchanged after the verified candidate. No redundant full local
 rerun or additional independent review was performed. Physical operator/NVIDIA
 testing remains pending. PR #55 remains draft, stacked on PR #54; preceding
 branches and main were not changed or merged.
+
+## PR 57 edge-treatment reliability audit
+
+Baseline 664d94e executed 1,752 Linux tests in six disjoint file groups on separate Qt/xcb software Xorg displays. The first pass recorded 1,751 successes and one failure in the rectangle preview visibility assertion immediately after a pointer move (tests/test_sketch_ui.py). The same test passed in isolation and all 11 tests in its module passed on the unchanged baseline. The cause of that intermittent baseline result remains undetermined.
+
+See [pipeline audit, performance and workstation checklist](docs/EDGE_TREATMENT_AUDIT.md) and the [400-case comparison](docs/edge-matrix/README.md). Independent integrated review passed 55 focused tests and targeted follow-up passed 34 overlapping tests, including actual Qt interaction and direct Open CASCADE comparisons. Physical NVIDIA acceptance and the original operator model remain outstanding.
+
+Consolidated integrated run on the tree published as 228aa98 collected and executed 1,789 tests from 141 files on six separate Qt/xcb Xorg displays using Mesa software rendering. All 1,789 passed with zero failures, errors or skips, including the rectangle gesture. Generated comparison records and the later benchmark and review documentation do not change the tested runtime. The additional 37 cases cover native geometry, contour diagnosis, feasibility, hover, failure integrity, history, exports and real widget interactions.

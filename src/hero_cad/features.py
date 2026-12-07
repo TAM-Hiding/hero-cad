@@ -275,25 +275,59 @@ class BooleanParameters:
             raise ValueError('Boolean target and tools must be distinct')
 
 
+def _ordered_edges(target_id, edges):
+    from hero_cad.chamfers import EdgeReference, edge_sort_key
+    valid_id(target_id)
+    edges = (edges,) if type(edges) is EdgeReference else edges
+    if (not isinstance(edges, tuple) or not 1 <= len(edges) <= 256
+            or any(type(edge) is not EdgeReference for edge in edges)):
+        raise ValueError('Expected 1–256 immutable persistent edge references')
+    if len(set(edges)) != len(edges):
+        raise ValueError('Duplicate chamfer or fillet edge references')
+    order = sorted(range(len(edges)), key=lambda index: edge_sort_key(edges[index]))
+    return tuple(edges[index] for index in order), order
+
+
+def _check_treatment_dimension(value, label):
+    if type(value) not in (int, float) or not isfinite(value) or not 1e-6 <= value <= 100000:
+        raise ValueError(f'{label} must be positive, from 0.000001 to 100000 mm')
+
+
 @dataclass(frozen=True)
 class ChamferParameters:
     target_id: str
     edges: tuple
     distance: float = 1.0
+    mode: str = 'equal'
+    distance_b: float | None = None
+    angle: float | None = None
+    reference_faces: tuple = ()
+    flipped: bool = False
 
     def __post_init__(self):
-        from hero_cad.chamfers import EdgeReference, edge_sort_key
-        valid_id(self.target_id)
-        edges = (self.edges,) if type(self.edges) is EdgeReference else self.edges
-        if (not isinstance(edges, tuple) or not 1 <= len(edges) <= 256
-                or any(type(edge) is not EdgeReference for edge in edges)):
-            raise ValueError('Expected 1–256 immutable persistent edge references')
-        if len(set(edges)) != len(edges):
-            raise ValueError('Duplicate chamfer edge references')
-        object.__setattr__(self, 'edges', tuple(sorted(edges, key=edge_sort_key)))
-        if (type(self.distance) not in (int, float) or not isfinite(self.distance)
-                or not 1e-6 <= self.distance <= 100000):
-            raise ValueError('Chamfer distance must be positive, from 0.000001 to 100000 mm')
+        canonical, order = _ordered_edges(self.target_id, self.edges)
+        object.__setattr__(self, 'edges', canonical)
+        _check_treatment_dimension(self.distance, 'Chamfer distance')
+        if type(self.flipped) is not bool or type(self.reference_faces) is not tuple:
+            raise ValueError('Expected immutable chamfer orientation and a Boolean flip')
+        if self.mode == 'equal':
+            if self.distance_b is not None or self.angle is not None or self.reference_faces or self.flipped:
+                raise ValueError('Equal chamfer accepts only a single setback')
+            return
+        if self.mode == 'two_distances' and self.angle is None:
+            _check_treatment_dimension(self.distance_b, 'Chamfer distance B')
+        elif self.mode == 'distance_angle' and self.distance_b is None:
+            if type(self.angle) not in (int, float) or not isfinite(self.angle) or not 0 < self.angle < 90:
+                raise ValueError('Chamfer angle must be between 0 and 90 degrees, exclusive')
+        else:
+            raise ValueError('Invalid chamfer mode or incompatible parameters')
+        if len(self.reference_faces) != len(canonical):
+            raise ValueError('Select one adjacent reference face for every oriented edge')
+        faces = tuple(self.reference_faces[index] for index in order)
+        if any(type(face) is not tuple or edge.neighbors.count(face) != 1
+               for edge, face in zip(canonical, faces)):
+            raise ValueError('Reference face must uniquely identify one adjacent face for each edge')
+        object.__setattr__(self, 'reference_faces', faces)
 
     @property
     def edge(self):
@@ -301,6 +335,18 @@ class ChamferParameters:
         if len(self.edges) != 1:
             raise ValueError('This chamfer contains multiple edges; use edges')
         return self.edges[0]
+
+
+@dataclass(frozen=True)
+class FilletParameters:
+    target_id: str
+    edges: tuple
+    radius: float = 1.0
+
+    def __post_init__(self):
+        canonical, _ = _ordered_edges(self.target_id, self.edges)
+        object.__setattr__(self, 'edges', canonical)
+        _check_treatment_dimension(self.radius, 'Fillet radius')
 
 
 @dataclass(frozen=True)
@@ -348,7 +394,7 @@ class Feature:
 
     def __post_init__(self):
         valid_id(self.id)
-        solid = self.type in ('box','extrude','boolean','chamfer','revolve','shell','split','split_part','extrude_part','transform')
+        solid = self.type in ('box','extrude','boolean','chamfer','fillet','revolve','shell','split','split_part','extrude_part','transform')
         if self.body_spatial is not None and (not solid or type(self.body_spatial) is not BodySpatial):
             raise ValueError('Saved spatial metadata belongs to a solid body')
         if self.body_name is not None and (not solid or not isinstance(self.body_name,str)
@@ -364,7 +410,7 @@ class Feature:
         if not isinstance(self.type, str):
             raise ValueError('Feature type must be a string')
         expected = {'box': BoxParameters, 'sketch': SketchParameters, 'extrude': ExtrudeParameters,
-                    'boolean': BooleanParameters, 'chamfer': ChamferParameters,
+                    'boolean': BooleanParameters, 'chamfer': ChamferParameters, 'fillet': FilletParameters,
                     'offset_plane': OffsetPlaneParameters, 'revolve': RevolveParameters,
                     'shell': ShellParameters, 'split': SplitParameters, 'split_part': SplitPartParameters,
                     'extrude_part': ExtrudePartParameters, 'transform': TransformParameters}.get(self.type)

@@ -9,7 +9,7 @@ from math import isfinite
 
 from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import (QComboBox, QLabel, QWidget, QHBoxLayout, QPushButton,
+from PySide6.QtWidgets import (QComboBox, QLabel, QWidget, QHBoxLayout, QGridLayout, QPushButton,
                                QListWidget, QListWidgetItem, QLineEdit, QSlider)
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
@@ -168,7 +168,7 @@ class BodyTransformDialog(HousingDialog):
         self.position_name.setObjectName('savedPositionName')
         self.form.addRow('Position name', self.position_name)
         self.position_buttons = QWidget()
-        row = QHBoxLayout(self.position_buttons)
+        row = QGridLayout(self.position_buttons)
         row.setContentsMargins(0, 0, 0, 0)
         for key, text, callback in (
                 ('set_origin', 'Set Origin / Add', self.set_origin),
@@ -179,7 +179,8 @@ class BodyTransformDialog(HousingDialog):
             button.setObjectName(key)
             button.clicked.connect(callback)
             setattr(self, key+'_button', button)
-            row.addWidget(button)
+            index = row.count()
+            row.addWidget(button, index // 2, index % 2)
         self.form.addRow(self.position_buttons)
         self.recall_mode = QComboBox()
         for text, value in (('Position and orientation', 'both'),

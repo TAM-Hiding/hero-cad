@@ -38,7 +38,10 @@ def test_box_right_click_actual_face_create_exact_circle_reenter(qtbot,name,tmp_
     point = look(v,frame,frame.to_local(center))
     v.set_selection_mode('edge')
     qtbot.mouseClick(v,Qt.RightButton,pos=pixel(v,point))
-    assert [a.text() for a in w._context_menu.actions()] == ['Choose overlapping face…', 'New Sketch', 'Create Offset Plane']
+    assert [a.text() for a in w._context_menu.actions()] == [
+        'Choose overlapping face…', 'New Sketch', 'Create Offset Plane',
+        'Select Face Perimeter', 'Select All Eligible Body Edges',
+    ]
     assert v.selection.kind == 'face'
     before = w.document.features
     next(a for a in w._context_menu.actions() if a.text() == 'New Sketch').trigger()
