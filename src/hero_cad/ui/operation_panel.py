@@ -126,6 +126,7 @@ class OperationPanel(QDockWidget):
         for button in (self.preview_button,self.cancel_button,self.apply_button):
             row.addWidget(button)
         container, self.scroll = operation_layout(widget, form, buttons)
+        container.setObjectName('operationControls')
         self.setWidget(container)
         self.preview_button.clicked.connect(lambda: self.automatic_preview() if self.chamfer_parameters is not None else self.preview())
         self.apply_button.clicked.connect(self.apply_input)
