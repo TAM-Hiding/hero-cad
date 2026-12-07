@@ -13,7 +13,7 @@ from OCP.TopoDS import TopoDS
 from hero_cad.sketch import numbers, decode_face_origin
 from hero_cad.face_history import subshapes, propagate, primitive_lineage
 from hero_cad.booleans import OperationError, one_solid
-from hero_cad.geometry import volume
+from hero_cad.geometry import volume, surface_area
 
 
 @dataclass(frozen=True)
@@ -540,13 +540,27 @@ def _make_treatment(parameters, body, lineage, identifier, kind):
                        f'solids={len(subshapes(shape, TopAbs_SOLID))}, volume_mm3={volume(shape):.9g}')
             raise OperationError(f'OCCT {kind} result validation failed: {error} ({details}); '
                                  'requested distance was not changed') from error
-        if abs(volume(result)-volume(body)) <= max(1e-15, volume(body)*1e-12):
-            raise OperationError(f'{kind.title()} did not remove or add measurable material; choose another edge or dimension')
         stage = 'reference_publication'
-        sources = {}
         generated = [(reference, [TopoDS.Face_s(f) for f in builder.Generated(edge)
                                   if f.ShapeType() == TopAbs_FACE])
                      for reference,edge in zip(parameters.edges,edges)]
+        stage = 'result_validation'
+        original_volume = volume(body)
+        if abs(volume(result)-original_volume) <= max(1e-15, original_volume*1e-12):
+            # Convex removal and concave addition can cancel exactly. Confirm
+            # every selected edge was replaced by positive-area native faces.
+            result_edges = subshapes(result, TopAbs_EDGE)
+            result_faces = subshapes(result, TopAbs_FACE)
+            original_faces = subshapes(body, TopAbs_FACE)
+            for edge, (_, faces) in zip(edges, generated):
+                if (any(edge.IsSame(old) for old in result_edges) or
+                    not any(any(face.IsSame(f) for f in result_faces)
+                            and not any(face.IsSame(f) for f in original_faces)
+                            and surface_area(face) > 0 for face in faces)):
+                    raise OperationError(f'{kind.title()} did not produce a verifiable transition '
+                                         'on every selected edge')
+        stage = 'reference_publication'
+        sources = {}
         for reference, faces in generated:
             # Publish only unique native generated faces. Multi-edge roots use
             # the persistent input witness, never an OCCT enumeration index.

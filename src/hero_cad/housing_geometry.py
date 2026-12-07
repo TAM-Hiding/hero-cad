@@ -21,7 +21,7 @@ from OCP.TopTools import TopTools_ListOfShape
 from OCP.TopoDS import TopoDS
 from OCP.gp import gp_Ax1, gp_Ax2, gp_Circ, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
 from hero_cad.booleans import OperationError, bounds, one_solid, run
-from hero_cad.geometry import volume
+from hero_cad.geometry import volume, surface_area as _area
 
 TOLERANCE = 1e-7
 
@@ -47,12 +47,6 @@ def _faces(shape):
         result.append(TopoDS.Face_s(explorer.Current()))
         explorer.Next()
     return result
-
-
-def _area(shape):
-    props = GProp_GProps()
-    BRepGProp.SurfaceProperties_s(shape,props)
-    return props.Mass()
 
 
 def _center(shape):

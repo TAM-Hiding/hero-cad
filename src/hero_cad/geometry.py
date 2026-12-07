@@ -23,6 +23,12 @@ def volume(shape) -> float:
     return properties.Mass()
 
 
+def surface_area(shape) -> float:
+    properties = GProp_GProps()
+    BRepGProp.SurfaceProperties_s(shape, properties)
+    return properties.Mass()
+
+
 def compound(shapes):
     from OCP.BRep import BRep_Builder
     from OCP.TopoDS import TopoDS_Compound
