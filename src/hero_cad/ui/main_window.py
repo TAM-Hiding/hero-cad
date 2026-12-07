@@ -955,6 +955,8 @@ class MainWindow(QMainWindow):
         try:
             self.interpret_property_text()
             if not self.has_pending_edits():
+                if self.operation_panel.active:
+                    self.operation_panel.cancel()
                 return True
             if self.entity_context:
                 entity = self.current_entity()
