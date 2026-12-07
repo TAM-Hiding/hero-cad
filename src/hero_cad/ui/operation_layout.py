@@ -28,7 +28,9 @@ def operation_layout(content, form, footer, parent=None):
         control.setToolTip(control.currentText())
     for label in content.findChildren(QLabel):
         label.setWordWrap(True)
-        label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        _, role = form.getWidgetPosition(label)
+        if role != QFormLayout.LabelRole:
+            label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
     scroll = OperationScrollArea()
     scroll.setObjectName('operationScroll')
     scroll.viewport().setObjectName('operationScrollViewport')

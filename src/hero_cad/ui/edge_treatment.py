@@ -2,8 +2,9 @@
 from dataclasses import replace
 from math import isfinite
 
+from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.TopAbs import TopAbs_EDGE
-from PySide6.QtCore import QSignalBlocker
+from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import QComboBox, QLineEdit, QPushButton
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
@@ -161,8 +162,9 @@ class TreatmentControls:
             self.side_selector.clear()
             self.side_selector.addItem('Choose an adjacent face…')
             if 0 <= index < len(self.edge_options):
-                for name, _, _ in self.edge_options[index]:
+                for name, tokens, _ in self.edge_options[index]:
                     self.side_selector.addItem(name)
+                    self.side_selector.setItemData(self.side_selector.count()-1, "\n".join(tokens), Qt.ToolTipRole)
                 self.side_selector.setCurrentIndex(self.edge_sides[index] + 1)
         self.panel.invalidate()
 
@@ -201,11 +203,14 @@ class TreatmentControls:
             tokens = tuple(sorted(ancestry))
             if not tokens:
                 continue
-            names = []
+            kinds = []
             for token in tokens:
                 _, key = decode_face_origin(token)
-                names.append(key if isinstance(key, str) else ' '.join(str(i) for i in key if i))
-            label = ' / '.join(names)[:100]
+                kind = key if isinstance(key, str) else str(key[0])
+                if kind not in kinds:
+                    kinds.append(kind)
+            surface = BRepAdaptor_Surface(face).GetType().name.removeprefix('GeomAbs_')
+            label = f"{surface} · {' / '.join(kinds)}"
             indices = [i for i, edge in enumerate(edges)
                        if parameters.edges[i].neighbors.count(tokens) == 1
                        and any(edge.IsSame(side) for side in boundaries)]
@@ -215,6 +220,7 @@ class TreatmentControls:
                 refs = (tokens,) * len(edges)
                 self.options.append((refs, face))
                 self.reference.addItem(label)
+                self.reference.setItemData(self.reference.count()-1, "\n".join(tokens), Qt.ToolTipRole)
                 if refs == parameters.reference_faces:
                     self.reference.setCurrentIndex(self.reference.count() - 1)
         if len(self.options) == 1 and not parameters.reference_faces:
