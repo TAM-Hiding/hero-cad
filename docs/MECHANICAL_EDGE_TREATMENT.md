@@ -49,6 +49,71 @@ records.
   selected edges independently. Individual success cannot guarantee that
   neighbouring surfaces will intersect successfully in the combined result.
 
+## Selecting boundaries and termination faces in the viewport
+
+| Gesture or command | Result |
+| --- | --- |
+| Single-click an edge | Select that edge. Shift-click toggles individual edges. |
+| Double-click an edge | Select the mechanical loop containing it on an adjacent face. The face facing the camera has priority. Double-click the same edge again to cycle through distinct adjacent loops. |
+| Right-click an edge → Select Coplanar Loop | Choose a world-parallel plane passing through the edge or an adjacent planar face's orientation. A closed, unbranched component of straight segments and circular arcs is selected. An open path, ambiguous branch or unsupported continuation leaves the selection intact. |
+| Model → Diagnose Selected Edges… | Inspect the body, native curve, adjacent face count, persistent reference and required tangent expansion before activating a treatment. Select a row to highlight that edge. |
+| Right-click a face → Select Face Perimeter | Select the requested complete exterior, interior or combined boundary. A mixed selection opens diagnostics. **Select eligible edges only** explicitly removes rejected edges. |
+
+On a cylinder, double-clicking one rim selects that end. The explicit full-wall
+perimeter includes both ends. On a plate with holes, double-clicking a hole rim
+does not include the outer boundary. The loop follows the model when it rotates.
+
+For a **To Face** extrusion, select the profile(s), open Extrude, choose
+the operation and set the extent to **To Face**. Hover highlights an eligible
+surface. Click it to set the termination and inspect the preview. **Faces behind…**
+or Alt-click lists intersections along the cursor ray so you can choose an
+interior face. **Change target**, **Clear** and the dropdown operate on the same
+reference. Escape or a plain right-click ends picking. The next cancellation
+closes the operation. When editing an earlier extrusion, picking displays
+the inputs available at that feature. The confirmed face remains highlighted
+during preview. The profile plane and chosen extrusion direction are preserved.
+
+Planar, cylindrical and spherical termination surfaces still require a unique
+supported reference and valid coverage in the chosen direction. An ambiguous
+or unsupported face may be visible and pickable for other operations.
+A smaller treated edge can also become unresolved if an upstream change alters
+the trim that identifies it. Diagnose the current selection before reselecting.
+
+## Desktop checks for the supplemental corrections
+
+1. **Save and Save As.** Start with an empty document. Extrude two disjoint
+   circular profiles as separate bodies, name them and hide one. Save twice,
+   Save As, and reopen. Compare body names, count, volume and visibility.
+   On a copy with an independent legacy box, delete the box, save and reopen.
+   A stored intentional box remains part of the document until you delete it.
+2. **Complex edges.** On the affected model, select the edge that previously
+   disabled Chamfer. Inspect **Diagnose Selected Edges…**. Try an equal
+   chamfer, a two-distance preview and a fillet. On a mixed perimeter, inspect
+   the rejected segments before deciding which to remove.
+3. **Boundary gestures.** Face a box from the front and double-click a front
+   edge twice. Inspect each highlighted loop. Repeat on a rotated body, a
+   cylindrical rim and the obround pocket. Try Shift-click and right-click
+   after the gesture.
+4. **Floating panels.** Narrow a panel with a long named target, then trigger
+   a long error. Scroll the parameters through the last line and use the fixed
+   footer. Repeat on Extrude, Chamfer, Fillet, Revolve, Shell, Split by Sketch
+   and Move/Rotate.
+5. **Viewport termination.** Try a planar Cut and a Join to an inner spherical
+   surface. Use **Faces behind…** to choose the far face. Change it, orbit,
+   cancel picking, and inspect the retained target. Apply and reopen the feature
+   to check its historical inputs.
+
+The original save defect was in desktop property handling. Save applied hidden
+default box dimensions and created a 40 × 30 × 20 mm box before serialization.
+A seed-free 507.18 mm³ fixture now retains its volume through Save, Save As,
+native reopen and manufacturing export. The correction preserves existing
+boxes, including any already saved in older files.
+
+A separate Boolean-cut, chamfered fixture had a real two-face manifold edge
+next to an unnamed triangular corner patch. A unique body-scoped reference
+to the analytically trimmed face now supports treatment at that corner. The
+operator's original complex model was unavailable for this reproduction.
+
 ## Observed geometry and failure boundaries
 
 On baseline PR #56 at `e6eec6e`, 113 existing chamfer, circular, multi-edge
