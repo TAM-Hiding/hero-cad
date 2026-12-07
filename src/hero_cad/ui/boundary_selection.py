@@ -199,7 +199,12 @@ class EdgeDiagnostics(QDialog):
     def inspect_row(self, item, previous):
         if item is not None:
             row = self.report.rows[self.table.indexOfTopLevelItem(item)]
-            self.detail.setText(row.reason or row.orientation_note or 'Eligible for acquisition.')
+            message = row.reason or row.orientation_note or 'Persistent edge reference resolved.'
+            if row.owner is not None:
+                from hero_cad.edge_diagnostics import geometry_description
+                lineage = self.window.document.treatment_lineage(row.owner)
+                message = geometry_description(row.edge, lineage) + '\n' + message
+            self.detail.setText(message)
             self.highlight((row.edge,))
 
     def closeEvent(self, event):

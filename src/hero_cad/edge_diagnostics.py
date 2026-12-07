@@ -80,3 +80,38 @@ def diagnose_edges(doc, edges, *, contour=False, kind='chamfer'):
         return SelectionDiagnosis(rows, contour_note=str(error))
     additional = tuple(e for e in covered if not any(e.IsSame(chosen) for chosen in edges))
     return SelectionDiagnosis(rows, additional, f'{len(additional)} additional native contour edges required.')
+
+
+def geometry_description(edge, lineage):
+    """Describe native adjacency and length independently of Build success."""
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    from OCP.TopExp import TopExp_Explorer
+    native = TopoDS.Edge_s(edge)
+    properties = GProp_GProps()
+    BRepGProp.LinearProperties_s(native, properties)
+    faces = adjacent_faces(native, lineage)
+    uses = 0
+    for face, _ in faces:
+        explorer = TopExp_Explorer(face, TopAbs_EDGE)
+        while explorer.More():
+            if native.IsSame(explorer.Current()):
+                uses += 1
+            explorer.Next()
+    surfaces = ', '.join(BRepAdaptor_Surface(face).GetType().name.removeprefix('GeomAbs_')
+                         for face, _ in faces) or 'none identified'
+    if BRep_Tool.Degenerated_s(native):
+        adjacency = 'degenerate'
+    elif len(faces) == uses == 2:
+        adjacency = 'two-sided manifold edge'
+    elif len(faces) == 1 and uses == 2 and BRep_Tool.IsClosed_s(native, faces[0][0]):
+        adjacency = 'seam on one face'
+    elif uses == 1:
+        adjacency = 'open boundary'
+    else:
+        adjacency = 'non-manifold or unresolved adjacency'
+    curve = ('collapsed pole' if BRep_Tool.Degenerated_s(native) else
+             BRepAdaptor_Curve(native).GetType().name.removeprefix('GeomAbs_'))
+    return (f'Native {curve} · length {properties.Mass():.9g} mm. '
+            f'Adjacent faces: {surfaces}. {adjacency} ({uses} native uses).')

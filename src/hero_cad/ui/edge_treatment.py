@@ -36,11 +36,13 @@ class TreatmentControls:
         self.flip.setCheckable(True)
         self.options = []
         self.diagnose_button = QPushButton('Diagnose selection')
-        self.diagnose_button.setToolTip('Check the combined treatment and up to 12 individual edges.')
+        self.diagnose_button.setToolTip('Inspect the combined operation, each selected edge and its complete native contour.')
         self.diagnose_button.clicked.connect(self.diagnose)
         self.accept_button = QPushButton('Accept highlighted contour')
         self.accept_button.clicked.connect(self.accept_contour)
         self.expanded = ()
+        self.expanded_groups = ()
+        self.report_dialog = None
         for label, field in [('Chamfer mode', self.mode), ('Distance B · mm', self.second),
                              ('Angle to reference · °', self.angle), ('Reference face', self.reference),
                              ('Edge to orient', self.edge_selector), ('Adjacent face', self.side_selector),
@@ -82,7 +84,10 @@ class TreatmentControls:
         self.caption.VisibilityOff()
 
     def reset_diagnostics(self):
+        if self.report_dialog is not None:
+            self.report_dialog.close()
         self.expanded = ()
+        self.expanded_groups = ()
         self.issue_actor.VisibilityOff()
         self.panel.form.setRowVisible(self.accept_button, False)
 
@@ -93,7 +98,8 @@ class TreatmentControls:
         self.panel.window.viewport.GetRenderWindow().Render()
 
     def diagnose(self):
-        from hero_cad.chamfers import make_chamfer, make_fillet, required_contour_edges
+        from hero_cad.treatment_diagnostics import diagnose_treatment
+        from hero_cad.ui.treatment_report import TreatmentReport
         panel = self.panel
         panel.preview_timer.stop()
         panel.clear_transient()
@@ -101,57 +107,38 @@ class TreatmentControls:
         try:
             p = panel.definition().parameters
             doc = panel.window.document
-            body, lineage = doc.solid_shapes[p.target_id], doc.treatment_lineage(p.target_id)
-            selected = resolve_edges(p.edges, body, lineage)
-            covered = required_contour_edges(p, body, lineage)
-            additional = tuple(e for e in covered if not any(e.IsSame(s) for s in selected))
-            if additional:
-                self.expanded = covered
-                self.highlight_issues(additional)
-                panel.feedback_text(f'The native contour requires {len(additional)} additional highlighted edges. Review before accepting.')
-                return
-            build = make_fillet if isinstance(p, FilletParameters) else make_chamfer
-            try:
-                build(p, body, lineage, panel.feature_id)
-            except ValueError as error:
-                combined = str(error)
-            else:
-                panel.feedback_text('The combined selection builds successfully.')
-                return
-            failures = []
-            checked = min(len(selected), 12)
-            for i in range(checked):
-                refs = getattr(p, 'reference_faces', ())
-                options = {'reference_faces': (refs[i],)} if refs else {}
-                single = replace(p, edges=(p.edges[i],), **options)
-                try:
-                    build(single, body, lineage, panel.feature_id)
-                except ValueError:
-                    failures.append(selected[i])
-            self.highlight_issues(failures or selected)
-            message = (f'{len(failures)} of {checked} individually checked edges failed (highlighted).'
-                       if failures else f'All {checked} individually checked edges succeeded.')
-            panel.feedback_text(f'{message} Combined operation failed: {combined}', role='error')
+            report = diagnose_treatment(p, doc.solid_shapes[p.target_id],
+                                        doc.treatment_lineage(p.target_id), panel.feature_id)
         except (ValueError, KeyError) as error:
             panel.feedback_text(str(error), role='error')
+            return
+        if report.additional and report.covered:
+            self.expanded = report.covered
+            self.expanded_groups = tuple(entry.edges for entry in report.contours)
+            self.highlight_issues(report.additional)
+        panel.feedback_text(report.combined.outcome + ' · ' + report.combined.detail,
+                            role='warning' if report.combined.outcome == 'Succeeded' else 'error')
+        self.report_dialog = TreatmentReport(self, p, report)
+        self.report_dialog.finished.connect(self.report_closed)
+        self.report_dialog.show()
+
+    def report_closed(self, *_):
+        self.report_dialog = None
+        if self.expanded:
+            self.highlight_issues(self.expanded)
+        else:
+            self.highlight_issues(())
 
     def accept_contour(self):
-        from hero_cad.chamfers import edge_reference
+        from hero_cad.treatment_diagnostics import approved_contour_parameters
         panel = self.panel
-        if not self.expanded:
+        if not self.expanded_groups:
             return
         try:
             p = panel.definition().parameters
             doc = panel.window.document
-            lineage = doc.treatment_lineage(p.target_id)
-            refs = tuple(edge_reference(e, lineage) for e in self.expanded)
-            opts = {}
-            if isinstance(p, ChamferParameters) and p.reference_faces:
-                tokens = p.reference_faces[0]
-                if any(t != tokens for t in p.reference_faces) or any(r.neighbors.count(tokens) != 1 for r in refs):
-                    raise ValueError('The expanded contour has no common orientation. Select the full contour and assign its reference faces.')
-                opts['reference_faces'] = (tokens,) * len(refs)
-            expanded = replace(p, edges=refs, **opts)
+            expanded = approved_contour_parameters(p, self.expanded_groups, doc.solid_shapes[p.target_id],
+                                                    doc.treatment_lineage(p.target_id))
             feature = doc.feature(panel.edit_id) if panel.edit_id else None
             panel.open_chamfer(expanded, feature=feature)
         except (ValueError, KeyError) as error:
