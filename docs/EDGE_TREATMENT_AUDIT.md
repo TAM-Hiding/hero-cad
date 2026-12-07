@@ -36,3 +36,32 @@ Use a copy of the original model if available. Record the HERO revision and the 
 - **Unsupported and unresolved cases.** Elliptical and freeform edges, seams without two distinct support faces, collapsed poles and ambiguous references remain outside eligible mechanical edge treatments. A failure to construct a particular contour in the tested kernel leaves other geometric constructions an open question.
 
 See the [400-case native comparison](edge-matrix/README.md) for reproducible fixture definitions and individual outcomes.
+
+## Pipeline measurements
+
+Median elapsed milliseconds from six samples per cell. The first pair of columns uses a 100 × 65 × 26 mm block. The second uses the same stock after an obround pocket and a circular bore. The successful previews treat the front straight edge. The rejected diagnostics request a 999 mm setback. The mixed four-edge pocket rim contains two straight edges and two circular arcs.
+
+| Operation | Block baseline | Block audit | Housing baseline | Housing audit |
+|---|---:|---:|---:|---:|
+| Acquire one persistent edge | 1.21 | 1.32 | 4.92 | 4.87 |
+| Identify one native contour | 1.94 | 1.96 | 6.87 | 7.38 |
+| Identify tangent pocket rim | — | — | 7.39 | 7.45 |
+| Equal-distance preview, 1 mm | 31.11 | 38.85 | 62.63 | 66.61 |
+| Two-distance preview, 2 × 10 mm | 31.20 | 30.71 | 61.60 | 64.38 |
+| Fillet preview, 2 mm | 33.34 | 34.95 | 66.15 | 66.02 |
+| Diagnose valid four-edge combination | 13.80 | 48.80 | 32.02 | 117.88 |
+| Diagnose rejected four-edge combination | 39.02 | 33.69 | 91.61 | 79.38 |
+| Diagnose one failing contour | 25.60 | 14.05 | 52.74 | 31.38 |
+| Diagnose tangent pocket rim, 0.01 × 0.01 mm | — | — | 30.90 | 42.37 |
+
+The largest measured increase was a successful four-edge diagnosis on the housing, from 32.02 to 117.88 ms. The original action stopped after combined success. The audited action also checks independent native contours and presents the per-edge outcomes. Rejecting the single oversized contour took 31.38 ms on the housing. The audited diagnosis reuses an identical combined/individual trial. These costs occur when the operator explicitly requests diagnosis. A Qt test instruments both native builder constructors during hover, click and loop acquisition, then verifies the instrumentation on an explicit diagnostic request.
+
+Both revisions used Linux Qt/xcb and Mesa software rendering at 1000 × 720. Each of two processes per revision made three measurements, in baseline–audit–audit–baseline order. The X server and Python processes shared a two-CPU affinity mask with two renderer threads. Other VM tasks could contend for those CPUs. Preview times include the exact builder, tessellation and rendering, and exclude the debounce delay. The measurements do not establish NVIDIA workstation latency.
+
+The benchmark driver from the audit branch can run against either revision with the corresponding source directory on PYTHONPATH. Example for the audited checkout follows.
+
+```bash
+LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=xcb xvfb-run -a .venv/bin/python tools/benchmark_edge_treatments.py artifacts/mechanical-edge-treatment --samples 3 --output /tmp/hero-treatment-costs.json
+```
+
+All six samples, inclusive phase medians and revision identifiers are retained in [the benchmark data](../artifacts/mechanical-edge-treatment/audit-pipeline-benchmark.json).
