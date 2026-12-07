@@ -126,3 +126,39 @@ def test_explicit_version_one_box_survives_save_as(qtbot, tmp_path, monkeypatch)
     monkeypatch.setattr(w, 'select_document_save_path', lambda *args: str(copy))
     assert_save_preserves(w, copy, save_as_action(w))
     assert original.read_bytes() == old_contents
+
+
+def test_save_as_preserves_multiple_nonbox_bodies_and_export_scopes(qtbot, tmp_path, monkeypatch):
+    from math import pi
+    from hero_cad.manufacturing_export import export_document
+    from hero_cad.sketch import Circle
+
+    w = window(qtbot, empty=True)
+    names = ('Locating pin', 'Press sleeve', 'Guide post')
+    ids = []
+    for index, name in enumerate(names, 1):
+        sketch = w.document.add_sketch('XY')
+        circle = Circle(index * 15, 5, index)
+        w.document.add_entity(sketch, circle)
+        body = w.document.add_extrusion(sketch, circle.id, distance=index + 2)
+        w.document.set_body_name(body, name)
+        w.document.set_saved_position(body, 'Installed')
+        ids.append(body)
+    w.document.set_body_visibility(ids[1], False)
+    w.refresh()
+    path, copy = tmp_path/'assembly.hcad', tmp_path/'revision.hcad'
+    paths = iter([path, copy])
+    monkeypatch.setattr(w, 'select_document_save_path', lambda *args: str(next(paths)))
+    assert_save_preserves(w, path, w.save_action)
+    assert_save_preserves(w, path, w.save_action)
+    assert_save_preserves(w, copy, save_as_action(w))
+    assert path.read_bytes() == copy.read_bytes()
+    w.new_action.trigger()
+    monkeypatch.setattr(w, 'select_document_open_path', lambda *args: str(copy))
+    w.open_action.trigger()
+    assert w.document.active_body_ids == set(ids)
+    assert set(w.current_visible_body_ids()) == {ids[0], ids[2]}
+    for name, scope, expected in [('all', ids, [3*pi, 16*pi, 45*pi]),
+                                  ('visible', w.current_visible_body_ids(), [3*pi, 45*pi])]:
+        step = export_document(w.document, tmp_path/(name+'.step'), 'step', body_ids=scope)
+        assert sorted(volume(solid) for solid in read_step(step)) == pytest.approx(expected)
