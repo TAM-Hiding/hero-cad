@@ -1,5 +1,84 @@
 > Historical records below PR #18 retain the original STAR-CAD commands and repository URLs as tested. Current commands are in README.md and MIGRATION.md; the old document-format marker remains intentional.
 
+# Supplemental PR #57 desktop corrections — 2026-12-06
+
+The starting revision was `93c57b1`. Both Ubuntu jobs passed on that
+[baseline workflow](https://github.com/TAM-Hiding/hero-cad/actions/runs/47715590758).
+The locked Python 3.12 environment passed `python -m pip check`.
+
+## Document integrity and acquisition
+
+Desktop Save previously called Apply Properties with no selected box. Hidden
+40 × 30 × 20 mm defaults created and serialized a new solid. File → Save on a
+507.18 mm³ fixture reproduced the extra 24,000 mm³ before the fix. The command
+now flushes only edits bound to existing displayed features. Regression tests
+compare the native payload, feature and solid identity, visibility, names,
+Saved Positions, Undo/Redo and measured volumes. Tests exercise repeated Save,
+Save As, reopen, legacy-box deletion, an explicitly stored version-one box,
+and STEP/STL readback. A separate three-body fixture verifies visible-only and
+all-body STEP scopes after reopen. Existing older files retain their stored
+geometry.
+
+A slot cut, circular through-cut and three-edge chamfer produced an unnamed
+triangular corner face. The edges had two native adjacent faces. Missing
+ancestry originally blocked acquisition. An exact, unique body-scoped trimmed
+support now identifies that corner and survives native reopen, editing, Flip
+and all three chamfer modes plus constant-radius fillet. An independent probe
+changed the trim upstream and verified that the stale witness becomes
+unresolved and Undo restores it. No original operator model was supplied.
+
+## Desktop interaction and review
+
+Linux Qt/xcb and VTK with Mesa software rendering exercised staged cancellation,
+front and rear termination choices, a 15 mm planar Cut, inner-sphere Join,
+New Body, historical extrusion editing, rotated perimeters and mixed boundaries.
+The independent integrated review passed 60 tests. It found three additional
+defects and verified their corrections in a separate 20-case targeted run:
+
+| Finding | Follow-up observation |
+| --- | --- |
+| Editing a Join could lose its consumed termination input. | A cached historical display allows picking and highlighting earlier inputs. Cancel restores the prior display. Hidden and later bodies are excluded from viewport choices. |
+| Long operation feedback could still be capped at 80 px. | A 180 px wrapped error received its full height. The parameter form scrolls above the fixed footer. |
+| A periodic cylinder wire could select both rims after removing its seam. | Each seed selects its own connected rim. Explicit full perimeter includes both. A seam alone yields no mechanical loop. |
+
+The initial full regression found one additional rendering issue. Moving the
+action buttons below the scrollable form put them outside the selector used by
+the operation palette. Qt gave Apply keyboard focus, but painted none of the
+configured foreground color. All 1,750 other tests then collected passed. The
+new common control container restores the existing normal, hover and focus
+rules for both the fields and footer. The original pixel assertion passed
+without changes, and all 33 focused operation-appearance and sketch-palette
+tests passed. The additional three-body save/export check passed separately.
+
+On the corrected implementation at `12056b4`, the complete suite passed
+**1,752 tests** across four disjoint file groups (469, 422, 352 and 509) on
+Linux with real Qt/xcb, Xorg and software GL. The command was
+`python -m pytest -q --tb=short` with explicit test files, isolated X displays
+and per-group JUnit output. All 1,752 recorded test identities were distinct.
+There were zero failures, errors or skips. [Ubuntu matrix for the implementation](https://github.com/TAM-Hiding/hero-cad/actions/runs/47723307688).
+
+## Measured selection costs
+
+Five local samples on the Boolean-machined 100 × 65 × 26 mm housing, with
+a 1000 × 720 Qt window. Medians include synchronous UI work and software
+rendering where performed. Confirming the target schedules a later preview.
+The hover probe found zero extrusion evaluation, document regeneration or
+tessellation spans. An independent widget test also counted zero extrusion
+evaluations during pointer movement.
+
+| Action | Median ms |
+| --- | ---: |
+| Open Extrude | 51.5 |
+| Explicit exterior perimeter | 61.4 |
+| Double-click boundary handling and selection | 95.6 |
+| First termination hit and hover highlight | 55.8 |
+| Confirm target before coalesced preview | 101.7 |
+
+Placement of long names and operation errors on the operator's physical NVIDIA
+desktop remains a workstation check. The figures describe this fixture and
+runner. [Raw measurements](artifacts/mechanical-edge-treatment/selection-corrections-benchmark.json)
+and [operator acceptance checklist](docs/MECHANICAL_EDGE_TREATMENT.md).
+
 # Mechanical edge treatments — 2026-12-06
 
 PR #57 starts at PR #56 head `e6eec6e`. Its three documentation updates
