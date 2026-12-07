@@ -65,3 +65,7 @@ LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=xcb xvfb-run -a .venv/bin/python tools/b
 ```
 
 All six samples, inclusive phase medians and revision identifiers are retained in [the benchmark data](../artifacts/mechanical-edge-treatment/audit-pipeline-benchmark.json).
+
+## Independent review
+
+The integrated review passed 55 focused tests. Review reproduced both balanced mixed-concavity treatments, a 0.01 mm bore bevel on a one-metre cube and a missing orientation path when only the opposite face spans the contour. The resulting corrections have permanent regressions. The final targeted review passed 34 overlapping tests, including an independent native overload probe. With A at 0.5 mm, B one floating-point step above or below A preserved the exact unequal values and chosen face in both Flip states. Exactly equal inputs used the symmetric overload. Real Qt interaction covered Diagnose, explicit contour acceptance, preview and cancellation.

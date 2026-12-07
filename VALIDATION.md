@@ -3359,3 +3359,9 @@ artifacts are unchanged after the verified candidate. No redundant full local
 rerun or additional independent review was performed. Physical operator/NVIDIA
 testing remains pending. PR #55 remains draft, stacked on PR #54; preceding
 branches and main were not changed or merged.
+
+## PR 57 edge-treatment reliability audit
+
+Baseline 664d94e executed 1,752 Linux tests in six disjoint file groups on separate Qt/xcb software Xorg displays. The first pass recorded 1,751 successes and one failure in the rectangle preview visibility assertion immediately after a pointer move (tests/test_sketch_ui.py). The same test passed in isolation and all 11 tests in its module passed on the unchanged baseline. The cause of that intermittent baseline result remains undetermined.
+
+See [pipeline audit, performance and workstation checklist](docs/EDGE_TREATMENT_AUDIT.md) and the [400-case comparison](docs/edge-matrix/README.md). Independent integrated review passed 55 focused tests and targeted follow-up passed 34 overlapping tests, including actual Qt interaction and direct Open CASCADE comparisons. Physical NVIDIA acceptance and the original operator model remain outstanding.
