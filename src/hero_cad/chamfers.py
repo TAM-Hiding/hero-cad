@@ -255,7 +255,23 @@ def perimeter_edges(face, scope='all', seed=None):
                 continue
             if not any(edge.IsSame(existing) for existing in result):
                 result.append(edge)
-    return tuple(result)
+    if seed is None:
+        return tuple(result)
+
+    # An OCCT wire on a periodic face may join disjoint mechanical boundaries
+    # by a seam traversed in both directions. Work on the remaining graph.
+    selected = {i for i, edge in enumerate(result) if seed.IsSame(edge)}
+    if not selected:
+        return ()
+    vertices = [subshapes(edge, TopAbs_VERTEX) for edge in result]
+    pending = list(selected)
+    while pending:
+        current = pending.pop()
+        for index, other in enumerate(vertices):
+            if index not in selected and any(a.IsSame(b) for a in vertices[current] for b in other):
+                selected.add(index)
+                pending.append(index)
+    return tuple(edge for i, edge in enumerate(result) if i in selected)
 
 
 def connected_candidates(selected, body, lineage):

@@ -8,11 +8,11 @@ from OCP.GeomAbs import GeomAbs_Cylinder
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
-from OCP.TopAbs import TopAbs_FACE
+from OCP.TopAbs import TopAbs_FACE, TopAbs_EDGE
 from hero_cad.booleans import bounds
 from hero_cad.chamfers import (
     adjacent_faces, connected_candidates, edge_reference, face_perimeter, make_chamfer,
-    make_fillet, reference_face_tokens, resolve_edge,
+    make_fillet, perimeter_edges, reference_face_tokens, resolve_edge,
 )
 from hero_cad.document import Document
 from hero_cad.features import BoxParameters, ChamferParameters, FilletParameters
@@ -114,3 +114,9 @@ def test_cylindrical_wall_perimeter_excludes_periodic_seam():
     rims = face_perimeter(wall, lineage)
     assert len(rims) == 2
     assert all(edge_reference(edge, lineage).curve_type == 'circle' for edge in rims)
+    for rim in rims:
+        loop = perimeter_edges(wall, seed=rim)
+        assert len(loop) == 1 and loop[0].IsSame(rim)
+    seam = next(edge for edge in subshapes(wall, TopAbs_EDGE)
+                if not any(edge.IsSame(rim) for rim in rims))
+    assert perimeter_edges(wall, seed=seam) == ()
