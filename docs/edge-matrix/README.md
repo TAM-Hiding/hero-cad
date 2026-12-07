@@ -77,3 +77,21 @@ Run from the repository root using the locked Linux environment:
 ```bash
 PYTHONPATH=src .venv/bin/python tools/audit_edge_matrix.py /tmp/edge-matrix.csv
 ```
+
+## Integrated result at 1a7a399
+
+The [candidate table](integrated.csv) repeats all 400 cases. All 34 comparable
+equal-valued two-distance selections now match the equal-distance geometry.
+HERO validates the saved sides and uses the symmetric native overload for
+exactly equal setbacks. Unequal inputs still use the two-distance overload.
+This change accounts for the one deliberate departure from the raw two-distance
+overload among 260 accepted results. The six-edge subset's difference solid lies
+at the contour termination, within x = 0–0.5, y = 2–6.25, z = 23.5–24 mm.
+The seven side-leg vertices on these edges lie at z = 23.5 mm under both
+native overloads. The issue is a localized end transition, separate from the
+narrow tab that fails on the *full* perimeter.
+
+All other 259 accepted cases match the direct geometry signature. The candidate
+retained the same 260 acceptances and 140 rejections as the baseline across
+these fixed inputs. A closed contour's validity, an individual seed's ability
+to run independently and exact dimensional equivalence are separate checks.
