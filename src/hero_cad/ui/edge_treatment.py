@@ -101,7 +101,7 @@ class TreatmentControls:
         try:
             p = panel.definition().parameters
             doc = panel.window.document
-            body, lineage = doc.solid_shapes[p.target_id], doc.face_lineages[p.target_id]
+            body, lineage = doc.solid_shapes[p.target_id], doc.treatment_lineage(p.target_id)
             selected = resolve_edges(p.edges, body, lineage)
             covered = required_contour_edges(p, body, lineage)
             additional = tuple(e for e in covered if not any(e.IsSame(s) for s in selected))
@@ -143,7 +143,7 @@ class TreatmentControls:
         try:
             p = panel.definition().parameters
             doc = panel.window.document
-            lineage = doc.face_lineages[p.target_id]
+            lineage = doc.treatment_lineage(p.target_id)
             refs = tuple(edge_reference(e, lineage) for e in self.expanded)
             opts = {}
             if isinstance(p, ChamferParameters) and p.reference_faces:
@@ -191,7 +191,7 @@ class TreatmentControls:
         self.flip.setChecked(parameters.flipped)
         document = self.panel.window.document
         target = parameters.target_id
-        lineage = document.face_lineages.get(target, ())
+        lineage = document.treatment_lineage(target) if target in document.solid_shapes else ()
         self.reference.addItem('Choose an adjacent face…')
         try:
             edges = resolve_edges(parameters.edges, document.solid_shapes[target], lineage)

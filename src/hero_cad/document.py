@@ -838,6 +838,19 @@ class Document:
         self.set_features(self.features + (feature,))
         return feature.id
 
+    def treatment_lineage(self, target):
+        from hero_cad.chamfers import treatment_lineage
+        body, history = self.solid_shapes[target], self.face_lineages[target]
+        cache = getattr(self, '_treatment_lineage_cache', None)
+        if cache is None or cache[0] is not body or cache[1] is not history or cache[2] != target:
+            cache = (body, history, target, treatment_lineage(body, history, target))
+            self._treatment_lineage_cache = cache
+        return cache[3]
+
+    def diagnose_edges(self, edges, *, contour=False, kind='chamfer'):
+        from hero_cad.edge_diagnostics import diagnose_edges
+        return diagnose_edges(self, tuple(edges), contour=contour, kind=kind)
+
     def edge_reference(self, edge):
         target, references = self.edge_references((edge,))
         return target, references[0]
@@ -860,14 +873,15 @@ class Document:
         if len(set(targets)) != 1:
             raise OperationError('All chamfer edges must belong to the same current solid body')
         target = targets[0]
-        references = tuple(edge_reference(edge, self.face_lineages[target]) for edge in edges)
+        lineage = self.treatment_lineage(target)
+        references = tuple(edge_reference(edge, lineage) for edge in edges)
         parameters = ChamferParameters(target, references)
-        resolve_edges(parameters.edges, self.solid_shapes[target], self.face_lineages[target])
+        resolve_edges(parameters.edges, self.solid_shapes[target], lineage)
         return target, parameters.edges
 
     def tangent_edges(self, seed):
         target, _ = self.edge_reference(seed)
-        edges = tangent_chain(seed, self.solid_shapes[target], self.face_lineages[target])
+        edges = tangent_chain(seed, self.solid_shapes[target], self.treatment_lineage(target))
         self.edge_references(edges)  # Reject ambiguous/duplicate witnesses before selection publication.
         return edges
 

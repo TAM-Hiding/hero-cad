@@ -106,6 +106,8 @@ def edge_neighbors(edge, lineage):
 
 def _curve_witness(edge):
     edge = TopoDS.Edge_s(edge)
+    if BRep_Tool.Degenerated_s(edge):
+        raise OperationError('Collapsed surface pole has no mechanical edge curve')
     curve = BRepAdaptor_Curve(edge)
     kind = curve.GetType()
     if kind not in (GeomAbs_Line, GeomAbs_Circle):
@@ -131,8 +133,12 @@ def _curve_witness(edge):
 def edge_reference(edge, lineage):
     points, geometry = _curve_witness(edge)
     adjacent = edge_neighbors(edge, lineage)
-    if len(adjacent) != 2 or any(not tokens for tokens in adjacent):
-        raise OperationError('Chamfer requires a manifold edge with two identified adjacent faces')
+    if len(adjacent) != 2:
+        raise OperationError(f'Edge has {len(adjacent)} adjacent faces; a manifold treatment edge requires two')
+    if any(not tokens for tokens in adjacent):
+        missing = sum(not tokens for tokens in adjacent)
+        raise OperationError(f'Native edge has two adjacent faces, but {missing} lack a unique persistent '
+                             'face reference (unsupported or ambiguous trimmed surface)')
     try:
         return EdgeReference(points, tuple(sorted(adjacent)), **geometry)
     except ValueError as error:
@@ -215,23 +221,38 @@ def tangent_chain(seed, body, lineage):
 
 def face_perimeter(face, lineage, scope='all'):
     """Acquire exact wire edges; reject an incomplete or unsupported boundary."""
-    if scope not in ('all', 'outer', 'inner'):
-        raise OperationError('Unknown face perimeter scope')
     if not any(face.IsSame(current) for current, _ in lineage):
         raise OperationError('Select a face on the current body')
+    edges = perimeter_edges(face, scope)
+    for edge in edges:
+        edge_reference(edge, lineage)
+    return edges
+
+
+def native_adjacent_faces(edge, body):
+    return tuple(TopoDS.Face_s(face) for face in subshapes(body, TopAbs_FACE)
+                 if any(edge.IsSame(boundary) for boundary in subshapes(face, TopAbs_EDGE)))
+
+
+def perimeter_edges(face, scope='all', seed=None):
+    """Enumerate mechanical wire boundaries independently of naming eligibility."""
+    if scope not in ('all', 'outer', 'inner'):
+        raise OperationError('Unknown face perimeter scope')
     face = TopoDS.Face_s(face)
     outer = BRepTools.OuterWire_s(face)
     result = []
     for wire in subshapes(face, TopAbs_WIRE):
         if scope != 'all' and (scope == 'outer') != wire.IsSame(outer):
             continue
-        for raw in subshapes(wire, TopAbs_EDGE):
+        raw_edges = subshapes(wire, TopAbs_EDGE)
+        if seed is not None and not any(seed.IsSame(edge) for edge in raw_edges):
+            continue
+        for raw in raw_edges:
             edge = TopoDS.Edge_s(raw)
             # A periodic surface seam or collapsed pole is a parameter-space
             # boundary, not a mechanical edge between two adjacent faces.
             if BRep_Tool.IsClosed_s(edge, face) or BRep_Tool.Degenerated_s(edge):
                 continue
-            edge_reference(edge, lineage)
             if not any(edge.IsSame(existing) for existing in result):
                 result.append(edge)
     return tuple(result)
@@ -295,7 +316,7 @@ def base_edge_identity(reference):
     return reference.neighbors
 
 
-def resolve_edges(references, body, lineage):
+def _edge_candidates(body, lineage):
     # Classify the target once per collection; this is transient query data,
     # not a geometry cache or a different reference-resolution policy.
     candidates, semantic_candidates = {}, {}
@@ -309,6 +330,11 @@ def resolve_edges(references, body, lineage):
         semantic_candidates.setdefault(neighbors, []).append((candidate, edge))
         if candidate is not None:
             candidates.setdefault(candidate, []).append(edge)
+    return candidates, semantic_candidates
+
+
+def resolve_edges(references, body, lineage):
+    candidates, semantic_candidates = _edge_candidates(body, lineage)
     result = []
     for reference in references:
         matches = candidates.get(reference, ())
@@ -335,6 +361,38 @@ def resolve_edge(reference, body, lineage):
     return resolve_edges((reference,), body, lineage)[0]
 
 
+def treatment_lineage(body, lineage, owner):
+    """Complete native adjacency for edge queries without changing feature history.
+
+    Historical tokens take precedence. A previously unnamed face can receive an
+    exact, owner-scoped geometric witness only if its complete support and trim
+    are distinguishable throughout that body. Unrepresentable faces stay in the
+    adjacency map with empty tokens, so their native manifold count is accurate.
+    """
+    from collections import Counter
+    from hero_cad.surface_references import trimmed_support_witness
+    native = [TopoDS.Face_s(f) for f in subshapes(body, TopAbs_FACE)]
+    if len(native) == len(lineage) and all(tokens for _, tokens in lineage):
+        return lineage
+    by_face = {face: tokens for face, tokens in lineage}
+    # Native shape hashes ignore orientation; TopoDS equality may include it.
+    # IsSame handles reversed occurrences independently of Python wrappers.
+    def tokens_for(face):
+        if face in by_face:
+            return by_face[face]
+        return next((ts for source, ts in lineage if source.IsSame(face)), frozenset())
+    rows = [(face, tokens_for(face)) for face in native]
+    keys = [trimmed_support_witness(face) for face, _ in rows]
+    counts = Counter(keys)
+    result = []
+    for (face, tokens), key in zip(rows, keys):
+        if not tokens and key is not None and counts[key] == 1:
+            token = json.dumps([owner, ['evaluated', None, key]], separators=(',', ':'))
+            tokens = frozenset((token,))
+        result.append((face, tokens))
+    return tuple(result)
+
+
 def make_chamfer(parameters, body, lineage, identifier):
     return _make_treatment(parameters, body, lineage, identifier, 'chamfer')
 
@@ -347,6 +405,7 @@ def _prepare_contours(parameters, body, lineage, kind):
     """Resolve exact references and query the native contour without building a solid."""
     stage = 'edge_resolution'
     try:
+        lineage = treatment_lineage(body, lineage, parameters.target_id)
         edges = resolve_edges(parameters.edges, body, lineage)
         if any(a.IsSame(b) for i, a in enumerate(edges) for b in edges[i+1:]):
             raise OperationError(f'Duplicate resolved {kind} edges')
