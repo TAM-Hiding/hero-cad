@@ -110,7 +110,10 @@ class OperationPanel(QDockWidget):
         form.addRow('Signed distance',self.distance)
         form.addRow('Opposite side (−)',self.distance2)
         form.addRow('Direction',self.direction)
-        form.addRow('Termination face',self.termination)
+        from hero_cad.ui.termination_picker import TerminationPicker
+        self.termination_picker = TerminationPicker(self)
+        form.addRow('Termination list', self.termination)
+        self.termination.currentIndexChanged.connect(self.termination_picker.field_changed)
         self.preview_button = QPushButton('Preview result')
         self.apply_button = QPushButton('Apply')
         self.apply_button.setProperty('operationRole', 'primary')
@@ -139,7 +142,7 @@ class OperationPanel(QDockWidget):
         window.addDockWidget(Qt.RightDockWidgetArea,self)
         self.escape = QShortcut(QKeySequence(Qt.Key_Escape),self)
         self.escape.setContext(Qt.WidgetWithChildrenShortcut)
-        self.escape.activated.connect(self.cancel)
+        self.escape.activated.connect(lambda: self.termination_picker.cancel_pick() or self.cancel())
         self.layout_controls()
         self.hide()
         window.auto_hide_sketches.toggled.connect(self.invalidate)
@@ -158,7 +161,14 @@ class OperationPanel(QDockWidget):
         for text,key in ([('New Body','new')] if source else []) + [('Join','join'),('Cut','cut'),('Intersect','intersect')]:
             self.operation.addItem(text,key)
         d = self.window.document
-        eligible = set(d.active_body_ids)
+        inputs = d
+        if feature and source:
+            # Reuse cached valid native inputs at the feature's own point in
+            # history. Later consuming operations may have replaced every face.
+            inputs = d.candidate()
+            inputs.set_features(d.features[:d.features.index(feature)])
+            self.termination_picker.history = inputs
+        eligible = set(inputs.active_body_ids)
         if source and not feature and not self.window.show_base_box.isChecked():
             eligible = {i for i in eligible if not (d.feature(i).type == 'box' and getattr(d.feature(i),'body_name',None) is None)}
         if feature:
@@ -173,9 +183,10 @@ class OperationPanel(QDockWidget):
                 self.target.addItem(self.window.body_label(f.id),f.id)
         self.termination.clear()
         if source:
-            for reference, face, label in d.surface_targets():
-                if reference.parent_id in eligible:
-                    self.termination.addItem(label,reference)
+            self.termination_picker.entries = tuple(row for row in inputs.surface_targets() if row[0].parent_id in eligible)
+            for reference, face, label in self.termination_picker.entries:
+                self.termination.addItem(label, reference)
+            self.termination.setCurrentIndex(-1)
             if feature and feature.parameters.termination is not None:
                 reference = feature.parameters.termination
                 if self.termination_index(reference) < 0:
@@ -183,7 +194,9 @@ class OperationPanel(QDockWidget):
                 self.termination.setCurrentIndex(self.termination_index(reference))
             elif self.window.viewport.selection is not None and self.window.viewport.selection.kind == 'face':
                 try:
-                    reference = d.surface_reference(self.window.viewport.selection.shape)
+                    reference = self.termination_picker.reference(self.window.viewport.selection)
+                    if reference is None:
+                        raise ValueError('No available termination reference')
                     index = self.termination_index(reference)
                     if index >= 0:
                         self.termination.setCurrentIndex(index)
@@ -372,7 +385,9 @@ class OperationPanel(QDockWidget):
                     # An existing operation's own historical target is an
                     # intentional input; other consumed bodies remain invalid.
                     old = d.feature(self.edit_id) if self.edit_id else None
-                    if old is None or old.parameters.target_id != parameters.target_id:
+                    history = self.termination_picker.history
+                    if (old is None or (old.parameters.target_id != parameters.target_id
+                                        and not (history and parameters.target_id in history.active_body_ids))):
                         raise ValueError('Select a current target body.')
                 source = d.feature(parameters.sketch_id)
                 if not d.statuses[source.id].valid:
@@ -539,6 +554,14 @@ class OperationPanel(QDockWidget):
             self.window.viewport.sketch.update(self.window.viewport.sketch.features)
             self.window.viewport.GetRenderWindow().Render()
         self.update_handles()
+        self.termination_picker.set_extent()
+        if self.termination_picker.enabled:
+            if self.termination_picker.acquiring or self.termination.currentData() is None:
+                self.feedback_text('Select a termination surface to preview the extrusion.')
+                return
+            self.apply_button.setEnabled(True)
+            self.preview_timer.start()
+            return
         if self.source and not self.edit_id and self.extent.currentData() in ('distance','symmetric','two_sides'):
             try:
                 neutral = self.input_distance() == 0
@@ -656,6 +679,8 @@ class OperationPanel(QDockWidget):
         self.invalidate()
 
     def apply_input(self):
+        if self.termination_picker.acquiring:
+            return False
         self.preview_timer.stop()
         if not self.quick_mode:
             if self.candidate is None and not self.preview():
@@ -783,6 +808,7 @@ class OperationPanel(QDockWidget):
         finally:
             self._applying = False
         self.handles.hide()
+        self.termination_picker.close()
         self.treatment.clear_guide()
         self.treatment.reset_diagnostics()
         self.guide_actor.VisibilityOff()
@@ -830,6 +856,7 @@ class OperationPanel(QDockWidget):
     def cancel(self, *_, restore=True):
         self.clear_transient()
         self.handles.hide()
+        self.termination_picker.close()
         self.treatment.clear_guide()
         self.treatment.reset_diagnostics()
         self.guide_actor.VisibilityOff()
