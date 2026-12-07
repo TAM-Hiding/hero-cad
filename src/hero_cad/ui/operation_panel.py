@@ -14,7 +14,7 @@ from hero_cad.ui.preview_edges import PreviewEdges
 from hero_cad.ui.operation_appearance import OPERATION_STYLE, place_operation, fit_operation_size
 
 
-from hero_cad.ui.operation_layout import operation_layout
+from hero_cad.ui.operation_layout import OperationFeedback, operation_layout
 
 
 class OperationPanel(QDockWidget):
@@ -98,7 +98,7 @@ class OperationPanel(QDockWidget):
         self.advanced.toggled.connect(lambda _: self.layout_controls())
         self.tools_label = QLabel()
         self.tools_label.setWordWrap(True)
-        self.feedback = QLabel('Preview before applying. Negative distance reverses direction.')
+        self.feedback = OperationFeedback('Preview before applying. Negative distance reverses direction.')
         self.feedback.setWordWrap(True)
         form.addRow('Distance · mm',self.quick_distance)
         from hero_cad.ui.edge_treatment import TreatmentControls
@@ -582,7 +582,6 @@ class OperationPanel(QDockWidget):
             self.quick_distance.setEnabled(True)
             self.preview_button.setVisible(True)
             self.feedback.setMaximumWidth(320)
-            self.feedback.setMaximumHeight(80)
             self.resize_visible_form()
             return
         quick = self.quick_mode
@@ -600,7 +599,6 @@ class OperationPanel(QDockWidget):
         self.form.setRowVisible(self.target,advanced and self.operation.currentData() != 'new')
         self.preview_button.setVisible(advanced)
         self.feedback.setMaximumWidth(320 if quick else 16777215)
-        self.feedback.setMaximumHeight(80 if quick else 16777215)
         if hasattr(self,'source'):
             self.quick_distance.setEnabled(bool(self.source) and not (
                 self.extent.currentData() == 'to_face' or self.operation.currentData() == 'cut' and self.extent.currentData() == 'through_all'))

@@ -4,6 +4,22 @@ from PySide6.QtWidgets import (QComboBox, QFormLayout, QLabel, QScrollArea,
                                QSizePolicy, QVBoxLayout, QWidget)
 
 
+class OperationFeedback(QLabel):
+    """Publish enough minimum height for every line as the viewport changes."""
+    def setText(self, text):
+        super().setText(text)
+        self.fit_text()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.fit_text()
+
+    def fit_text(self):
+        if self.width() > 0:
+            self.setMinimumHeight(max(0, self.heightForWidth(self.width())))
+
+
 class OperationScrollArea(QScrollArea):
     def sizeHint(self):
         form = self.widget()
