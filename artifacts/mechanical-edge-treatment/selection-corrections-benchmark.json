@@ -1,0 +1,59 @@
+{
+  "platform": "xcb",
+  "size_px": [
+    1000,
+    720
+  ],
+  "metrics": {
+    "confirm_target": {
+      "median_ms": 101.705,
+      "samples_ms": [
+        182.054,
+        120.754,
+        101.705,
+        92.559,
+        92.606
+      ]
+    },
+    "double_click_loop": {
+      "median_ms": 95.573,
+      "samples_ms": [
+        77.375,
+        138.205,
+        77.416,
+        102.019,
+        95.573
+      ]
+    },
+    "face_perimeter": {
+      "median_ms": 61.445,
+      "samples_ms": [
+        61.445,
+        56.677,
+        35.37,
+        74.54,
+        80.648
+      ]
+    },
+    "first_hover": {
+      "median_ms": 55.797,
+      "samples_ms": [
+        82.018,
+        62.73,
+        32.124,
+        46.001,
+        55.797
+      ]
+    },
+    "open_extrude": {
+      "median_ms": 51.528,
+      "samples_ms": [
+        72.298,
+        39.543,
+        29.651,
+        52.046,
+        51.528
+      ]
+    }
+  }
+}
