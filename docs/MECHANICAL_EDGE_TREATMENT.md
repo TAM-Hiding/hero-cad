@@ -254,3 +254,33 @@ NVIDIA workstation timings remain outstanding.
 | Diagnose four edges | 51.5 | 159.9 |
 | Undo | 48.0 | 95.1 |
 | Redo | 61.6 | 148.9 |
+
+## Checking failure isolation and history
+
+The regression fixture cuts a 10 mm deep obround pocket into a 40 × 30 × 20 mm
+block. Its blind end has two straight edges and two circular arcs in one contour.
+An excessive 100 mm request fails for equal chamfer, two-distance chamfer,
+distance-angle chamfer and fillet. In each case the tests compare the evaluated
+model, feature history, Undo and Redo stacks, body identity, visibility, name and
+Saved Position before and after the attempt. Saving again produces identical
+native bytes. All-body STEP readback preserves solid count, volume, bounds and
+face count. The binary STL is byte-identical and its readback has one closed
+component.
+
+A 0.5 mm internal fillet on this pocket adds material. A subsequent 0.25 mm
+external fillet removes material. Reopen the model and edit the internal radius
+to 0.75 mm. The regenerated solid contains two 0.75 mm cylindrical rounds, two
+toroidal corners with 0.75 mm minor radius and the 0.25 mm external round.
+
+Moving the source pocket 2 mm sideways invalidates its stored edge witnesses.
+Native reopen retains the original definitions and reports the unresolved
+treatment. Returning the pocket to its original location restores the fillet,
+flipped two-distance chamfer and flipped distance-angle chamfer in their
+respective regression cases.
+
+To repeat these checks and the Qt fillet preview cancellation test on Linux:
+
+```bash
+LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=xcb xvfb-run -a \
+  .venv/bin/python -m pytest -q tests/test_treatment_audit_integrity.py
+```
