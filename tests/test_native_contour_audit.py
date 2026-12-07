@@ -121,3 +121,25 @@ def test_obround_slot_a_and_b_on_straight_and_arc_segments(mode, flip):
     assert max(box[1] for box in seen) == pytest.approx(25+radial, abs=1e-8)
     assert min(box[2] for box in seen) == pytest.approx(7-radial, abs=1e-8)
     assert max(box[3] for box in seen) == pytest.approx(13+radial, abs=1e-8)
+
+
+def test_equal_valued_two_distance_uses_same_native_geometry_on_thin_tab():
+    import runpy
+    from pathlib import Path
+    from hero_cad.chamfers import face_perimeter, reference_face_tokens, tangent_chain, treatment_lineage
+    audit = runpy.run_path(str(Path(__file__).resolve().parents[1]/'tools/audit_edge_matrix.py'))
+    _, body, raw, owner, _, _ = next(row for row in audit['fixtures']() if row[0] == 'thin_tab_14')
+    lineage = treatment_lineage(body, raw, owner)
+    face = next(f for f in subshapes(body, TopAbs_FACE) if bounds(f)[4:] == pytest.approx((24., 24.)))
+    rim = face_perimeter(face, lineage)
+    chain = tangent_chain(rim[0], body, lineage)
+    assert len(rim) == 14 and len(chain) == 6
+    refs = tuple(edge_reference(e, lineage) for e in chain)
+    tokens = tuple(reference_face_tokens(e, face, lineage) for e in chain)
+    equal = ChamferParameters(owner, refs, .5)
+    intended, _, _ = make_chamfer(equal, body, lineage, str(uuid4()))
+    for flip in (False, True):
+        pair = ChamferParameters(owner, refs, .5, 'two_distances', distance_b=.5,
+                                 reference_faces=tokens, flipped=flip)
+        result, _, _ = make_chamfer(pair, body, lineage, str(uuid4()))
+        assert audit['signature'](result) == audit['signature'](intended)

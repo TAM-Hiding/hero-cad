@@ -480,7 +480,11 @@ def _prepare_contours(parameters, body, lineage, kind):
                 continue
             if kind == 'fillet':
                 builder.Add(parameters.radius, edge)
-            elif mode == 'equal':
+            elif mode == 'equal' or (mode == 'two_distances'
+                                     and parameters.distance == parameters.distance_b):
+                # OCCT uses different corner algorithms for its symmetric and
+                # two-setback overloads, even when the supplied values match.
+                # Preserve the user's reference orientation and exact equality.
                 builder.Add(parameters.distance, edge)
             elif mode == 'two_distances':
                 builder.Add(parameters.distance, parameters.distance_b, edge, oriented[index][0])
