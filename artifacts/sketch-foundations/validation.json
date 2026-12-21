@@ -1,0 +1,49 @@
+{
+  "identifiers": {
+    "cover": "a41649ef-1cee-4985-be26-e53633cc3921",
+    "mounting_plate": "d935b836-05a3-4f8f-acae-b68661fb03fb",
+    "outline_sketch": "cfb8dcad-a8ca-415f-a7d2-4c4e7357da0a",
+    "recess_sketch": "6b30c121-fcec-45a4-bf16-eab962ff801e"
+  },
+  "bodies": [
+    {
+      "name": "Mounting plate",
+      "bounds_mm": [
+        0.0,
+        112.0,
+        0.0,
+        78.0,
+        -10.0,
+        -6.0
+      ],
+      "analytic_mm3": 31354.513322353836,
+      "native_mm3": 31354.513322353836,
+      "step_mm3": 31354.51332235382,
+      "stl": "mounting-plate.stl",
+      "closed_stl_facets": 2168
+    },
+    {
+      "name": "Inspection cover",
+      "bounds_mm": [
+        0.0,
+        112.0,
+        0.0,
+        78.0,
+        0.0,
+        6.0
+      ],
+      "analytic_mm3": 50064.27005889164,
+      "native_mm3": 50064.27005889167,
+      "step_mm3": 50064.27005889168,
+      "stl": "cover.stl",
+      "closed_stl_facets": 3680
+    }
+  ],
+  "edited_cover_mm3": {
+    "width_116": 51936.270058891656,
+    "diameter_7": 50003.00900214665,
+    "left_offset_12": 50064.27005889167,
+    "spiral_width_4": 49651.150624944596,
+    "terminal_arc_165": 50075.26563317921
+  }
+}
