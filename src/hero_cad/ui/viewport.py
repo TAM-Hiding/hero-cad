@@ -590,25 +590,40 @@ class Viewport(QVTKRenderWindowInteractor):
         return hits
 
     def select_edges(self, edges):
+        from OCP.TopTools import TopTools_IndexedMapOfShape
+        table = getattr(self, '_display_edge_lookup', None)
+        if table is None or table[0] is not self.edges:
+            keys, indices = TopTools_IndexedMapOfShape(), {}
+            for index, edge in enumerate(self.edges):
+                key = keys.Add(edge)
+                indices[key] = None if key in indices else index
+            self._display_edge_lookup = table = self.edges, keys, indices
+        _, keys, indices = table
         selections = []
         for edge in edges:
-            matches = [i for i,item in enumerate(self.edges) if edge.IsSame(item)]
-            if len(matches) != 1:
+            index = indices.get(keys.FindIndex(edge))
+            if index is None:
                 raise ValueError('Expanded edge is missing or ambiguous in the current viewport')
-            index = matches[0]
-            selections.append(Selection('edge',index,self.edges[index]))
+            selections.append(Selection('edge', index, self.edges[index]))
         self.selections = selections
         self.show_selection()
 
     def show_selection(self):
         self.selection = self.selections[-1] if self.selections else None
         if self.selections:
-            append = vtkAppendPolyData()
+            batches = {}
             for item in self.selections:
-                data = self.mapper.GetInput() if item.kind == 'face' else self.edge_mapper.GetInput()
-                append.AddInputData(selected_mesh(data, item.kind+'_id', item.index))
-            append.Update()
-            self.highlight_mapper.SetInputData(append.GetOutput())
+                batches.setdefault(item.kind, set()).add(item.index)
+            meshes = [selected_mesh((self.mapper if kind == 'face' else self.edge_mapper).GetInput(),
+                                    kind+'_id', indices) for kind, indices in batches.items()]
+            if len(meshes) == 1:
+                self.highlight_mapper.SetInputData(meshes[0])
+            else:
+                append = vtkAppendPolyData()
+                for mesh in meshes:
+                    append.AddInputData(mesh)
+                append.Update()
+                self.highlight_mapper.SetInputData(append.GetOutput())
         self.highlight_actor.SetVisibility(bool(self.selections))
         self.selectionChanged.emit(self.selection)
         self.GetRenderWindow().Render()
@@ -773,7 +788,19 @@ class Viewport(QVTKRenderWindowInteractor):
         self._press = None
         additive = self._additive
         if not additive:
-            super().mouseReleaseEvent(self.navigation_event(event))
+            # VTK ends its trackball gesture with a render. A plain selection
+            # immediately draws the new highlight, so avoid drawing the old set.
+            if (click and event.button() == Qt.LeftButton and not self.sketch.active_id
+                    and not self.profiles.active and self.selection_mode in ('edge', 'face')):
+                interactor = self.GetRenderWindow().GetInteractor()
+                enabled = interactor.GetEnableRender()
+                try:
+                    interactor.EnableRenderOff()
+                    super().mouseReleaseEvent(event)
+                finally:
+                    interactor.SetEnableRender(enabled)
+            else:
+                super().mouseReleaseEvent(self.navigation_event(event))
         self._additive = False
         if event.button() == Qt.RightButton:
             self._last_right_dragged = self._right_dragged if self._shift_right_pan else False

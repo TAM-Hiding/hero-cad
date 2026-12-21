@@ -11,12 +11,10 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHeaderView, QLabel,
 
 from hero_cad.face_history import subshapes
 from hero_cad.ui.display_geometry import selected_mesh
-from vtkmodules.vtkFiltersCore import vtkAppendPolyData
 
 
 def owner_of(document, shape, kind):
-    owners = [i for i in document.active_body_ids
-              if any(shape.IsSame(part) for part in subshapes(document.solid_shapes[i], kind))]
+    owners = document.selection_topology().owners(shape, kind)
     if len(owners) != 1:
         raise ValueError('The selected geometry must belong to exactly one current solid body.')
     return owners[0]
@@ -46,21 +44,21 @@ def facing_camera(face, edge, parameter, direction):
 
 
 def double_click_boundary(window, hit):
-    from hero_cad.chamfers import native_adjacent_faces, perimeter_edges
+    from hero_cad.chamfers import perimeter_edges
     doc, view = window.document, window.viewport
     edge = TopoDS.Edge_s(hit.shape)
     try:
         target = owner_of(doc, edge, TopAbs_EDGE)
         body = doc.solid_shapes[target]
         previous = getattr(window, '_boundary_cycle', None)
-        if previous and previous[0].IsSame(body) and previous[1].IsSame(edge):
+        if previous and previous[0] is body and previous[1].IsSame(edge):
             # Preserve the original candidate order if the camera moves between clicks.
             loops, index = previous[2], (previous[3] + 1) % len(previous[2])
         else:
             direction = view.renderer.GetActiveCamera().GetDirectionOfProjection()
             parameter = edge_parameter(edge, hit.point)
             candidates = []
-            for raw in native_adjacent_faces(edge, body):
+            for raw, _ in doc.treatment_lineage(target).adjacent(edge):
                 face = TopoDS.Face_s(raw)
                 edges = perimeter_edges(face, seed=edge)
                 if not edges:
@@ -188,11 +186,7 @@ class EdgeDiagnostics(QDialog):
         indices = [i for i, edge in enumerate(viewport.edges)
                    if any(edge.IsSame(shape) for shape in shapes)]
         if mesh is not None and indices:
-            append = vtkAppendPolyData()
-            for index in indices:
-                append.AddInputData(selected_mesh(mesh, 'edge_id', index))
-            append.Update()
-            self.mapper.SetInputData(append.GetOutput())
+            self.mapper.SetInputData(selected_mesh(mesh, 'edge_id', set(indices)))
         self.actor.SetVisibility(mesh is not None and bool(indices))
         viewport.GetRenderWindow().Render()
 

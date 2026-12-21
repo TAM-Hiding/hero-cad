@@ -6,9 +6,8 @@ from OCP.BRepAdaptor import BRepAdaptor_Curve
 from OCP.TopAbs import TopAbs_EDGE
 from OCP.TopoDS import TopoDS
 from hero_cad.chamfers import (
-    EdgeReference, _edge_candidates, edge_reference, adjacent_faces, required_contour_edges,
+    EdgeReference, adjacent_faces, required_contour_edges,
 )
-from hero_cad.face_history import subshapes
 from hero_cad.features import ChamferParameters, FilletParameters
 
 
@@ -35,12 +34,10 @@ class SelectionDiagnosis:
 
 
 def diagnose_edges(doc, edges, *, contour=False, kind='chamfer'):
-    body_edges = {owner: subshapes(doc.solid_shapes[owner], TopAbs_EDGE)
-                  for owner in doc.active_body_ids}
-    indexes, rows = {}, []
+    topology = doc.selection_topology()
+    rows = []
     for edge in edges:
-        matches = [owner for owner, candidates in body_edges.items()
-                   if any(edge.IsSame(candidate) for candidate in candidates)]
+        matches = topology.owners(edge, TopAbs_EDGE)
         native = TopoDS.Edge_s(edge)
         curve = ('collapsed pole' if BRep_Tool.Degenerated_s(native) else
                  BRepAdaptor_Curve(native).GetType().name.removeprefix('GeomAbs_'))
@@ -53,11 +50,7 @@ def diagnose_edges(doc, edges, *, contour=False, kind='chamfer'):
         lineage = doc.treatment_lineage(owner)
         adjacent = adjacent_faces(edge, lineage)
         try:
-            ref = edge_reference(edge, lineage)
-            if owner not in indexes:
-                indexes[owner] = _edge_candidates(doc.solid_shapes[owner], lineage)[0]
-            if len(indexes[owner].get(ref, ())) != 1:
-                raise ValueError('Ambiguous persistent reference: several current edges match this witness')
+            ref = topology.reference(owner, edge, lineage)
         except ValueError as error:
             rows.append(EdgeDiagnosis(edge, owner, curve, len(adjacent), None, str(error)))
             continue

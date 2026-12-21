@@ -348,6 +348,8 @@ class SketchParameters:
     attachment: FaceReference | None = None
     attached_frame: PlaneFrame | None = None
     plane_id: str | None = None
+    constraints: tuple = ()
+    path_slots: tuple = ()
 
     def __post_init__(self):
         if self.plane_id is not None:
@@ -365,6 +367,15 @@ class SketchParameters:
             raise ValueError('A sketch supports at most 10000 entities')
         if len({e.id for e in self.entities}) != len(self.entities):
             raise ValueError('Duplicate sketch entity IDs')
+        for records in (self.constraints, self.path_slots):
+            if not isinstance(records, tuple) or len(records) > 10000:
+                raise ValueError('Invalid sketch relationship collection')
+        if self.constraints:
+            from hero_cad.constraints import validate_constraints
+            validate_constraints(self.entities, self.constraints)
+        if self.path_slots:
+            from hero_cad.path_slot import validate_slots
+            validate_slots(self.path_slots, self.entities)
 
     @property
     def frame(self):

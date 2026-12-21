@@ -147,8 +147,9 @@ def _edge_detail(edge, index, params, lineage):
     return text
 
 
-def diagnose_treatment(params, body, lineage, identifier, *, trial_limit=12):
+def diagnose_treatment(params, body, lineage, identifier, *, trial_limit=12, checkpoint=lambda: None):
     """One combined evaluation and at most twelve distinct additional solid builds."""
+    checkpoint()
     limit = min(12, max(0, trial_limit))
     pending = DiagnosticEntry('', (), 'Not evaluated', 'not_evaluated', '')
     try:
@@ -157,6 +158,7 @@ def diagnose_treatment(params, body, lineage, identifier, *, trial_limit=12):
         combined = _error_entry(error, 'edge_resolution').named('Combined selection', ())
         rows = []
         for i, ref in enumerate(params.edges):
+            checkpoint()
             try:
                 edge, = resolve_edges((ref,), body, lineage)
             except ValueError as failure:
@@ -175,6 +177,7 @@ def diagnose_treatment(params, body, lineage, identifier, *, trial_limit=12):
         # builder failure. Discover native partitions using individually requested modes.
         groups = []
         for i in range(min(len(selected), 12)):
+            checkpoint()
             try:
                 for group in required_contours(_subset(params, [i]), body, lineage):
                     if not any(shape_index(group[0], previous) is not None for previous in groups):
@@ -194,6 +197,7 @@ def diagnose_treatment(params, body, lineage, identifier, *, trial_limit=12):
         if additional:
             combined = replace(expansion, detail=f'{len(additional)} additional edges require explicit selection.')
         else:
+            checkpoint()
             combined = _build(params, body, lineage, identifier)
     combined = combined.named('Combined selection', selected)
     rows = [pending.named(f'Edge {i+1}', (e,), _edge_detail(e, i, params, lineage)) for i, e in enumerate(selected)]
@@ -201,6 +205,7 @@ def diagnose_treatment(params, body, lineage, identifier, *, trial_limit=12):
         rows[i] = error.named(rows[i].name, rows[i].edges, rows[i].detail)
     contours = []
     for number, group in enumerate(groups, 1):
+        checkpoint()
         indices = [i for i, e in enumerate(selected) if shape_index(e, group) is not None]
         extra = len(group) - len(indices)
         caption = (f'Selected edges: {", ".join(str(i+1) for i in indices)}. '

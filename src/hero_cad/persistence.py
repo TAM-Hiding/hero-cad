@@ -1,5 +1,5 @@
 """Strict versioned parameter serialization; no native shapes or transient selection."""
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from hero_cad.perf import timed
 from hero_cad.features import BoxParameters, ExtrudeParameters, BooleanParameters, ChamferParameters, FilletParameters, OffsetPlaneParameters, ProfileReference, RevolveParameters, ShellParameters, SplitParameters, SplitPartParameters, ExtrudePartParameters, SurfaceReference, Feature
 from hero_cad.chamfers import EdgeReference
@@ -119,6 +119,13 @@ def serialize(features):
                           'frame': serialize_frame(sketch.frame),
                           'entities': [{'type': type(e).__name__.lower(),
                                         'parameters': asdict(e)} for e in sketch.entities]}
+            if sketch.constraints:
+                from hero_cad.constraints import constraint_to_dict
+                version = max(version, 22)
+                parameters['constraints'] = [constraint_to_dict(c) for c in sketch.constraints]
+            if sketch.path_slots:
+                version = max(version, 22)
+                parameters['path_slots'] = [slot.to_dict() for slot in sketch.path_slots]
             if sketch.attachment:
                 version = max(version, 8 if sketch.attachment.segment == 'line' else 7 if sketch.attachment.face == 'evaluated' else 5)
                 parameters['attachment'] = serialize_face(sketch.attachment)
@@ -161,7 +168,7 @@ def deserialize(data):
     if data.get('units') != 'mm':
         raise ValueError('Expected a HERO-CAD document in millimetres')
     version = data.get('version')
-    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):
         raise ValueError('Unsupported document version')
     if version == 1:
         fields(data, ('format', 'version', 'units', 'box'))
@@ -220,7 +227,12 @@ def deserialize(data):
         elif item['type'] == 'sketch':
             attached = version >= 5 and isinstance(parameters, dict) and parameters.get('plane') == 'FACE'
             on_plane = version >= 16 and isinstance(parameters, dict) and parameters.get('plane') == 'CONSTRUCTION'
-            fields(parameters, ('plane', 'frame', 'entities')
+            extra = tuple(k for k in ('constraints', 'path_slots')
+                          if version >= 22 and isinstance(parameters, dict) and k in parameters)
+            for key in extra:
+                if not isinstance(parameters[key], list) or not 1 <= len(parameters[key]) <= 10000:
+                    raise ValueError('Invalid sketch relationship list')
+            fields(parameters, ('plane', 'frame', 'entities') + extra
                    + (('attachment',) if attached else ()) + (('plane_id',) if on_plane else ()))
             if not isinstance(parameters['entities'], list) or len(parameters['entities']) > 10000:
                 raise ValueError('Too many sketch entities')
@@ -250,6 +262,12 @@ def deserialize(data):
                 value = SketchParameters(parameters['plane'], tuple(entities))
                 if stored != value.frame:
                     raise ValueError('Sketch frame must match its referenced origin plane')
+            if 'constraints' in extra:
+                from hero_cad.constraints import constraint_from_dict
+                value = replace(value, constraints=tuple(map(constraint_from_dict, parameters['constraints'])))
+            if 'path_slots' in extra:
+                from hero_cad.path_slot import PathSlot
+                value = replace(value, path_slots=tuple(map(PathSlot.from_dict, parameters['path_slots'])))
         elif item['type'] == 'extrude' and version >= 4:
             extended = version >= 6 and isinstance(parameters, dict) and 'operation' in parameters
             line_profile = version >= 8 and isinstance(parameters, dict) and 'line_ids' in parameters

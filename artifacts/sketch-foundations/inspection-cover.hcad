@@ -1,0 +1,508 @@
+{
+  "format": "hero-cad",
+  "version": 22,
+  "units": "mm",
+  "features": [
+    {
+      "id": "cfb8dcad-a8ca-415f-a7d2-4c4e7357da0a",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 112.0,
+              "height": 78,
+              "angle": 0.0,
+              "id": "36ea8cd9-fe88-4dc2-90ff-207f1f1cc80b"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 10.0,
+              "y": 10.0,
+              "radius": 3.0,
+              "id": "557ab323-3d61-4426-9264-dc7474f31ec2"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 102.0,
+              "y": 10.0,
+              "radius": 3,
+              "id": "0fb1ea63-9c30-47d8-af3b-7792feed5562"
+            }
+          },
+          {
+            "type": "slot",
+            "parameters": {
+              "x": 80,
+              "y": 65,
+              "radius": 2,
+              "distance": 18,
+              "angle": 0.0,
+              "id": "895be62a-8c7f-4fe4-b4e3-c0a4fee4cd10"
+            }
+          }
+        ],
+        "constraints": [
+          {
+            "kind": "width",
+            "anchors": [
+              {
+                "entity_id": "36ea8cd9-fe88-4dc2-90ff-207f1f1cc80b",
+                "part": "center"
+              }
+            ],
+            "value": 112.0,
+            "driving": true,
+            "placement": [
+              56.0,
+              -12.0
+            ],
+            "id": "2ec107a8-8461-486c-9e88-402f87b74f97",
+            "location": null
+          },
+          {
+            "kind": "normal",
+            "anchors": [
+              {
+                "entity_id": "557ab323-3d61-4426-9264-dc7474f31ec2",
+                "part": "center"
+              },
+              {
+                "entity_id": "36ea8cd9-fe88-4dc2-90ff-207f1f1cc80b",
+                "part": "edge3"
+              }
+            ],
+            "value": 10.0,
+            "driving": true,
+            "placement": [
+              -8.0,
+              10.0
+            ],
+            "id": "2b1f9bd1-036b-4e2e-b78a-d624d6453ebc",
+            "location": null
+          },
+          {
+            "kind": "normal",
+            "anchors": [
+              {
+                "entity_id": "557ab323-3d61-4426-9264-dc7474f31ec2",
+                "part": "center"
+              },
+              {
+                "entity_id": "36ea8cd9-fe88-4dc2-90ff-207f1f1cc80b",
+                "part": "edge0"
+              }
+            ],
+            "value": 10.0,
+            "driving": true,
+            "placement": [
+              10.0,
+              -6.0
+            ],
+            "id": "06ecad45-9c82-411b-a323-6596b22274e6",
+            "location": null
+          },
+          {
+            "kind": "diameter",
+            "anchors": [
+              {
+                "entity_id": "557ab323-3d61-4426-9264-dc7474f31ec2",
+                "part": "center"
+              }
+            ],
+            "value": 6.0,
+            "driving": true,
+            "placement": [
+              20.0,
+              17.0
+            ],
+            "id": "342d1ed6-0370-400a-94c5-a654441300f5",
+            "location": null
+          },
+          {
+            "kind": "distance_u",
+            "anchors": [
+              {
+                "entity_id": "0fb1ea63-9c30-47d8-af3b-7792feed5562",
+                "part": "center"
+              },
+              {
+                "entity_id": "557ab323-3d61-4426-9264-dc7474f31ec2",
+                "part": "center"
+              }
+            ],
+            "value": 92.0,
+            "driving": true,
+            "placement": [
+              56.0,
+              3.0
+            ],
+            "id": "2b19a68d-23a1-4c41-904d-6466fd1d9fc9",
+            "location": null
+          },
+          {
+            "kind": "distance_v",
+            "anchors": [
+              {
+                "entity_id": "0fb1ea63-9c30-47d8-af3b-7792feed5562",
+                "part": "center"
+              },
+              {
+                "entity_id": "557ab323-3d61-4426-9264-dc7474f31ec2",
+                "part": "center"
+              }
+            ],
+            "value": 0.0,
+            "driving": true,
+            "placement": [
+              118.0,
+              10.0
+            ],
+            "id": "77b76dc4-7b4c-4553-a0ca-d791e78b049f",
+            "location": null
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "cc68aa71-b230-4760-bbdb-ef0b8b3ce637",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "cfb8dcad-a8ca-415f-a7d2-4c4e7357da0a",
+        "outer_id": "36ea8cd9-fe88-4dc2-90ff-207f1f1cc80b",
+        "hole_ids": [
+          "0fb1ea63-9c30-47d8-af3b-7792feed5562",
+          "557ab323-3d61-4426-9264-dc7474f31ec2",
+          "895be62a-8c7f-4fe4-b4e3-c0a4fee4cd10"
+        ],
+        "distance": 6
+      },
+      "references": [
+        "cfb8dcad-a8ca-415f-a7d2-4c4e7357da0a"
+      ],
+      "body_name": "Inspection cover"
+    },
+    {
+      "id": "6b30c121-fcec-45a4-bf16-eab962ff801e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "FACE",
+        "frame": {
+          "origin": [
+            0.0,
+            0.0,
+            6.0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 47.0,
+              "y": 43.0,
+              "radius": 25.0,
+              "start": 0.0,
+              "sweep": 180.0,
+              "id": "1fbc7ca0-bd1e-4458-afbc-d12ddcad5b66",
+              "construction": true
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 41.0,
+              "y": 43.0,
+              "radius": 19.0,
+              "start": 180.0,
+              "sweep": 180.0,
+              "id": "8f5da445-ec65-4984-9897-437599c4aa9b",
+              "construction": true
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 47.0,
+              "y": 43.0,
+              "radius": 13.0,
+              "start": 0.0,
+              "sweep": 180.0,
+              "id": "dbe3159f-540a-43cf-98b1-4d706d40a644",
+              "construction": true
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 41.0,
+              "y": 43.0,
+              "radius": 7.0,
+              "start": 180.0,
+              "sweep": 180.0,
+              "id": "b89eaf39-00bc-4afe-8006-7923a8f73fdb",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 88,
+              "y1": 23,
+              "x2": 93,
+              "y2": 23,
+              "id": "18436914-97d8-463f-8799-2ed5e2e4a6f8",
+              "construction": true
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 93.0,
+              "y": 31.000000000000007,
+              "radius": 8.000000000000007,
+              "start": -90.0,
+              "sweep": 89.99999999999994,
+              "id": "0878c9f5-0adb-4e0e-848c-488a73e1d90c",
+              "construction": true
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 101,
+              "y1": 49,
+              "x2": 101,
+              "y2": 31,
+              "id": "3fefd559-38d6-4e14-b585-9aa21ba8e32a",
+              "construction": true
+            }
+          }
+        ],
+        "path_slots": [
+          {
+            "id": "9f7a867e-6325-4128-9b5a-364c50b2b5ed",
+            "source_ids": [
+              "1fbc7ca0-bd1e-4458-afbc-d12ddcad5b66",
+              "8f5da445-ec65-4984-9897-437599c4aa9b",
+              "dbe3159f-540a-43cf-98b1-4d706d40a644",
+              "b89eaf39-00bc-4afe-8006-7923a8f73fdb"
+            ],
+            "width": 3.0,
+            "corner": "round",
+            "cap": "round"
+          },
+          {
+            "id": "ecb76683-6386-4170-8874-a46c4e043715",
+            "source_ids": [
+              "18436914-97d8-463f-8799-2ed5e2e4a6f8",
+              "0878c9f5-0adb-4e0e-848c-488a73e1d90c",
+              "3fefd559-38d6-4e14-b585-9aa21ba8e32a"
+            ],
+            "width": 4.0,
+            "corner": "round",
+            "cap": "flat"
+          }
+        ],
+        "attachment": {
+          "parent_id": "cc68aa71-b230-4760-bbdb-ef0b8b3ce637",
+          "face": "end",
+          "boundary_id": null,
+          "segment": null
+        }
+      },
+      "references": [
+        "cc68aa71-b230-4760-bbdb-ef0b8b3ce637"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "a41649ef-1cee-4985-be26-e53633cc3921",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "6b30c121-fcec-45a4-bf16-eab962ff801e",
+        "outer_id": "9f7a867e-6325-4128-9b5a-364c50b2b5ed",
+        "hole_ids": [],
+        "distance": -2,
+        "operation": "cut",
+        "target_id": "cc68aa71-b230-4760-bbdb-ef0b8b3ce637",
+        "extent": "distance",
+        "direction": 1,
+        "additional_profiles": [
+          {
+            "outer_id": "ecb76683-6386-4170-8874-a46c4e043715",
+            "hole_ids": [],
+            "line_ids": []
+          }
+        ]
+      },
+      "references": [
+        "6b30c121-fcec-45a4-bf16-eab962ff801e",
+        "cc68aa71-b230-4760-bbdb-ef0b8b3ce637"
+      ]
+    },
+    {
+      "id": "61fc9238-c8bd-4a3e-8928-b631e331fb78",
+      "type": "offset_plane",
+      "parameters": {
+        "reference": "plane:XY",
+        "offset": -10
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "plane_visible": false
+    },
+    {
+      "id": "38c61cec-da91-43b5-b200-36685a272004",
+      "type": "sketch",
+      "parameters": {
+        "plane": "CONSTRUCTION",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            -10
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "rectangle",
+            "parameters": {
+              "x": 0,
+              "y": 0,
+              "width": 112,
+              "height": 78,
+              "angle": 0.0,
+              "id": "a1830744-5e9e-4c95-bd06-04d7a522dcad"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 10,
+              "y": 10,
+              "radius": 3,
+              "id": "b95c4352-c37e-4c25-8953-fe8d084800ec"
+            }
+          },
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 102,
+              "y": 10,
+              "radius": 3,
+              "id": "26190cd4-1093-4b0d-a771-854e0c33d481"
+            }
+          },
+          {
+            "type": "slot",
+            "parameters": {
+              "x": 35,
+              "y": 24,
+              "radius": 3,
+              "distance": 42,
+              "angle": 0.0,
+              "id": "d3c827c9-57d3-462f-ab6b-a4b8a98022fa"
+            }
+          },
+          {
+            "type": "slot",
+            "parameters": {
+              "x": 35,
+              "y": 40,
+              "radius": 3,
+              "distance": 42,
+              "angle": 0.0,
+              "id": "36d4c90b-d923-4502-a83f-0a1e7ef6ceaf"
+            }
+          },
+          {
+            "type": "slot",
+            "parameters": {
+              "x": 35,
+              "y": 56,
+              "radius": 3,
+              "distance": 42,
+              "angle": 0.0,
+              "id": "a6f6e382-c81a-4630-91fb-8c1f342b2061"
+            }
+          }
+        ],
+        "plane_id": "61fc9238-c8bd-4a3e-8928-b631e331fb78"
+      },
+      "references": [
+        "61fc9238-c8bd-4a3e-8928-b631e331fb78"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "d935b836-05a3-4f8f-acae-b68661fb03fb",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "38c61cec-da91-43b5-b200-36685a272004",
+        "outer_id": "a1830744-5e9e-4c95-bd06-04d7a522dcad",
+        "hole_ids": [
+          "26190cd4-1093-4b0d-a771-854e0c33d481",
+          "36d4c90b-d923-4502-a83f-0a1e7ef6ceaf",
+          "a6f6e382-c81a-4630-91fb-8c1f342b2061",
+          "b95c4352-c37e-4c25-8953-fe8d084800ec",
+          "d3c827c9-57d3-462f-ab6b-a4b8a98022fa"
+        ],
+        "distance": 4
+      },
+      "references": [
+        "38c61cec-da91-43b5-b200-36685a272004"
+      ],
+      "body_name": "Mounting plate"
+    }
+  ]
+}

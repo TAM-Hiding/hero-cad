@@ -22,6 +22,8 @@ from OCP.TopoDS import TopoDS
 from OCP.gp import gp_Pln, gp_Pnt, gp_Trsf, gp_Vec
 
 from hero_cad.geometry import make_sketch
+from hero_cad.path_slot import SlotOutline
+from hero_cad.sketch import PLANES
 from hero_cad.line_profiles import CONNECT_TOLERANCE, loop_id
 from hero_cad.sketch import Line, SketchParameters
 
@@ -54,7 +56,8 @@ def wire_edges(wire):
 
 def source_edges(entities):
     for entity in sorted(entities, key=lambda e: e.id):
-        shape = make_sketch(SketchParameters('XY', (entity,)))
+        shape = (entity.wire(PLANES['XY']) if isinstance(entity, SlotOutline)
+                 else make_sketch(SketchParameters('XY', (entity,))))
         wire = next(shapes(shape, TopAbs_WIRE, TopoDS.Wire_s), None)
         edges = wire_edges(wire) if wire is not None else shapes(shape, TopAbs_EDGE, TopoDS.Edge_s)
         for index, edge in enumerate(edges):

@@ -5,7 +5,7 @@ from math import isfinite
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.TopAbs import TopAbs_EDGE
 from PySide6.QtCore import QSignalBlocker, Qt
-from PySide6.QtWidgets import QComboBox, QLineEdit, QPushButton
+from PySide6.QtWidgets import QApplication, QComboBox, QLineEdit, QProgressDialog, QPushButton
 from vtkmodules.vtkRenderingCore import vtkBillboardTextActor3D
 
 from hero_cad.chamfers import edge_description, resolve_edges
@@ -101,14 +101,47 @@ class TreatmentControls:
         from hero_cad.treatment_diagnostics import diagnose_treatment
         from hero_cad.ui.treatment_report import TreatmentReport
         panel = self.panel
+        if getattr(self, '_diagnosing', False):
+            return
         panel.preview_timer.stop()
         panel.clear_transient()
         self.reset_diagnostics()
         try:
             p = panel.definition().parameters
             doc = panel.window.document
-            report = diagnose_treatment(p, doc.solid_shapes[p.target_id],
-                                        doc.treatment_lineage(p.target_id), panel.feature_id)
+            feature_id, revision = panel.feature_id, doc.features
+            selection = tuple(panel.window.viewport.selections)
+            progress = QProgressDialog('Checking native contours. Cancel stops after the current kernel step.',
+                                       'Cancel', 0, 0, panel)
+            progress.setWindowTitle('Diagnose selection')
+            progress.setWindowModality(Qt.ApplicationModal)
+            progress.setMinimumDuration(0)
+
+            def checkpoint():
+                # Never re-enter OCCT while a builder is running. Pump modal
+                # events only between independent trials and reject stale work.
+                QApplication.processEvents()
+                if (progress.wasCanceled() or not panel.active or panel.feature_id != feature_id
+                        or panel.window.document is not doc or doc.features is not revision
+                        or tuple(panel.window.viewport.selections) != selection
+                        or panel.definition().parameters != p):
+                    raise InterruptedError
+
+            self._diagnosing = True
+            try:
+                progress.show()
+                report = diagnose_treatment(p, doc.solid_shapes[p.target_id],
+                                            doc.treatment_lineage(p.target_id), feature_id,
+                                            checkpoint=checkpoint)
+                checkpoint()
+            except InterruptedError:
+                if panel.active and panel.feature_id == feature_id:
+                    panel.feedback_text('Diagnosis canceled. No treatment applied.', role='warning')
+                return
+            finally:
+                self._diagnosing = False
+                progress.hide()
+                progress.deleteLater()
         except (ValueError, KeyError) as error:
             panel.feedback_text(str(error), role='error')
             return

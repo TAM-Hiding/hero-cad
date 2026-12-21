@@ -43,3 +43,28 @@ def translated_entities(entities, du=0., dv=0., *, fresh_ids=True):
             values['id'] = new_id()
         result.append(replace(entity, **values))
     return tuple(result)
+
+
+def internal_records(sketch, ids):
+    """A partial dependency is reported before replacing the clipboard."""
+    selected = set(ids)
+    def included(references):
+        group = set(references)
+        if selected & group and not group <= selected:
+            raise ValueError('Copy the entire Path Slot or dimension group, or release its references first.')
+        return group <= selected
+
+    return (tuple(c for c in sketch.constraints if included(a.entity_id for a in c.anchors)),
+            tuple(s for s in sketch.path_slots if included(s.source_ids)))
+
+
+def paste_records(document, sketch_id, source, copies, records, delta):
+    constraints, slots = records
+    if not constraints and not slots:
+        return document.add_entities(sketch_id, copies)
+    from hero_cad.constraints import copied_constraints
+    ids = {old.id: new.id for old, new in zip(source, copies, strict=True)}
+    remapped = tuple(replace(s, id=new_id(), source_ids=tuple(ids[i] for i in s.source_ids))
+                     for s in slots)
+    document.add_entities(sketch_id, copies, constraints=copied_constraints(constraints, ids, *delta),
+                          path_slots=remapped)

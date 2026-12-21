@@ -1,0 +1,704 @@
+{
+  "before": {
+    "block": {
+      "edges": 12,
+      "loop": 4,
+      "dispatch_ms": {
+        "cold_click": {
+          "median": 102.22,
+          "p95": 371.5,
+          "worst": 371.5,
+          "samples": [
+            371.5,
+            111.97,
+            102.26,
+            98.86,
+            116.25,
+            105.06,
+            97.85,
+            101.89,
+            102.19,
+            91.79
+          ]
+        },
+        "warm_click": {
+          "median": 100.92,
+          "p95": 136.68,
+          "worst": 136.68,
+          "samples": [
+            108.52,
+            105.59,
+            105.79,
+            96.4,
+            102.03,
+            136.68,
+            98.65,
+            93.0,
+            99.8,
+            94.47
+          ]
+        },
+        "shift_click": {
+          "median": 59.28,
+          "p95": 134.76,
+          "worst": 134.76,
+          "samples": [
+            65.06,
+            56.64,
+            60.17,
+            60.28,
+            49.01,
+            134.76,
+            58.39,
+            46.95,
+            60.78,
+            39.32
+          ]
+        },
+        "double_click": {
+          "median": 160.28,
+          "p95": 183.48,
+          "worst": 183.48,
+          "samples": [
+            162.71,
+            175.22,
+            149.43,
+            176.52,
+            163.37,
+            183.48,
+            150.91,
+            157.85,
+            156.84,
+            133.96
+          ]
+        },
+        "cycle": {
+          "median": 154.7,
+          "p95": 262.57,
+          "worst": 262.57,
+          "samples": [
+            154.07,
+            150.9,
+            262.57,
+            167.17,
+            147.94,
+            162.55,
+            158.86,
+            151.23,
+            155.32,
+            150.11
+          ]
+        },
+        "cycle_back": {
+          "median": 162.27,
+          "p95": 319.3,
+          "worst": 319.3,
+          "samples": [
+            153.68,
+            165.49,
+            169.01,
+            164.29,
+            162.46,
+            162.09,
+            152.96,
+            319.3,
+            145.0,
+            126.02
+          ]
+        },
+        "clear": {
+          "median": 46.62,
+          "p95": 78.33,
+          "worst": 78.33,
+          "samples": [
+            55.59,
+            40.7,
+            45.24,
+            43.25,
+            44.05,
+            78.33,
+            48.0,
+            40.56,
+            49.78,
+            53.5
+          ]
+        }
+      },
+      "inclusive_phases_ms": {
+        "ui.render": {
+          "calls": 150,
+          "median": 45.319,
+          "worst": 197.525
+        },
+        "bench.edge_hits_at": {
+          "calls": 90,
+          "median": 0.605,
+          "worst": 5.885
+        },
+        "bench.selected_mesh": {
+          "calls": 190,
+          "median": 0.041,
+          "worst": 1.489
+        },
+        "bench.selected_body_ids": {
+          "calls": 400,
+          "median": 0.158,
+          "worst": 18.414
+        },
+        "bench.edge_references": {
+          "calls": 140,
+          "median": 2.689,
+          "worst": 18.111
+        },
+        "bench.update_actions": {
+          "calls": 100,
+          "median": 4.173,
+          "worst": 68.999
+        },
+        "bench.show_selection": {
+          "calls": 90,
+          "median": 49.894,
+          "worst": 271.1
+        },
+        "bench.facing_camera": {
+          "calls": 20,
+          "median": 0.086,
+          "worst": 0.213
+        },
+        "bench.loop_dispatch": {
+          "calls": 30,
+          "median": 58.461,
+          "worst": 103.414
+        }
+      }
+    },
+    "housing": {
+      "edges": 162,
+      "loop": 48,
+      "dispatch_ms": {
+        "cold_click": {
+          "median": 556.44,
+          "p95": 764.61,
+          "worst": 764.61,
+          "samples": [
+            496.92,
+            456.4,
+            526.68,
+            531.29,
+            471.1,
+            581.6,
+            600.85,
+            596.4,
+            587.04,
+            764.61
+          ]
+        },
+        "warm_click": {
+          "median": 540.97,
+          "p95": 946.0,
+          "worst": 946.0,
+          "samples": [
+            533.18,
+            548.77,
+            457.82,
+            810.05,
+            946.0,
+            631.81,
+            498.19,
+            583.99,
+            513.43,
+            499.62
+          ]
+        },
+        "shift_click": {
+          "median": 575.78,
+          "p95": 906.64,
+          "worst": 906.64,
+          "samples": [
+            683.62,
+            497.26,
+            828.32,
+            499.54,
+            450.57,
+            685.45,
+            514.77,
+            636.8,
+            906.64,
+            496.12
+          ]
+        },
+        "double_click": {
+          "median": 3061.89,
+          "p95": 3728.28,
+          "worst": 3728.28,
+          "samples": [
+            3064.26,
+            3008.04,
+            3259.17,
+            3218.36,
+            2553.29,
+            3239.56,
+            3728.28,
+            3017.57,
+            3059.52,
+            2625.2
+          ]
+        },
+        "cycle": {
+          "median": 1821.34,
+          "p95": 2903.1,
+          "worst": 2903.1,
+          "samples": [
+            1824.95,
+            2390.58,
+            1925.83,
+            2903.1,
+            913.07,
+            1587.01,
+            1567.03,
+            2354.37,
+            1817.73,
+            1256.64
+          ]
+        },
+        "cycle_back": {
+          "median": 2021.56,
+          "p95": 2252.87,
+          "worst": 2252.87,
+          "samples": [
+            1959.24,
+            2012.18,
+            1922.13,
+            2055.85,
+            2252.87,
+            2061.52,
+            2124.47,
+            2030.94,
+            1700.53,
+            1512.07
+          ]
+        },
+        "clear": {
+          "median": 57.63,
+          "p95": 73.78,
+          "worst": 73.78,
+          "samples": [
+            67.72,
+            56.34,
+            73.78,
+            33.99,
+            58.91,
+            69.92,
+            56.29,
+            59.12,
+            49.67,
+            49.88
+          ]
+        }
+      },
+      "inclusive_phases_ms": {
+        "ui.render": {
+          "calls": 150,
+          "median": 56.953,
+          "worst": 151.895
+        },
+        "bench.edge_hits_at": {
+          "calls": 90,
+          "median": 11.673,
+          "worst": 41.754
+        },
+        "bench.selected_mesh": {
+          "calls": 1070,
+          "median": 0.038,
+          "worst": 4.383
+        },
+        "bench.selected_body_ids": {
+          "calls": 400,
+          "median": 0.952,
+          "worst": 59.213
+        },
+        "bench.edge_references": {
+          "calls": 140,
+          "median": 478.179,
+          "worst": 1355.356
+        },
+        "bench.update_actions": {
+          "calls": 100,
+          "median": 448.931,
+          "worst": 1378.89
+        },
+        "bench.show_selection": {
+          "calls": 90,
+          "median": 525.987,
+          "worst": 1465.813
+        },
+        "bench.facing_camera": {
+          "calls": 20,
+          "median": 0.253,
+          "worst": 2.857
+        },
+        "bench.loop_dispatch": {
+          "calls": 30,
+          "median": 1491.829,
+          "worst": 2793.891
+        }
+      }
+    }
+  },
+  "after": {
+    "block": {
+      "edges": 12,
+      "loop": 4,
+      "dispatch_ms": {
+        "cold_click": {
+          "median": 29.65,
+          "p95": 166.07,
+          "worst": 166.07,
+          "samples": [
+            30.09,
+            29.07,
+            23.53,
+            166.07,
+            47.94,
+            34.03,
+            26.17,
+            24.9,
+            29.21,
+            32.08
+          ]
+        },
+        "warm_click": {
+          "median": 28.61,
+          "p95": 43.16,
+          "worst": 43.16,
+          "samples": [
+            26.56,
+            29.15,
+            38.26,
+            30.92,
+            43.16,
+            35.78,
+            24.64,
+            24.59,
+            28.06,
+            26.07
+          ]
+        },
+        "shift_click": {
+          "median": 27.01,
+          "p95": 44.2,
+          "worst": 44.2,
+          "samples": [
+            31.37,
+            27.16,
+            26.85,
+            22.29,
+            44.2,
+            35.75,
+            21.76,
+            25.17,
+            31.85,
+            26.18
+          ]
+        },
+        "double_click": {
+          "median": 57.56,
+          "p95": 147.76,
+          "worst": 147.76,
+          "samples": [
+            68.8,
+            55.67,
+            147.76,
+            51.66,
+            93.83,
+            61.6,
+            52.21,
+            48.3,
+            59.45,
+            54.04
+          ]
+        },
+        "cycle": {
+          "median": 57.26,
+          "p95": 158.27,
+          "worst": 158.27,
+          "samples": [
+            63.08,
+            54.17,
+            158.27,
+            59.63,
+            80.05,
+            49.69,
+            51.67,
+            47.38,
+            54.89,
+            62.23
+          ]
+        },
+        "cycle_back": {
+          "median": 55.65,
+          "p95": 204.18,
+          "worst": 204.18,
+          "samples": [
+            53.24,
+            49.98,
+            65.27,
+            50.38,
+            86.64,
+            64.33,
+            48.24,
+            52.1,
+            58.07,
+            204.18
+          ]
+        },
+        "clear": {
+          "median": 25.93,
+          "p95": 79.24,
+          "worst": 79.24,
+          "samples": [
+            25.97,
+            20.26,
+            79.24,
+            24.9,
+            38.04,
+            20.59,
+            21.65,
+            25.9,
+            28.92,
+            54.84
+          ]
+        }
+      },
+      "inclusive_phases_ms": {
+        "bench.edge_hits_at": {
+          "calls": 90,
+          "median": 0.577,
+          "worst": 4.646
+        },
+        "bench.selected_mesh": {
+          "calls": 90,
+          "median": 0.088,
+          "worst": 1.413
+        },
+        "bench.selected_body_ids": {
+          "calls": 400,
+          "median": 0.049,
+          "worst": 12.025
+        },
+        "selection.index_witnesses": {
+          "calls": 10,
+          "median": 0.642,
+          "worst": 3.706
+        },
+        "bench.edge_references": {
+          "calls": 140,
+          "median": 0.109,
+          "worst": 7.483
+        },
+        "bench.update_actions": {
+          "calls": 100,
+          "median": 0.97,
+          "worst": 47.464
+        },
+        "ui.render": {
+          "calls": 100,
+          "median": 24.721,
+          "worst": 160.947
+        },
+        "bench.show_selection": {
+          "calls": 90,
+          "median": 26.326,
+          "worst": 165.599
+        },
+        "bench.facing_camera": {
+          "calls": 20,
+          "median": 0.091,
+          "worst": 1.089
+        },
+        "bench.loop_dispatch": {
+          "calls": 30,
+          "median": 27.036,
+          "worst": 171.601
+        }
+      }
+    },
+    "housing": {
+      "edges": 162,
+      "loop": 48,
+      "dispatch_ms": {
+        "cold_click": {
+          "median": 113.67,
+          "p95": 285.12,
+          "worst": 285.12,
+          "samples": [
+            190.57,
+            114.55,
+            112.79,
+            285.12,
+            220.2,
+            77.96,
+            101.23,
+            276.51,
+            110.98,
+            107.51
+          ]
+        },
+        "warm_click": {
+          "median": 75.53,
+          "p95": 130.85,
+          "worst": 130.85,
+          "samples": [
+            71.0,
+            79.67,
+            86.97,
+            120.59,
+            130.85,
+            54.25,
+            74.81,
+            75.34,
+            75.24,
+            75.73
+          ]
+        },
+        "shift_click": {
+          "median": 72.64,
+          "p95": 134.74,
+          "worst": 134.74,
+          "samples": [
+            62.99,
+            69.93,
+            89.62,
+            134.74,
+            118.22,
+            62.03,
+            75.85,
+            68.37,
+            73.3,
+            71.98
+          ]
+        },
+        "double_click": {
+          "median": 155.63,
+          "p95": 246.54,
+          "worst": 246.54,
+          "samples": [
+            129.17,
+            165.41,
+            206.34,
+            209.03,
+            246.54,
+            129.92,
+            136.59,
+            144.05,
+            147.94,
+            163.32
+          ]
+        },
+        "cycle": {
+          "median": 168.14,
+          "p95": 304.42,
+          "worst": 304.42,
+          "samples": [
+            304.42,
+            146.42,
+            195.0,
+            257.81,
+            236.57,
+            168.31,
+            121.16,
+            119.18,
+            132.0,
+            167.97
+          ]
+        },
+        "cycle_back": {
+          "median": 159.85,
+          "p95": 243.37,
+          "worst": 243.37,
+          "samples": [
+            164.88,
+            158.17,
+            211.2,
+            243.37,
+            159.5,
+            145.29,
+            160.2,
+            141.18,
+            136.49,
+            197.05
+          ]
+        },
+        "clear": {
+          "median": 70.27,
+          "p95": 91.98,
+          "worst": 91.98,
+          "samples": [
+            70.93,
+            90.08,
+            69.64,
+            81.78,
+            26.83,
+            53.0,
+            61.17,
+            70.9,
+            60.6,
+            91.98
+          ]
+        }
+      },
+      "inclusive_phases_ms": {
+        "bench.edge_hits_at": {
+          "calls": 90,
+          "median": 11.161,
+          "worst": 54.699
+        },
+        "bench.selected_mesh": {
+          "calls": 90,
+          "median": 0.133,
+          "worst": 5.825
+        },
+        "bench.selected_body_ids": {
+          "calls": 400,
+          "median": 0.06,
+          "worst": 4.334
+        },
+        "selection.index_witnesses": {
+          "calls": 10,
+          "median": 20.976,
+          "worst": 90.269
+        },
+        "bench.edge_references": {
+          "calls": 140,
+          "median": 0.198,
+          "worst": 115.742
+        },
+        "bench.update_actions": {
+          "calls": 100,
+          "median": 1.115,
+          "worst": 121.973
+        },
+        "ui.render": {
+          "calls": 100,
+          "median": 61.835,
+          "worst": 208.506
+        },
+        "bench.show_selection": {
+          "calls": 90,
+          "median": 65.884,
+          "worst": 264.313
+        },
+        "bench.facing_camera": {
+          "calls": 20,
+          "median": 0.091,
+          "worst": 0.268
+        },
+        "bench.loop_dispatch": {
+          "calls": 30,
+          "median": 67.581,
+          "worst": 111.792
+        }
+      }
+    }
+  }
+}

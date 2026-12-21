@@ -13,7 +13,7 @@ from hero_cad.sketch import Arc, Circle, Line, Rectangle, Slot, PLANES, SketchPa
 from hero_cad.booleans import combine, through_distance, OperationError
 from hero_cad.attachments import AttachmentError, resolve_attachment, resolve_offset_support, identify_face
 from hero_cad.face_history import primitive_lineage, evaluated_faces
-from hero_cad.chamfers import edge_reference, resolve_edges, make_chamfer, make_fillet, tangent_chain
+from hero_cad.chamfers import make_chamfer, make_fillet, tangent_chain
 from hero_cad.surface_references import resolve_surface, targets as surface_targets, housing_faces, housing_sources
 
 SOLID_TYPES = ('box', 'extrude', 'boolean', 'chamfer', 'fillet', 'revolve', 'shell', 'split', 'split_part', 'extrude_part', 'transform')
@@ -23,7 +23,8 @@ def _validate_position_ids(features):
     positions = [position.id for row in features if row.body_spatial is not None
                  for position in row.body_spatial.positions]
     reserved = {row.id for row in features} | {entity.id for row in features
-                if row.type == 'sketch' for entity in row.parameters.entities}
+                if row.type == 'sketch' for entity in
+                (*row.parameters.entities, *row.parameters.constraints, *row.parameters.path_slots)}
     if len(set(positions)) != len(positions) or set(positions).intersection(reserved):
         raise FeatureError('document', 'Saved position identifiers must be globally unique')
 
@@ -217,7 +218,7 @@ class Document:
                                 raise ValueError('Sketch must reference its construction plane')
                         elif 'plane:' + p.plane not in feature.references:
                             raise ValueError('Sketch must reference its origin plane')
-                        for entity in p.entities:
+                        for entity in (*p.entities, *p.constraints, *p.path_slots):
                             if entity.id in entity_ids or entity.id in known:
                                 raise ValueError('Duplicate entity identifier')
                             entity_ids.add(entity.id)
@@ -487,6 +488,9 @@ class Document:
         old, new = changes[0]
         if old.type != 'sketch' or new.type != 'sketch':
             return None
+        # A solved sketch must never be compared by mixing new relations with old points.
+        if old.parameters.constraints or new.parameters.constraints or old.parameters.path_slots or new.parameters.path_slots:
+            return None
         if replace(new, parameters=replace(new.parameters, entities=old.parameters.entities)) != old:
             return None
         if any(old.id in f.references for f in features):
@@ -497,7 +501,8 @@ class Document:
                           for position in f.body_spatial.positions})
         for feature in features:
             if feature.type == 'sketch':
-                for entity in feature.parameters.entities:
+                p = feature.parameters
+                for entity in (*p.entities, *p.constraints, *p.path_slots):
                     if entity.id in identifiers:
                         raise FeatureError(feature.id, 'Duplicate entity identifier')
                     identifiers.add(entity.id)
@@ -667,7 +672,52 @@ class Document:
         if not any(e.id == entity.id for e in feature.parameters.entities):
             raise ValueError('Unknown sketch entity')
         entities = tuple(entity if e.id == entity.id else e for e in feature.parameters.entities)
+        if feature.parameters.constraints:
+            from hero_cad.constraints import solve
+            entities = solve(entities, feature.parameters.constraints)
+            if entity not in entities:
+                raise ValueError('Edit the driving dimension or release the constraint first')
         self.replace_feature(replace(feature, parameters=replace(feature.parameters, entities=entities)))
+
+    def _edit_sketch_record(self, sketch_id, key, identifier, record):
+        feature = self.feature(sketch_id)
+        if feature.type != 'sketch':
+            raise ValueError('Select a sketch')
+        p = feature.parameters
+        previous = getattr(p, key)
+        existing = any(item.id == identifier for item in previous)
+        if not existing and record is None:
+            raise ValueError('Unknown sketch relationship')
+        records = tuple(record if item.id == identifier else item for item in previous
+                        if record is not None or item.id != identifier)
+        if not existing:
+            records += (record,)
+        entities = p.entities
+        if key == 'constraints':
+            from hero_cad.constraints import solve
+            entities = solve(entities, records)
+        elif record is not None:
+            if existing:
+                old = next(item for item in previous if item.id == identifier)
+                if old.source_ids != record.source_ids:
+                    raise ValueError('Remove the old Path Slot before replacing its centerline')
+            sources = set(record.source_ids)
+            entities = tuple(replace(e, construction=True) if e.id in sources else e for e in entities)
+        updated = replace(p, entities=entities, **{key: records})
+        self.replace_feature(replace(feature, parameters=updated))
+        return identifier
+
+    def set_constraint(self, sketch_id, constraint):
+        return self._edit_sketch_record(sketch_id, 'constraints', constraint.id, constraint)
+
+    def remove_constraint(self, sketch_id, identifier):
+        self._edit_sketch_record(sketch_id, 'constraints', identifier, None)
+
+    def set_path_slot(self, sketch_id, slot):
+        return self._edit_sketch_record(sketch_id, 'path_slots', slot.id, slot)
+
+    def remove_path_slot(self, sketch_id, identifier):
+        self._edit_sketch_record(sketch_id, 'path_slots', identifier, None)
 
     def toggle_construction(self, sketch_id, identifiers):
         feature = self.feature(sketch_id)
@@ -679,9 +729,13 @@ class Document:
                          for e in feature.parameters.entities)
         self.replace_feature(replace(feature, parameters=replace(feature.parameters, entities=entities)))
 
-    def add_entities(self, sketch_id, entities):
+    def add_entities(self, sketch_id, entities, *, constraints=(), path_slots=()):
         feature = self.feature(sketch_id)
-        self.replace_feature(replace(feature,parameters=replace(feature.parameters,entities=feature.parameters.entities+tuple(entities))))
+        p = feature.parameters
+        updated = replace(p, entities=p.entities + tuple(entities),
+                          constraints=p.constraints + tuple(constraints),
+                          path_slots=p.path_slots + tuple(path_slots))
+        self.replace_feature(replace(feature, parameters=updated))
 
     def surface_targets(self):
         return tuple((reference,face,self.body_name(feature.id)+' · '+label)
@@ -838,12 +892,20 @@ class Document:
         self.set_features(self.features + (feature,))
         return feature.id
 
+    def selection_topology(self):
+        from hero_cad.selection_topology import SelectionTopology
+        topology = getattr(self, '_selection_topology', None)
+        if topology is None or not topology.current(self):
+            self._selection_topology = topology = SelectionTopology(self)
+        return topology
+
     def treatment_lineage(self, target):
         from hero_cad.chamfers import treatment_lineage
         body, history = self.solid_shapes[target], self.face_lineages[target]
         cache = getattr(self, '_treatment_lineage_cache', None)
         if cache is None or cache[0] is not body or cache[1] is not history or cache[2] != target:
-            cache = (body, history, target, treatment_lineage(body, history, target))
+            from hero_cad.selection_topology import IndexedLineage
+            cache = (body, history, target, IndexedLineage(treatment_lineage(body, history, target)))
             self._treatment_lineage_cache = cache
         return cache[3]
 
@@ -892,16 +954,15 @@ class Document:
 
     def edge_references(self, edges):
         from OCP.TopAbs import TopAbs_EDGE
-        from hero_cad.face_history import subshapes
         edges = tuple(edges)
         if not edges:
             raise OperationError('Select at least one straight, circular or arc edge on a current solid body')
         if len(edges) > 256:
             raise OperationError('Chamfer supports at most 256 selected edges')
-        body_edges = {i: subshapes(self.solid_shapes[i], TopAbs_EDGE) for i in self.active_body_ids}
+        topology = self.selection_topology()
         targets = []
         for edge in edges:
-            owners = [i for i,items in body_edges.items() if any(edge.IsSame(item) for item in items)]
+            owners = topology.owners(edge, TopAbs_EDGE)
             if len(owners) != 1:
                 raise OperationError('Each selected edge must belong to exactly one current solid body')
             targets.append(owners[0])
@@ -909,9 +970,8 @@ class Document:
             raise OperationError('All chamfer edges must belong to the same current solid body')
         target = targets[0]
         lineage = self.treatment_lineage(target)
-        references = tuple(edge_reference(edge, lineage) for edge in edges)
+        references = tuple(topology.reference(target, edge, lineage) for edge in edges)
         parameters = ChamferParameters(target, references)
-        resolve_edges(parameters.edges, self.solid_shapes[target], lineage)
         return target, parameters.edges
 
     def tangent_edges(self, seed):

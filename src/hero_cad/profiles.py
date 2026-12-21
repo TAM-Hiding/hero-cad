@@ -14,6 +14,7 @@ from OCP.TopoDS import TopoDS
 from OCP.gp import gp_Pnt, gp_Vec
 from hero_cad.geometry import make_sketch, volume
 from hero_cad.arrangement import arrangement
+from hero_cad.path_slot import outlines
 from hero_cad.features import ProfileReference
 from hero_cad.sketch import Arc, SketchParameters, Line
 from hero_cad.line_profiles import line_boundaries
@@ -53,12 +54,15 @@ def legacy_regions(sketch):
     Crossings, overlaps and branch networks require explicit correction.
     """
     ordinary = tuple(e for e in sketch.entities if not getattr(e, 'construction', False))
-    if len(ordinary) != len(sketch.entities):
-        sketch = replace(sketch, entities=ordinary)
-    if len(sketch.entities) > 256:
+    slots = outlines(sketch)
+    if slots or sketch.constraints or len(ordinary) != len(sketch.entities):
+        # Temporary component sketches have no editable relationships.
+        sketch = replace(sketch, entities=ordinary, constraints=(), path_slots=())
+    if len(ordinary) + len(slots) > 256:
         raise ValueError('Profile analysis supports at most 256 entities per sketch')
     loops, faces, sample, members = {}, {}, {}, {}
     boundaries, open_edges = line_boundaries(sketch)
+    boundaries.extend((slot.id, slot.wire(sketch.frame), (slot.id,)) for slot in slots)
     for entity in sketch.entities:
         if isinstance(entity, (Line, Arc)):
             continue
@@ -135,6 +139,7 @@ def sketch_cells(entities, frame):
 
 def ordinary_cells(sketch):
     ordinary = tuple(e for e in sketch.entities if not getattr(e, 'construction', False))
+    ordinary += outlines(sketch)
     if len(ordinary) > 256:
         raise ValueError('Profile analysis supports at most 256 ordinary entities per sketch')
     return sketch_cells(ordinary, sketch.frame)

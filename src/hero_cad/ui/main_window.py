@@ -435,6 +435,10 @@ class MainWindow(QMainWindow):
         self.commands.register('model.move', self.move_body_action, contexts=('model', 'face'))
         from hero_cad.ui.interaction_bindings import install as install_interaction
         install_interaction(self, edit_menu, view_menu)
+        from hero_cad.ui.dimensions import DimensionController
+        from hero_cad.ui.path_slot_controller import PathSlotController
+        self.path_slot_controller = PathSlotController(self)
+        self.dimensions = DimensionController(self)
         from hero_cad.ui.input_policy import install_input_policy
         from hero_cad.ui.shortcut_config import ShortcutController
         self.input_policy = install_input_policy(self)
@@ -1734,6 +1738,10 @@ class MainWindow(QMainWindow):
 
     def clear_operation_preview(self, *, exclude=None):
         """End disposable feedback before changing its document or tools."""
+        for name in ('dimensions', 'path_slot_controller'):
+            controller = getattr(self, name, None)
+            if controller is not None and controller is not exclude and controller.active and not controller._applying:
+                controller.cancel()
         clipboard = getattr(self, 'sketch_clipboard', None)
         if clipboard is not None and clipboard is not exclude and not getattr(clipboard, '_applying', False):
             clipboard.cancel()
@@ -1802,14 +1810,10 @@ class MainWindow(QMainWindow):
         if self.viewport.selections:
             result = set()
             from OCP.TopAbs import TopAbs_FACE, TopAbs_EDGE
-            from hero_cad.ui.display_geometry import subshapes
+            topology = self.document.selection_topology()
             for selection in self.viewport.selections:
                 kind = TopAbs_FACE if selection.kind == 'face' else TopAbs_EDGE
-                owners = {
-                    identifier for identifier in self.document.active_body_ids
-                    if any(subshape.IsSame(selection.shape)
-                           for subshape in subshapes(self.document.solid_shapes[identifier], kind))
-                }
+                owners = topology.owners(selection.shape, kind)
                 if unambiguous and len(owners) != 1:
                     return ()
                 result.update(owners)

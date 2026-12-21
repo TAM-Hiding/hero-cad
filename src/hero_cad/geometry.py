@@ -89,6 +89,10 @@ def make_sketch(parameters):
             polygon.Close()
             shape = polygon.Wire()
         builder.Add(compound, shape)
+    if parameters.path_slots:
+        from hero_cad.path_slot import outlines
+        for outline in outlines(parameters):
+            builder.Add(compound, outline.wire(parameters.frame))
     if not BRepCheck_Analyzer(compound).IsValid():
         raise ValueError('OCCT could not regenerate valid sketch geometry')
     return compound

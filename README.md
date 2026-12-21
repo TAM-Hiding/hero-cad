@@ -13,6 +13,12 @@ Lightweight, Linux-native parametric mechanical CAD for STR-GZR OS. Fusion-inspi
 
 A Qt desktop app with exact Open CASCADE solids, editable sketches, model browser and properties panel. New documents start empty; **Model → Create Box…** creates an intentional primitive. See [production workflow, benchmarks and acceptance checks](docs/PRODUCTION_USABILITY.md). All model coordinates are millimetres; the B-rep and stored parameters are authoritative, not the display mesh. The dark blue-gray background, shaded solids and one-pixel boundary lines are retained.
 
+### Sketch foundations
+
+[Install and test sketch dimensions, Path Slot and perimeter selection](docs/SKETCH_FOUNDATIONS.md).
+The [editable inspection cover](artifacts/sketch-foundations/README.md) includes
+a four-arc spiral recess, two-edge bore dimensions and independent exports.
+
 ### Mechanical edge treatments
 
 Select one or more edges on a current solid and choose **Model → Chamfer** or

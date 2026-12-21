@@ -171,6 +171,16 @@ class SketchView:
         scope = None if finish else active_id or (profiles.scope_id if profiles and profiles.active else None)
         visible = tuple(f for f in features if f.sketch_visible or f.id == scope)
         rows = [(f, e, segment_count(e, ppm)) for f in visible for e in f.parameters.entities]
+        # Offset curves use the ordinary sketch appearance and quality bands.
+        # Keep the editable centerline as the only entity pick target. Generated
+        # boundaries participate in the separate analytic region picker.
+        sources = len(rows)
+        for f in visible:
+            for slot in f.parameters.path_slots:
+                from hero_cad.path_slot import boundaries
+                for edge in boundaries(slot, f.parameters.entities):
+                    rows.append((f, edge, segment_count(edge, ppm)))
+                    keep.add(edge.id)
         dash_scale = 2. ** (frexp(ppm)[1] - 1)
         dash_ppm = dash_scale if any(getattr(e, 'construction', False) for _, e, _ in rows) else None
         key = (visible, tuple(count for _, _, count in rows), dash_ppm)
@@ -183,8 +193,9 @@ class SketchView:
                     yield path
         if key != self._display_key:
             layer('mapper', self.actor, list(rendered_paths(rows)))
-            attrs['hit_mesh'] = paths_mesh(world_path(f, e, n) for f, e, n in rows) if dash_ppm else None
-            attrs['mapping'] = [(f.id, e.id) for f, e, _ in rows]
+            attrs['hit_mesh'] = (paths_mesh(world_path(f, e, n) for f, e, n in rows[:sources])
+                                 if dash_ppm or len(rows) != sources else None)
+            attrs['mapping'] = [(f.id, e.id) for f, e, _ in rows[:sources]]
             attrs['_display_key'] = key
         foreground_key = (key, scope)
         if foreground_key != self._foreground_key:
