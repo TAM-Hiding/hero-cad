@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QLineEdit, QPushButton, QVBoxLayout,
 )
 
-from hero_cad.sketch_copy import copy_anchor, translated_entities
+from hero_cad.sketch_copy import copy_anchor, translated_entities, internal_records, paste_records
 from hero_cad.ui.curve_display import dashed_paths, display_points, segment_count
 from hero_cad.ui.display_geometry import paths_mesh
 from hero_cad.ui.operation_appearance import INLINE_STYLE
@@ -66,6 +66,7 @@ class SketchClipboardController(QObject):
         super().__init__(window)
         self.window, self.viewport = window, window.viewport
         self.contents = ()
+        self.records = (), ()
         self.active = False
         self._applying = False
         self._numeric = False
@@ -102,6 +103,11 @@ class SketchClipboardController(QObject):
         if not self._input_available() or not self.selection_eligible:
             return False
         sketch = self.viewport.sketch
+        try:
+            self.records = internal_records(sketch.feature.parameters, sketch.entity_ids)
+        except ValueError as error:
+            self.window.statusBar().showMessage(str(error), 6000)
+            return False
         self.contents = tuple(e for e in sketch.feature.parameters.entities if e.id in sketch.entity_ids)
         copy_anchor(self.contents)
         self.window.statusBar().showMessage(f'Copied {len(self.contents)} sketch entity/entities. Copies are independent.', 5000)
@@ -131,7 +137,8 @@ class SketchClipboardController(QObject):
             entities = translated_entities(self.contents)
             self.cancel(render=False)
             self._applying = True
-            self.window.edit_document(lambda document: document.add_entities(identifier, entities), reuse_unchanged_solids=True)
+            self.window.edit_document(lambda document: paste_records(
+                document, identifier, self.contents, entities, self.records, (0., 0.)), reuse_unchanged_solids=True)
             self._select_pasted(identifier, entities)
             return True
         except Exception as error:
@@ -157,6 +164,9 @@ class SketchClipboardController(QObject):
         self.sketch_id, self.frame = identifier, frame
         self.document, self.baseline = self.window.document, self.window.document.features
         self.source = self.contents
+        self.source_records = self.records
+        from hero_cad.path_slot import boundaries
+        self.outlines = tuple(e for s in self.records[1] for e in boundaries(s, self.source))
         self.anchor = copy_anchor(self.source)
         self._translation, self._numeric, self._navigation = (0., 0.), False, False
         self._preview_key = None
@@ -189,7 +199,7 @@ class SketchClipboardController(QObject):
         if not self._current_destination():
             self.cancel(render=False)
             return
-        entities = translated_entities(self.source, *self._translation, fresh_ids=False)
+        entities = translated_entities(self.source + self.outlines, *self._translation, fresh_ids=False)
         ppm = self.viewport.sketch.pixels_per_mm
         counts = tuple(segment_count(entity, ppm) for entity in entities)
         dash_band = round(ppm, 6) if any(e.construction for e in entities) else None
@@ -286,7 +296,9 @@ class SketchClipboardController(QObject):
         try:
             entities = translated_entities(self.source, *self._translation)
             self._applying = True
-            self.window.edit_document(lambda document: document.add_entities(self.sketch_id, entities), reuse_unchanged_solids=True)
+            self.window.edit_document(lambda document: paste_records(
+                document, self.sketch_id, self.source, entities, self.source_records, self._translation),
+                reuse_unchanged_solids=True)
             identifier = self.sketch_id
             self.cancel(render=False, force=True)
             self._select_pasted(identifier, entities)
