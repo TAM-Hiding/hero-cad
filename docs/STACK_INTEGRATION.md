@@ -1,3 +1,24 @@
+# Integration checkpoint for sketch foundations
+
+The December 20 inspection found PRs #51 through #58 open as drafts, with
+GitHub reporting clean mergeability against their respective bases. Main
+still points to #50 at `b053d529c8cd32d07c5d37d060372b8bb0d85741`.
+The ancestral chain recorded below continues through #56 documentation
+head `e6eec6edbdf40f9e00cf2362cf5c64ff04da7f0c`, then
+[#57](https://github.com/TAM-Hiding/hero-cad/pull/57) at
+`8c7fab8c06a01a6e3cee7c92fd9dc9301ab4bf91`
+([successful run 356](https://github.com/TAM-Hiding/hero-cad/actions/runs/47735121373)),
+then [#58](https://github.com/TAM-Hiding/hero-cad/pull/58).
+See [the latest validation record](../VALIDATION.md#pr-58-sketch-foundations)
+for the tested #58 revision and [desktop checklist](SKETCH_FOUNDATIONS.md).
+The original failing operator model and physical GPU remain unverified.
+
+After operator approval, extend the merge-commit sequence below through
+**#56 → #57 → #58**. Keep each parent branch until its child has been retargeted
+and the diff and CI checked again. Require the operator's verification of
+selection behavior, aperture locations, path edits and exported geometry
+before merging this sprint. No earlier branch was changed.
+
 # Stacked PR integration assessment
 
 Inspected on 2026-12-05 (America/Los_Angeles). No branches were merged, rebased,

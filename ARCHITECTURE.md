@@ -1,5 +1,20 @@
 # Architecture
 
+## Persistent sketch relationships and Path Slot
+
+SketchParameters holds immutable entity, constraint and path-slot tuples.
+The [directional solver](docs/SKETCH_RELATIONSHIPS.md) computes a complete
+candidate in local U/V before normal history regeneration. Loading checks the
+stored solution and rejects disagreement. The [offset evaluator](docs/PATH_SLOT.md)
+derives exact temporary line/arc boundaries from construction sources. A slot
+UUID identifies its outline in both the legacy region reader and arrangement.
+The same document transaction publishes parameter and geometry changes, with
+one history entry. The clipboard remaps wholly internal records on placement.
+
+[Selection indexes](docs/SELECTION_RESPONSIVENESS.md) are disposable and scoped
+to evaluated solid and face lineage identities. A cached native edge index cannot
+serve as a persistent driving datum. Sketch-local fixed snapshots are explicit.
+
 ## Core interaction consolidation
 
 `ui/snapping.py` resolves precise points, exact straight-edge/grid intersections

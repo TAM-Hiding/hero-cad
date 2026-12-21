@@ -3367,3 +3367,69 @@ Baseline 664d94e executed 1,752 Linux tests in six disjoint file groups on separ
 See [pipeline audit, performance and workstation checklist](docs/EDGE_TREATMENT_AUDIT.md) and the [400-case comparison](docs/edge-matrix/README.md). Independent integrated review passed 55 focused tests and targeted follow-up passed 34 overlapping tests, including actual Qt interaction and direct Open CASCADE comparisons. Physical NVIDIA acceptance and the original operator model remain outstanding.
 
 Consolidated integrated run on the tree published as 228aa98 collected and executed 1,789 tests from 141 files on six separate Qt/xcb Xorg displays using Mesa software rendering. All 1,789 passed with zero failures, errors or skips, including the rectangle gesture. Generated comparison records and the later benchmark and review documentation do not change the tested runtime. The additional 37 cases cover native geometry, contour diagnosis, feasibility, hover, failure integrity, history, exports and real widget interactions.
+
+## PR 58 sketch foundations
+
+The baseline matches the requested PR #57 head
+`8c7fab8c06a01a6e3cee7c92fd9dc9301ab4bf91`, with green Actions run 356 and
+the preceding 1,789-case record above. Its merge base with #56 is the exact
+#56 documentation head. No earlier branch was modified. See the
+[operator guide](docs/SKETCH_FOUNDATIONS.md), [fixture and measured exports](artifacts/sketch-foundations/README.md)
+and [selection measurements](docs/SELECTION_RESPONSIVENESS.md).
+
+Local verification used Debian 13 x86-64, Python 3.12.16, the unchanged
+requirements-dev.lock, Qt xcb, TCP Xvfb at 1600 × 1100 and Mesa software GL.
+The first editable installation attempt with build isolation disabled lacked
+setuptools. Normal isolated installation succeeded and uv pip check reported
+23 compatible packages. No new dependencies. No physical NVIDIA, operator
+lathe or original failing treatment model was available.
+
+Focused results overlap and must not be summed.
+
+- 35 solver and document checks passed. Other checks covered missing anchors,
+  wrong side, conflicting edits, redo preservation, strict v22 decoding and
+  independent clipboard records in a seed-free document.
+- 88 offset, profile, arc and document regressions passed. One initial S-curve
+  fixture inadvertently reversed a line into a cusp. The corrected fixture
+  tests tangent continuity. Rejection of cusps remains covered.
+- 2 Path Slot Qt cases passed with exact width, invalid width, edit, cancellation,
+  chain double-click and persistence. A subsequent combined island run launched
+  by a worker had no retrievable result and is excluded from the pass counts.
+- 54 selection and treatment checks passed on a focused retry. An earlier
+  process terminated with exit 137 after nine passing progress marks and no
+  assertion report. Cause unconfirmed. The retry included all new index tests,
+  document regression, semantic witnesses and actual Qt selection and diagnosis.
+- 91 clipboard, Tool Island, shortcut, input policy and branding tests passed
+  with two VTK warnings. 2 acceptance model tests passed, including native
+  reopen, edits, Undo/Redo, sampled material, STEP volumes and STL closure.
+- Independent integrated review found that a translated slot boundary could
+  exceed coordinate limits while its centerline passed validation. Both numeric
+  and cursor validation now include the generated outline. A solid edge clicked
+  after a center could be interpreted as label placement without explaining
+  unsupported associativity. The panel now always describes local sketch datums
+  and how to create a fixed snapshot. One targeted independent follow-up passed
+  all 7 document and Qt dimension cases in 34.02 s, including rejecting and
+  recovering from an out-of-range paste. No outstanding review findings.
+
+The ten-sample sequential comparison kept all 48 edges. Median event delay
+for perimeter acquisition changed from 3,061.89 to 155.63 ms. Worst observed
+delay was 246.54 ms on that action, with 304.42 ms for cycling. The housing's
+cached single-click p95 and cycling exceeded the suggested targets. No
+multi-second selection stalls occurred in the corrected fixtures.
+
+### Verified Ubuntu matrix
+
+[Run 360](https://github.com/TAM-Hiding/hero-cad/actions/runs/50746796198)
+tested the reviewed PR candidate `97ac6a2cf56ff9a252129b63a5e75e0ae74b6e5a`
+against unchanged #57. Both clean installations and pip checks passed.
+
+| Environment | Complete suite | Duration |
+| --- | --- | --- |
+| Ubuntu 22.04 | 1,842 passed, 303 warnings | 1,234.89 s |
+| Ubuntu 24.04 | 1,842 passed, 303 warnings | 1,429.20 s |
+
+No failures, errors or skips in either job. This is 53 additional tests over
+the prior 1,789-case record. The earlier pre-review run 358 on Ubuntu 24.04
+passed 1,841 tests with 303 warnings in 1,377.37 s. The extra regression in
+run 360 covers the outline translation limit. Use run 360 for both platforms.
+The completion commit adds only documentation and benchmark evidence.

@@ -48,4 +48,3 @@ snapshot**, draw a construction line snapped to the edge endpoints, then use
 Fix point on each end separately. The line does not follow later solid-edge
 changes. A sketch's support plane still follows its existing attachment rules.
 Snap indicators on their own create no constraint.
-

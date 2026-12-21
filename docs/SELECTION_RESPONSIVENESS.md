@@ -123,3 +123,40 @@ Undo/Redo invalidation and cancellation before any trial builder runs.
 `tests/test_boundary_selection_ui.py` additionally instruments the builder
 constructors with an explicit positive control. No numerical timing thresholds
 are imposed on CI runners.
+
+## Sequential comparison with local suites stopped
+
+The same driver ran on the same fixtures with ten samples per action, CPU
+affinity 2–4 for both Xvfb and Python, OPENBLAS_NUM_THREADS=1 and the two
+renderer threads above. Set that environment variable, prefix each invocation
+with `taskset -c 2,3,4` and change `--samples` to 10 to repeat. Baseline was
+`8c7fab8`, followed by the implementation in `97ac6a2`. No local tests ran
+concurrently. Other host activity remains uncontrolled. Nearest-rank p95 for
+ten observations is the maximum. [Raw samples](../artifacts/sketch-foundations/controlled-timings.json)
+include phase timings and call counts.
+
+| Fixture and action | Before median / p95 / worst ms | After median / p95 / worst ms |
+| --- | --- | --- |
+| block cold click | 102.22 / 371.5 / 371.5 | 29.65 / 166.07 / 166.07 |
+| block warm click | 100.92 / 136.68 / 136.68 | 28.61 / 43.16 / 43.16 |
+| block shift click | 59.28 / 134.76 / 134.76 | 27.01 / 44.2 / 44.2 |
+| block double click | 160.28 / 183.48 / 183.48 | 57.56 / 147.76 / 147.76 |
+| block cycle | 154.7 / 262.57 / 262.57 | 57.26 / 158.27 / 158.27 |
+| block cycle back | 162.27 / 319.3 / 319.3 | 55.65 / 204.18 / 204.18 |
+| block clear | 46.62 / 78.33 / 78.33 | 25.93 / 79.24 / 79.24 |
+| housing cold click | 556.44 / 764.61 / 764.61 | 113.67 / 285.12 / 285.12 |
+| housing warm click | 540.97 / 946.0 / 946.0 | 75.53 / 130.85 / 130.85 |
+| housing shift click | 575.78 / 906.64 / 906.64 | 72.64 / 134.74 / 134.74 |
+| housing double click | 3061.89 / 3728.28 / 3728.28 | 155.63 / 246.54 / 246.54 |
+| housing cycle | 1821.34 / 2903.1 / 2903.1 | 168.14 / 304.42 / 304.42 |
+| housing cycle back | 2021.56 / 2252.87 / 2252.87 | 159.85 / 243.37 / 243.37 |
+| housing clear | 57.63 / 73.78 / 73.78 | 70.27 / 91.98 / 91.98 |
+
+The ordinary block's cached click and the housing's initial perimeter burst
+met their 100 and 250 ms p95 goals in this comparison. Housing warm click,
+Shift-click and outward cycling exceeded those respective thresholds. Housing
+clear increased by 12.64 ms at the median. This small sample does not establish
+a general speedup or a guarantee for every workstation. An intermediate
+five-sample run overlapped other tests during baseline acquisition and showed
+6,716.01 → 109.33 ms median for the large wire, 9,214.85 → 351.11 ms worst.
+The ten-sample comparison above controls local contention more closely.
