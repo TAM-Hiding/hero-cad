@@ -239,7 +239,7 @@ class SketchClipboardController(QObject):
         sketch.show_snap(self.frame)
         translation = tuple(acquired.point[i]-self.anchor[i] for i in range(2))
         try:
-            translated_entities(self.source, *translation, fresh_ids=False)
+            translated_entities(self.source + self.outlines, *translation, fresh_ids=False)
         except ValueError as error:
             self.dialog.feedback.setText(str(error))
             self.dialog.buttons.button(QDialogButtonBox.Apply).setEnabled(False)
@@ -262,7 +262,7 @@ class SketchClipboardController(QObject):
             if not all(_NUMBER.fullmatch(t) for t in text):
                 raise ValueError('Enter finite signed U and V translation values in millimetres.')
             translation = tuple(float(t) for t in text)
-            translated_entities(self.source, *translation, fresh_ids=False)
+            translated_entities(self.source + self.outlines, *translation, fresh_ids=False)
         except ValueError as error:
             self.dialog.feedback.setText(str(error))
             self.dialog.buttons.button(QDialogButtonBox.Apply).setEnabled(False)

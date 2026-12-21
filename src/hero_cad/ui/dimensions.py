@@ -105,6 +105,10 @@ class DimensionController(QObject):
         self.dialog.setFixedWidth(340)
         self.message.setTextFormat(Qt.PlainText)
         layout.addWidget(self.state)
+        hint = QLabel('Use sketch datums. For a fixed snapshot of a solid edge, snap a construction '
+                      'line to its endpoints and fix both ends. It will not track solid edits.')
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
         layout.addWidget(self.message)
         form = QFormLayout()
         self.existing, self.kind = QComboBox(), QComboBox()
@@ -510,4 +514,3 @@ class DimensionController(QObject):
             self.v.setFocus()
         else:
             self.cancel()
-

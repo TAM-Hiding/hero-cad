@@ -67,3 +67,30 @@ def test_removing_constraint_and_slot_restores_legacy_schema():
     doc.remove_path_slot(key, slot.id)
     doc.remove_constraint(key, c.id)
     assert doc.features == original
+
+
+def test_slot_paste_rejects_out_of_range_outline_before_render(qtbot):
+    from PySide6.QtWidgets import QDialogButtonBox
+    from test_sketch_ui import window
+    w = window(qtbot, empty=True)
+    key = w.document.add_sketch('XY')
+    line = Line(0, 0, 10, 0)
+    w.document.add_entity(key, line)
+    w.document.set_path_slot(key, PathSlot((line.id,), 4))
+    w.refresh(fit=True)
+    w.viewport.sketch.enter(key)
+    w.viewport.sketch.entity_ids = {line.id}
+    w.viewport.setFocus()
+    clip = w.sketch_clipboard
+    before = w.document.features
+    assert clip.copy() and clip.paste()
+    clip.dialog.dv.setText('999999')
+    clip.numeric_changed()
+    assert not clip.dialog.buttons.button(QDialogButtonBox.Apply).isEnabled()
+    assert not clip.commit()
+    w.viewport.GetRenderWindow().Render()
+    assert w.document.features is before
+    clip.dialog.dv.setText('20')
+    clip.numeric_changed()
+    assert clip.commit()
+    assert len(w.document.feature(key).parameters.path_slots) == 2

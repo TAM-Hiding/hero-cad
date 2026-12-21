@@ -137,4 +137,3 @@ def test_fix_and_diameter_high_vis_reference_hover_does_not_solve(qtbot, monkeyp
     assert 'Diameter' in c.labels[1].GetInput()
     c.cancel()
     assert c.actor.GetVisibility()
-
