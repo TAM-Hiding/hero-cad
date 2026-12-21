@@ -124,10 +124,12 @@ def edge_mesh(shape):
 
 
 def selected_mesh(mesh, name, index):
+    """Extract a single id or one selection batch in a single pass."""
+    indices = index if isinstance(index, set) else {index}
     cells = vtkCellArray()
     ids = mesh.GetCellData().GetArray(name)
     for i in range(mesh.GetNumberOfCells()):
-        if ids.GetValue(i) == index:
+        if ids.GetValue(i) in indices:
             cells.InsertNextCell(mesh.GetCell(i).GetPointIds())
     result = vtkPolyData()
     result.SetPoints(mesh.GetPoints())

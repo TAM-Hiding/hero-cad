@@ -100,6 +100,8 @@ def canonical_axis(axis):
 
 
 def edge_neighbors(edge, lineage):
+    if hasattr(lineage, "adjacent"):
+        return tuple(sorted(tokens for _, tokens in lineage.adjacent(edge)))
     return tuple(sorted(tuple(sorted(tokens)) for face, tokens in lineage
                         if any(edge.IsSame(candidate) for candidate in subshapes(face, TopAbs_EDGE))))
 
@@ -291,6 +293,8 @@ def connected_candidates(selected, body, lineage):
 
 
 def adjacent_faces(edge, lineage):
+    if hasattr(lineage, "adjacent"):
+        return lineage.adjacent(edge)
     return tuple((TopoDS.Face_s(face), tuple(sorted(tokens))) for face, tokens in lineage
                  if any(edge.IsSame(candidate) for candidate in subshapes(face, TopAbs_EDGE)))
 

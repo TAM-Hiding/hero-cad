@@ -1,0 +1,2621 @@
+{
+  "format": "hero-cad",
+  "version": 19,
+  "units": "mm",
+  "features": [
+    {
+      "id": "7fde8aba-d649-4a68-97a7-bf634ca7508e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 40.0,
+              "y": 0.0,
+              "radius": 4,
+              "start": -7.5,
+              "sweep": 15.0,
+              "id": "456667bf-135f-45f9-a130-0d2d4ba94676"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 43.965779445495244,
+              "y1": 0.5221047688802063,
+              "x2": 42.602812497057975,
+              "y2": 10.874866572981036,
+              "id": "f9fa4069-226d-4d4a-b891-f43e4eccf3cf"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 38.63703305156273,
+              "y": 10.35276180410083,
+              "radius": 4,
+              "start": 7.5,
+              "sweep": 15.0,
+              "id": "eddf11ac-10a0-45c1-858b-bb743f6c7ea8"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 42.332551181607876,
+              "y1": 11.883495533561188,
+              "x2": 38.33653428142269,
+              "y2": 21.530733729460355,
+              "id": "aa2e6720-4074-4c1f-ae44-8e0cf4c1dcfc"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 34.64101615137755,
+              "y": 19.999999999999996,
+              "radius": 4,
+              "start": 22.5,
+              "sweep": 15.0,
+              "id": "b1351fa7-668f-41b7-bdbb-398f06ccf569"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 37.81442951254249,
+              "y1": 22.435045716034878,
+              "x2": 31.457684608626842,
+              "y2": 30.71931696349678,
+              "id": "049f37f6-b3af-4fb7-9a55-24ffcac5baef"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 28.284271247461902,
+              "y": 28.2842712474619,
+              "radius": 4,
+              "start": 37.5,
+              "sweep": 15.0,
+              "id": "ca1672ac-b66f-499b-a40c-ba27613730a1"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 30.719316963496784,
+              "y1": 31.45768460862684,
+              "x2": 22.435045716034885,
+              "y2": 37.81442951254248,
+              "id": "06ed0ef0-3736-4828-b9d0-984f2ffe5e32"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 20.000000000000004,
+              "y": 34.64101615137754,
+              "radius": 4,
+              "start": 52.5,
+              "sweep": 15.0,
+              "id": "bd8bc337-e94f-4e1a-a0d2-92bca35df30a"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 21.530733729460362,
+              "y1": 38.336534281422686,
+              "x2": 11.883495533561188,
+              "y2": 42.332551181607876,
+              "id": "e710909b-6d70-441d-af74-225f6c3f4776"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 10.35276180410083,
+              "y": 38.63703305156273,
+              "radius": 4,
+              "start": 67.5,
+              "sweep": 15.0,
+              "id": "87c9acc1-b67f-4fb4-85dc-8c9f7c43c0fd"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 10.874866572981036,
+              "y1": 42.602812497057975,
+              "x2": 0.5221047688802093,
+              "y2": 43.965779445495244,
+              "id": "82cda10e-e6da-47a6-9e77-debd69b445bb"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 2.4492935982947065e-15,
+              "y": 40.0,
+              "radius": 4,
+              "start": 82.5,
+              "sweep": 15.0,
+              "id": "6780c2c4-93b2-4762-8df9-5e64090c2611"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -0.522104768880204,
+              "y1": 43.965779445495244,
+              "x2": -10.87486657298104,
+              "y2": 42.602812497057975,
+              "id": "69f4ec61-bdf9-4c32-b345-ee5ee187f848"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -10.352761804100833,
+              "y": 38.63703305156273,
+              "radius": 4,
+              "start": 97.5,
+              "sweep": 15.0,
+              "id": "ffd254ac-31af-40f7-ab52-955b6ac737b5"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -11.883495533561192,
+              "y1": 42.332551181607876,
+              "x2": -21.53073372946035,
+              "y2": 38.33653428142269,
+              "id": "428f2101-2487-428e-bb82-8771acb5e0cf"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -19.999999999999993,
+              "y": 34.64101615137755,
+              "radius": 4,
+              "start": 112.5,
+              "sweep": 15.0,
+              "id": "fda09942-f121-4a7f-bed6-1df4aa437bee"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -22.435045716034875,
+              "y1": 37.81442951254249,
+              "x2": -30.71931696349678,
+              "y2": 31.457684608626842,
+              "id": "53f18eb0-be89-4b7d-8bad-1df94789125c"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -28.2842712474619,
+              "y": 28.284271247461902,
+              "radius": 4,
+              "start": 127.5,
+              "sweep": 15.0,
+              "id": "2bf60fd2-d0e1-4239-8443-7e9042b6aab5"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -31.45768460862684,
+              "y1": 30.719316963496787,
+              "x2": -37.81442951254249,
+              "y2": 22.435045716034878,
+              "id": "4349b05a-f7f3-49cb-9a82-3252d08264db"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -34.64101615137755,
+              "y": 19.999999999999996,
+              "radius": 4,
+              "start": 142.5,
+              "sweep": 15.0,
+              "id": "17a9d224-6d34-40ac-ba87-9b6269df66fe"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -38.33653428142269,
+              "y1": 21.530733729460355,
+              "x2": -42.33255118160787,
+              "y2": 11.8834955335612,
+              "id": "fca2379a-26c2-4425-b879-411e0d293803"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -38.637033051562724,
+              "y": 10.35276180410084,
+              "radius": 4,
+              "start": 157.5,
+              "sweep": 15.0,
+              "id": "d1d6828d-4622-47a0-8d17-d6b14738a80f"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -42.60281249705797,
+              "y1": 10.874866572981047,
+              "x2": -43.965779445495244,
+              "y2": 0.5221047688802112,
+              "id": "488496b8-d539-4650-8eca-0ac88921abe3"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -40.0,
+              "y": 4.898587196589413e-15,
+              "radius": 4,
+              "start": 172.5,
+              "sweep": 15.0,
+              "id": "fdd6d0a3-e8e8-4d21-b9e2-e254f4c677db"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -43.965779445495244,
+              "y1": -0.5221047688802004,
+              "x2": -42.602812497057975,
+              "y2": -10.874866572981036,
+              "id": "8aa5efb2-a6c3-4e79-99dc-a99f8613ccf3"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -38.63703305156273,
+              "y": -10.352761804100831,
+              "radius": 4,
+              "start": 187.5,
+              "sweep": 15.0,
+              "id": "43fd74f9-d41e-4479-8750-1cc94606af6b"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -42.332551181607876,
+              "y1": -11.88349553356119,
+              "x2": -38.336534281422686,
+              "y2": -21.530733729460362,
+              "id": "32bf2748-43f3-48a3-a8c2-4c8938918941"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -34.64101615137754,
+              "y": -20.000000000000004,
+              "radius": 4,
+              "start": 202.5,
+              "sweep": 15.0,
+              "id": "cda4cd20-e2c6-4a55-9848-59162f925cfe"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -37.81442951254248,
+              "y1": -22.435045716034885,
+              "x2": -31.45768460862685,
+              "y2": -30.71931696349678,
+              "id": "9f4783c8-c484-4a79-ba41-91c5d2f2ab9b"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -28.28427124746191,
+              "y": -28.2842712474619,
+              "radius": 4,
+              "start": 217.5,
+              "sweep": 15.0,
+              "id": "05f1ac81-580e-4a46-91c9-9c5939268a5c"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -30.719316963496794,
+              "y1": -31.45768460862684,
+              "x2": -22.4350457160349,
+              "y2": -37.814429512542475,
+              "id": "3f02d006-0090-41fe-973a-8e6a189afbf6"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -20.000000000000018,
+              "y": -34.641016151377535,
+              "radius": 4,
+              "start": 232.5,
+              "sweep": 15.0,
+              "id": "c46274ea-3bee-4a1d-a328-a3c06ed0f56a"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -21.530733729460376,
+              "y1": -38.33653428142268,
+              "x2": -11.883495533561184,
+              "y2": -42.332551181607876,
+              "id": "db2472f6-6124-4522-8fa6-1ade0bbbc9c0"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -10.352761804100826,
+              "y": -38.63703305156273,
+              "radius": 4,
+              "start": 247.5,
+              "sweep": 15.0,
+              "id": "ebfc9f60-74c6-4bee-ab24-f6eec9c17068"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10.874866572981032,
+              "y1": -42.602812497057975,
+              "x2": -0.5221047688802138,
+              "y2": -43.965779445495244,
+              "id": "618c9de1-eeee-459b-9e64-3a29bc14da5d"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": -7.347880794884118e-15,
+              "y": -40.0,
+              "radius": 4,
+              "start": 262.5,
+              "sweep": 15.0,
+              "id": "3f67fcb1-83c4-47c7-8001-34db8e82fb4a"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 0.5221047688801977,
+              "y1": -43.965779445495244,
+              "x2": 10.874866572981016,
+              "y2": -42.60281249705798,
+              "id": "ced55be3-c233-42b5-8c6b-2b368bb183ec"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 10.352761804100812,
+              "y": -38.63703305156274,
+              "radius": 4,
+              "start": 277.5,
+              "sweep": 15.0,
+              "id": "3153104c-a80c-45df-b45d-00379fafafa9"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 11.883495533561172,
+              "y1": -42.33255118160788,
+              "x2": 21.530733729460362,
+              "y2": -38.336534281422686,
+              "id": "e1436475-c864-40e8-a65c-9d078aab3494"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 20.000000000000004,
+              "y": -34.64101615137754,
+              "radius": 4,
+              "start": 292.5,
+              "sweep": 15.0,
+              "id": "ac55fa52-38eb-479f-bd82-af09dc88e224"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 22.435045716034885,
+              "y1": -37.81442951254248,
+              "x2": 30.719316963496777,
+              "y2": -31.45768460862685,
+              "id": "af4e0ede-361b-4273-b779-7f3ba63bc0c3"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 28.284271247461895,
+              "y": -28.28427124746191,
+              "radius": 4,
+              "start": 307.5,
+              "sweep": 15.0,
+              "id": "c58f9bd2-8850-463c-9c36-d9c5e431c2bf"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 31.457684608626835,
+              "y1": -30.719316963496794,
+              "x2": 37.814429512542475,
+              "y2": -22.4350457160349,
+              "id": "4db579d0-646f-43c2-bf78-5126fcfc48c4"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 34.641016151377535,
+              "y": -20.000000000000018,
+              "radius": 4,
+              "start": 322.5,
+              "sweep": 15.0,
+              "id": "dccb0248-db28-42a7-9c41-bf7b797f9946"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 38.33653428142268,
+              "y1": -21.530733729460376,
+              "x2": 42.332551181607876,
+              "y2": -11.883495533561186,
+              "id": "b5c24a70-1a16-4c9d-bc9b-a27fd74cee4f"
+            }
+          },
+          {
+            "type": "arc",
+            "parameters": {
+              "x": 38.63703305156273,
+              "y": -10.352761804100828,
+              "radius": 4,
+              "start": 337.5,
+              "sweep": 15.0,
+              "id": "a3b023e1-b575-4416-912e-e5097899905a"
+            }
+          },
+          {
+            "type": "line",
+            "parameters": {
+              "x1": 42.602812497057975,
+              "y1": -10.874866572981034,
+              "x2": 43.965779445495244,
+              "y2": -0.5221047688802063,
+              "id": "0e2b2e49-9133-4523-b103-dbf1cb660477"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "e6e59740-2eef-4172-96ad-761c61d8d7e2",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "7fde8aba-d649-4a68-97a7-bf634ca7508e",
+        "outer_id": "2025d8d1-44eb-5e2a-a73e-23fbec000e99",
+        "hole_ids": [],
+        "distance": 10.0,
+        "region_sources": [
+          "049f37f6-b3af-4fb7-9a55-24ffcac5baef",
+          "05f1ac81-580e-4a46-91c9-9c5939268a5c",
+          "06ed0ef0-3736-4828-b9d0-984f2ffe5e32",
+          "0e2b2e49-9133-4523-b103-dbf1cb660477",
+          "17a9d224-6d34-40ac-ba87-9b6269df66fe",
+          "2bf60fd2-d0e1-4239-8443-7e9042b6aab5",
+          "3153104c-a80c-45df-b45d-00379fafafa9",
+          "32bf2748-43f3-48a3-a8c2-4c8938918941",
+          "3f02d006-0090-41fe-973a-8e6a189afbf6",
+          "3f67fcb1-83c4-47c7-8001-34db8e82fb4a",
+          "428f2101-2487-428e-bb82-8771acb5e0cf",
+          "4349b05a-f7f3-49cb-9a82-3252d08264db",
+          "43fd74f9-d41e-4479-8750-1cc94606af6b",
+          "456667bf-135f-45f9-a130-0d2d4ba94676",
+          "488496b8-d539-4650-8eca-0ac88921abe3",
+          "4db579d0-646f-43c2-bf78-5126fcfc48c4",
+          "53f18eb0-be89-4b7d-8bad-1df94789125c",
+          "618c9de1-eeee-459b-9e64-3a29bc14da5d",
+          "6780c2c4-93b2-4762-8df9-5e64090c2611",
+          "69f4ec61-bdf9-4c32-b345-ee5ee187f848",
+          "82cda10e-e6da-47a6-9e77-debd69b445bb",
+          "87c9acc1-b67f-4fb4-85dc-8c9f7c43c0fd",
+          "8aa5efb2-a6c3-4e79-99dc-a99f8613ccf3",
+          "9f4783c8-c484-4a79-ba41-91c5d2f2ab9b",
+          "a3b023e1-b575-4416-912e-e5097899905a",
+          "aa2e6720-4074-4c1f-ae44-8e0cf4c1dcfc",
+          "ac55fa52-38eb-479f-bd82-af09dc88e224",
+          "af4e0ede-361b-4273-b779-7f3ba63bc0c3",
+          "b1351fa7-668f-41b7-bdbb-398f06ccf569",
+          "b5c24a70-1a16-4c9d-bc9b-a27fd74cee4f",
+          "bd8bc337-e94f-4e1a-a0d2-92bca35df30a",
+          "c46274ea-3bee-4a1d-a328-a3c06ed0f56a",
+          "c58f9bd2-8850-463c-9c36-d9c5e431c2bf",
+          "ca1672ac-b66f-499b-a40c-ba27613730a1",
+          "cda4cd20-e2c6-4a55-9848-59162f925cfe",
+          "ced55be3-c233-42b5-8c6b-2b368bb183ec",
+          "d1d6828d-4622-47a0-8d17-d6b14738a80f",
+          "db2472f6-6124-4522-8fa6-1ade0bbbc9c0",
+          "dccb0248-db28-42a7-9c41-bf7b797f9946",
+          "e1436475-c864-40e8-a65c-9d078aab3494",
+          "e710909b-6d70-441d-af74-225f6c3f4776",
+          "ebfc9f60-74c6-4bee-ab24-f6eec9c17068",
+          "eddf11ac-10a0-45c1-858b-bb743f6c7ea8",
+          "f9fa4069-226d-4d4a-b891-f43e4eccf3cf",
+          "fca2379a-26c2-4425-b879-411e0d293803",
+          "fda09942-f121-4a7f-bed6-1df4aa437bee",
+          "fdd6d0a3-e8e8-4d21-b9e2-e254f4c677db",
+          "ffd254ac-31af-40f7-ab52-955b6ac737b5"
+        ]
+      },
+      "references": [
+        "7fde8aba-d649-4a68-97a7-bf634ca7508e"
+      ],
+      "body_name": "Rounded instrument housing"
+    },
+    {
+      "id": "04cce467-cfc2-4e63-80f5-3e8dfdee69bc",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -20.0,
+              "y": -10.0,
+              "radius": 3.0,
+              "id": "d7d6c255-0024-4e86-a939-b9665d71ac05"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "972f3f4b-f892-4158-a714-21173073f98a",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "04cce467-cfc2-4e63-80f5-3e8dfdee69bc",
+        "outer_id": "d7d6c255-0024-4e86-a939-b9665d71ac05",
+        "hole_ids": [],
+        "distance": 12.0,
+        "operation": "cut",
+        "target_id": "e6e59740-2eef-4172-96ad-761c61d8d7e2",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "04cce467-cfc2-4e63-80f5-3e8dfdee69bc",
+        "e6e59740-2eef-4172-96ad-761c61d8d7e2"
+      ]
+    },
+    {
+      "id": "e017ec12-8d4d-45e2-833a-947bb7319421",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": -20.0,
+              "y": 10.0,
+              "radius": 3.0,
+              "id": "668262cf-ccd6-4ff1-96fd-e1b69672735f"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "f918e6b5-5c2b-40fc-a794-8e459f69494b",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "e017ec12-8d4d-45e2-833a-947bb7319421",
+        "outer_id": "668262cf-ccd6-4ff1-96fd-e1b69672735f",
+        "hole_ids": [],
+        "distance": 12.0,
+        "operation": "cut",
+        "target_id": "972f3f4b-f892-4158-a714-21173073f98a",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "e017ec12-8d4d-45e2-833a-947bb7319421",
+        "972f3f4b-f892-4158-a714-21173073f98a"
+      ]
+    },
+    {
+      "id": "b431ee80-f54c-4c87-b140-9346fe3f8091",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 0.0,
+              "y": -10.0,
+              "radius": 3.0,
+              "id": "86d53539-68dd-4aa8-81fe-4ccd788a9659"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "3d956547-6705-4335-a6a4-1ad6ac04f7a7",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "b431ee80-f54c-4c87-b140-9346fe3f8091",
+        "outer_id": "86d53539-68dd-4aa8-81fe-4ccd788a9659",
+        "hole_ids": [],
+        "distance": 12.0,
+        "operation": "cut",
+        "target_id": "f918e6b5-5c2b-40fc-a794-8e459f69494b",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "b431ee80-f54c-4c87-b140-9346fe3f8091",
+        "f918e6b5-5c2b-40fc-a794-8e459f69494b"
+      ]
+    },
+    {
+      "id": "ecb0eb56-7401-434d-8a4d-8efa671ce3b3",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 0.0,
+              "y": 10.0,
+              "radius": 3.0,
+              "id": "a4a89124-da07-4000-9a0c-7432acc3cba2"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "11f5d60d-836e-40c0-ae8d-4683618987e3",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "ecb0eb56-7401-434d-8a4d-8efa671ce3b3",
+        "outer_id": "a4a89124-da07-4000-9a0c-7432acc3cba2",
+        "hole_ids": [],
+        "distance": 12.0,
+        "operation": "cut",
+        "target_id": "3d956547-6705-4335-a6a4-1ad6ac04f7a7",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "ecb0eb56-7401-434d-8a4d-8efa671ce3b3",
+        "3d956547-6705-4335-a6a4-1ad6ac04f7a7"
+      ]
+    },
+    {
+      "id": "fdf231a8-ca9e-4a26-b21a-aa6e84bc6324",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 20.0,
+              "y": -10.0,
+              "radius": 3.0,
+              "id": "99b8ebd9-f102-4cf6-ae44-6405a7fff782"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "94b1ca6d-c7de-4816-85ed-28860f50ee3b",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "fdf231a8-ca9e-4a26-b21a-aa6e84bc6324",
+        "outer_id": "99b8ebd9-f102-4cf6-ae44-6405a7fff782",
+        "hole_ids": [],
+        "distance": 12.0,
+        "operation": "cut",
+        "target_id": "11f5d60d-836e-40c0-ae8d-4683618987e3",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "fdf231a8-ca9e-4a26-b21a-aa6e84bc6324",
+        "11f5d60d-836e-40c0-ae8d-4683618987e3"
+      ]
+    },
+    {
+      "id": "31816476-30d9-470b-932c-86ee73c3f7cd",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "circle",
+            "parameters": {
+              "x": 20.0,
+              "y": 10.0,
+              "radius": 3.0,
+              "id": "b15453ee-d56e-4412-97e0-99cf21141f88"
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ]
+    },
+    {
+      "id": "711c02e3-3b71-4750-98d5-23b8aeaa61cf",
+      "type": "extrude",
+      "parameters": {
+        "sketch_id": "31816476-30d9-470b-932c-86ee73c3f7cd",
+        "outer_id": "b15453ee-d56e-4412-97e0-99cf21141f88",
+        "hole_ids": [],
+        "distance": 12.0,
+        "operation": "cut",
+        "target_id": "94b1ca6d-c7de-4816-85ed-28860f50ee3b",
+        "extent": "distance",
+        "direction": 1
+      },
+      "references": [
+        "31816476-30d9-470b-932c-86ee73c3f7cd",
+        "94b1ca6d-c7de-4816-85ed-28860f50ee3b"
+      ]
+    },
+    {
+      "id": "13d4545a-254b-4f47-8ee5-cfd9fb889fa0",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -20,
+              "x2": 10,
+              "y2": -20,
+              "id": "8148dfeb-9af9-48ed-8a18-1b83920ed467",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "3cc1ee0e-6e74-467b-9aa7-3c9f23ceeed3",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -19,
+              "x2": 10,
+              "y2": -19,
+              "id": "65a7ae1f-9bd8-4b13-8d2b-79bd8a35da72",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "a3492011-47a9-4deb-ad8b-66c503f88788",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -18,
+              "x2": 10,
+              "y2": -18,
+              "id": "dc4102d0-ec96-4a28-9d18-83402964458d",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "8d3a5421-a111-4277-929f-189b8a78c442",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -17,
+              "x2": 10,
+              "y2": -17,
+              "id": "8f75462e-52ec-4c22-9482-3f2cb029eddd",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "26d9a2e5-b358-47c6-9ba8-cce4dda53f70",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -16,
+              "x2": 10,
+              "y2": -16,
+              "id": "4f767015-b73a-43be-9ca2-56eb80f71f40",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "70f49f9a-1678-4e94-9cd5-bfcf61fe6bd6",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -15,
+              "x2": 10,
+              "y2": -15,
+              "id": "06ae329e-ea29-4eee-ba8c-eadb6cb487a1",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "3cf5181e-99e3-43c4-ba37-b893b480c3fb",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -14,
+              "x2": 10,
+              "y2": -14,
+              "id": "f5cbbdd5-9cf2-4879-a10c-5376d69d8c5b",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "132df2ed-357b-4689-9dba-b8ae953743ed",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -13,
+              "x2": 10,
+              "y2": -13,
+              "id": "3acce87b-3587-4588-a428-0144757f864b",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "55d8057d-6bc2-40df-8747-f552e2f28b42",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -12,
+              "x2": 10,
+              "y2": -12,
+              "id": "168ddd3f-6021-4eb9-98ce-8a4f6dd73a12",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "85b52077-4728-4fc7-a4dc-7cd66f45e1fe",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -11,
+              "x2": 10,
+              "y2": -11,
+              "id": "5a9b174d-4789-4cb2-9777-1e584e31c248",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "5b7d1459-ad15-418d-86ba-025f4807f1f7",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -10,
+              "x2": 10,
+              "y2": -10,
+              "id": "85781281-ffc5-4107-9ccd-4bfdd2d165d0",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "92634ede-7592-4e31-81a6-e6525eef1f6e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -9,
+              "x2": 10,
+              "y2": -9,
+              "id": "ce8051ed-d013-43a3-a962-84c619858dc0",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "6264ef14-9da0-482a-8ad6-ad80f574f549",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -8,
+              "x2": 10,
+              "y2": -8,
+              "id": "612bc890-af34-4292-906c-61461483b55a",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "d42ad5b3-be0c-429b-9d24-ecabb81c4c56",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -7,
+              "x2": 10,
+              "y2": -7,
+              "id": "28a523a1-c2b8-4d36-aef7-584345debd65",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "1013818a-c1af-4fdd-aaa9-fccf293a72bd",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -6,
+              "x2": 10,
+              "y2": -6,
+              "id": "3a77e20a-ae89-4a05-9f0d-c47dd9902a18",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "3fa4dbd5-dad7-4795-987b-62b0c8d41ea7",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -5,
+              "x2": 10,
+              "y2": -5,
+              "id": "f972b254-559f-4729-bdf0-c4291a213ff5",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "8670dd65-8ca5-45d7-981c-000f43b65cec",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -4,
+              "x2": 10,
+              "y2": -4,
+              "id": "21cb4f26-1076-418c-bb7f-b5358eda6bac",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "58e050d8-096a-42c3-a4eb-ba2cfb20cf72",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -3,
+              "x2": 10,
+              "y2": -3,
+              "id": "55bb07f3-496d-4f26-8516-11873912581c",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "72c472ce-cb27-4184-a2cc-ce99c1247a91",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -2,
+              "x2": 10,
+              "y2": -2,
+              "id": "674ec839-fe07-4b15-abee-1300dfa70277",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "2291ceb5-be19-4459-8674-18e3464262a5",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": -1,
+              "x2": 10,
+              "y2": -1,
+              "id": "da76b3b4-3dcf-4d54-b07b-0f5f2ebf38a6",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "bd21dbea-fb8d-4635-8d3e-92a8956fa8f8",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 0,
+              "x2": 10,
+              "y2": 0,
+              "id": "bdc21171-919b-4e16-9124-395d9af7d3a4",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "f6a24463-089c-477c-9c69-0dcb22168f1e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 1,
+              "x2": 10,
+              "y2": 1,
+              "id": "a7de5a33-8c6e-4d06-abf5-17929a49b060",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "4f62af8f-607e-4475-8b63-43443fdc13ee",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 2,
+              "x2": 10,
+              "y2": 2,
+              "id": "442bfad3-4c3f-42cc-a442-f376ff2dc3f1",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "492d9190-77a6-445d-a728-696e2ab6b234",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 3,
+              "x2": 10,
+              "y2": 3,
+              "id": "1a05b8a8-9058-401c-b726-5a1eed8b0a6c",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "6c9050bc-cad7-4f62-9110-a30ad3b5f0f8",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 4,
+              "x2": 10,
+              "y2": 4,
+              "id": "d4c3c86c-40ac-47c5-beaf-9a1df6e8ca6a",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "7eec4edd-f418-459e-9b0c-57f67ed523ee",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 5,
+              "x2": 10,
+              "y2": 5,
+              "id": "61c340ca-ad8c-46fe-aacd-7347462636a2",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "b29284cf-565a-41e7-aa29-f07c6f0d14e0",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 6,
+              "x2": 10,
+              "y2": 6,
+              "id": "125dc2db-7cdf-4a53-b516-efb9e6e61b84",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "783e1e8d-f810-44a9-9cea-86a05fb1d8aa",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 7,
+              "x2": 10,
+              "y2": 7,
+              "id": "cd19034a-3436-406f-a287-4941da67912d",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "d5cebe4e-c85b-49ec-85a7-e0caa4ae549d",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 8,
+              "x2": 10,
+              "y2": 8,
+              "id": "98d1de30-67ac-4e06-bf8d-5c2332d8f02d",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "9eaa0881-e796-47d8-a30d-88722069b997",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 9,
+              "x2": 10,
+              "y2": 9,
+              "id": "649d2b87-2775-452d-af7a-30110836e22d",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "e41557bf-5af0-490c-91c1-0d4c3fb54dc1",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 10,
+              "x2": 10,
+              "y2": 10,
+              "id": "cf3594a4-aa29-4dcb-bd85-b10d07e62104",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "697d7543-ac36-4357-a1c3-a51ec4be6c79",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 11,
+              "x2": 10,
+              "y2": 11,
+              "id": "74e5721d-2d68-4192-a76f-4f903b996ca2",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "0895acf7-1fbd-461b-990c-633d6195f118",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 12,
+              "x2": 10,
+              "y2": 12,
+              "id": "ac01bbf9-fe84-48ed-90f8-ac75f4a7137d",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "8f1bde41-1126-4717-90bc-98368165e195",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 13,
+              "x2": 10,
+              "y2": 13,
+              "id": "55aa597e-310b-43e0-aa5f-02e3bed668d0",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "48c9a55b-3e86-42a4-a591-6392e383ac2a",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 14,
+              "x2": 10,
+              "y2": 14,
+              "id": "6924cce9-68b4-4dd3-bbe5-9df2d490fd86",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "1ca159ea-42ea-46c4-a46a-24c8b2cb2c09",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 15,
+              "x2": 10,
+              "y2": 15,
+              "id": "c410a663-6231-4ede-a133-9f7ef2ed53cc",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "4784f7ca-964b-4c17-b284-f2d64165f1bf",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 16,
+              "x2": 10,
+              "y2": 16,
+              "id": "6fabe768-20fd-4633-92f9-f9ac2ca9c9ec",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "5199daed-a513-43a8-8d60-6989c703577e",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 17,
+              "x2": 10,
+              "y2": 17,
+              "id": "b13ca429-e7ad-4e73-8010-5b72af37b8ce",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "00d44193-bfee-4131-a46b-b7f14ec8fedb",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 18,
+              "x2": 10,
+              "y2": 18,
+              "id": "0e392403-4974-4ab6-8a34-fc1b76701f63",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "27095ed7-8559-48cc-ba3c-13b575e3e0ee",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 19,
+              "x2": 10,
+              "y2": 19,
+              "id": "4c6beaa2-8376-4e71-af91-8bc163ec4ea8",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    },
+    {
+      "id": "75532099-e83a-43bb-b104-b746f25ab2a3",
+      "type": "sketch",
+      "parameters": {
+        "plane": "XY",
+        "frame": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "u": [
+            1,
+            0,
+            0
+          ],
+          "v": [
+            0,
+            1,
+            0
+          ]
+        },
+        "entities": [
+          {
+            "type": "line",
+            "parameters": {
+              "x1": -10,
+              "y1": 20,
+              "x2": 10,
+              "y2": 20,
+              "id": "b848e134-70b1-40b2-8322-64dfaeea385e",
+              "construction": true
+            }
+          }
+        ]
+      },
+      "references": [
+        "plane:XY"
+      ],
+      "sketch_visible": false
+    }
+  ]
+}
